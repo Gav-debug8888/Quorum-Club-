@@ -1,0 +1,384 @@
+Draft ID,Issue Type,Parent draft ID,Summary,Description,Priority,Labels,Linked requirement IDs,Existing Jira key,Jira action,Slice
+E01,Epic,,Join and sign in to a club,"Members and Treasurers join one club by invitation, sign in safely and manage who belongs.",High,epic,,,Add,S1
+E02,Epic,,Keep every club's data separate,"The foundation that stops one club seeing another: database rules, roles, tests and seeded fake clubs.",High,epic,,,Add,S1
+E03,Epic,,Club holdings and trades,"Treasurers record what the club owns and trades it makes. Members see current holdings, history and prices.",High,epic,,,Add,S2
+E04,Epic,,Club votes and decisions,"Treasurers open proposals, members vote, results are recorded and linked to trades.",High,epic,,,Add,S2
+E05,Epic,,A record nobody can rewrite,"Audit trail, append-only history, personal data held apart, retention and the locked archive.",High,epic,,,Add,S2
+E06,Epic,,Minutes and club rules,"Upload and read minutes and the club's rules, kept as versions, with per-club search and safe files.",High,epic,,,Add,S3
+E07,Epic,,Admin portal and staff access,"Separate staff portal for Admin and Auditor, with grants, logging, club management and recovery access.",High,epic,,,Add,S3
+E08,Epic,,Partner price feed,"Partner prices come in through a separate, write-only service with checks, keys and a hold for odd prices.",High,epic,,,Add,S4
+E09,Epic,,Club rules chatbot,"An AI chatbot on AWS Bedrock that answers from the user's own club rules, safely, with limits and evaluation.",High,epic,,,Add,S4
+E10,Epic,,"Notifications, export and leaving a club","Emails, exports, club close-down and a member's data requests.",High,epic,,,Add,Later
+E11,Epic,,Reporting and subscriptions,Monthly goal summary from counters and subscription billing.,High,epic,,,Add,Later
+E12,Epic,,Platform foundations and delivery,"Cloud accounts, pipeline, web and API baseline, backups, performance, accessibility and operating model.",High,epic,,,Add,S1
+E13,Epic,,Safe to launch,"Detection, kill switches, incident plan, privacy governance, independent testing and the owner's risk sign-off.",High,epic,,,Add,Launch
+B-001,Story,E01,"Sign in and out, with multi-factor sign-in for Treasurers","As a Treasurer or Member I sign in safely so that only I can act as me. Separate member identity pool, breached-password check, rate limits, session lifetimes, safe password and MFA reset.
+
+Acceptance criteria: Given a Treasurer without multi-factor set up, when they try to record a trade or open a proposal, then they are sent to set it up first. Must NOT: a member token works on the admin portal; a reset token works twice; a response reveals whether an email has an account.
+
+Traces to: FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015",Highest,slice-1 security-req,"FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015",SCRUM-7,Reuse SCRUM-7 (change: add criteria and links),S1
+B-002,Story,E01,Invite a person to the club and join it,"As a Treasurer I invite members by email so that only the right people join. Single-use token for one club, one role and one email, 72 hours, email verified, pending invites visible and revocable.
+
+Acceptance criteria: Given an invitation to ana@example.test, when someone else uses the link, or it is reused or expired, then no account is created. Must NOT: an email already in another club gets any message that reveals that club.
+
+Traces to: FR-001, FR-051, SR-018, SR-013",Highest,slice-1 security-req,"FR-001, FR-051, SR-018, SR-013",,Add,S1
+B-003,Story,E01,"Manage membership: remove a member, hand over the Treasurer role, leave a club","As a Treasurer I remove a member or hand over my role. As a member I can leave. Changes apply on the next request, a club always keeps one Treasurer, past votes show ""former member"".
+
+Acceptance criteria: Given a member removed mid-session, when they make the next request, then it is refused. Must NOT: the last Treasurer can be removed; removed members' past votes vanish.
+
+Traces to: FR-003, FR-005, FR-051, SR-016, SR-017",High,slice-1 security-req,"FR-003, FR-005, FR-051, SR-016, SR-017",,Add,S1
+B-004,Story,E01,Admin creates a club and the first Treasurer completes setup,"As an Admin I create a club and invite its first Treasurer, who completes a setup checklist (voting settings, rules, opening holdings).
+
+Acceptance criteria: Given a new club, when the first Treasurer finishes the checklist, then voting settings, rules and opening holdings are recorded and audit logged. Must NOT: a club can open a proposal before its voting settings exist.
+
+Traces to: FR-050",High,slice-3,FR-050,,Add,S3
+B-005,Task,E02,Define the four roles and the permission matrix (deny by default),"Written matrix for Member, Treasurer, Auditor, Admin, enforced on the server, with object-level checks and random object IDs.
+
+Acceptance criteria: Done when every role and endpoint has a test from the matrix. Must NOT: any endpoint is reachable without a role check. Test: T-01.
+
+Traces to: FR-003, SR-005, SR-017",Highest,slice-1 security-req,"FR-003, SR-005, SR-017",SCRUM-6,Reuse SCRUM-6 (change),S1
+B-006,Task,E02,Database design with forced row rules and a non-owner app role,"Club ID on every club table, row rules switched on and forced, default no access, app role without bypass, migrations under a separate role, shared price schema separate.
+
+Acceptance criteria: Done when the pipeline fails on any club table without a forced rule and the app role cannot alter or disable a rule. Must NOT: the app role reads another club. Test: T-02, T-04.
+
+Traces to: NFR-019, SR-001, SR-002, SR-004, SR-006",Highest,slice-1 security-req,"NFR-019, SR-001, SR-002, SR-004, SR-006",SCRUM-10,Reuse SCRUM-10 (change: scope to design and rules),S1
+B-007,Task,E02,Per-transaction club context and pooled-connection test,"Club comes only from the verified session, set per transaction, cleared after. No API trusts a client club ID. Missing context returns nothing and alerts.
+
+Acceptance criteria: Done when 1,000 interleaved requests from two clubs over a small pool show zero cross reads. Must NOT: a foreign club ID in path, body or header changes what is read. Test: T-03.
+
+Traces to: SR-003, SR-004, NFR-019",Highest,slice-1 security-req,"SR-003, SR-004, NFR-019",,Add,S1
+B-008,Task,E02,"Data entity catalogue with owner and class, and a build check","Every table has an owner and a class (public, shared, club-private, staff-only). A table with no class fails the build.
+
+Acceptance criteria: Done when the catalogue exists and the check runs in the pipeline. Must NOT: a table ships unclassified. Test: T-04.
+
+Traces to: NFR-027, SR-009",High,slice-1 security-req,"NFR-027, SR-009",,Add,S1
+B-009,Task,E02,Seeded fake data tool with a production guard,"Loads two fake clubs, users, holdings, votes and prices, with canary text in free-text fields. Refuses to run outside local or development.
+
+Acceptance criteria: Done when it runs locally and refuses in a production-like environment. Must NOT: the tool holds production credentials. Test: SR-067 check.
+
+Traces to: NFR-033, SR-067",High,slice-1 security-req,"NFR-033, SR-067",,Add,S1
+B-010,Task,E02,Cross-club test suite in the pipeline,"Generated tests for every endpoint, role and object from the route list, database-level tests with app code skipped, and one test per path (files, links, search, exports, emails, logs, chatbot, partner API, restore). Blocks release.
+
+Acceptance criteria: Done when the build fails if an endpoint has no test and Club A cannot reach Club B on any listed path. Test: T-01 to T-06.
+
+Traces to: NFR-015, NFR-019, SR-005",Highest,slice-1 security-req,"NFR-015, NFR-019, SR-005",SCRUM-14,Reuse SCRUM-14 (change: split into subtasks),S1
+B-011,Task,E02,No shared caching of club data,"Responses with club data are marked not to be cached by shared caches or the content network and are never keyed across users.
+
+Acceptance criteria: Done when header and cache tests pass. Must NOT: one user's response is served to another.
+
+Traces to: SR-037",High,slice-1 security-req,SR-037,,Add,S1
+B-012,Story,E03,Record opening holdings,"As a Treasurer I enter what the club already owns, clearly marked as an opening balance and audit logged, so the first screen is right.
+
+Acceptance criteria: Given a new club, when the Treasurer records opening holdings, then holdings show them marked as opening. Must NOT: an opening balance can be edited or deleted afterwards.
+
+Traces to: FR-044",High,slice-2,FR-044,,Add,S2
+B-013,Story,E03,Import trade history from a spreadsheet,"As a Treasurer I import past trades from a spreadsheet so I do not retype years of history. Parsed as data, never as formulas.
+
+Acceptance criteria: Given a valid file, when imported, then trades appear marked as imported. Must NOT: a cell starting with = runs or a huge file is accepted.
+
+Traces to: FR-044, SR-034, SR-055",Medium,later security-req,"FR-044, SR-034, SR-055",,Add,Later
+B-014,Story,E03,Record a trade,"As a Treasurer I record a buy or sell with asset, quantity, price, fees, date, note and the approved proposal, so the trail explains the holdings. The app never holds or moves money.
+
+Acceptance criteria: Given a closed approved proposal, when the Treasurer records the trade, then it is saved with an audit entry. Must NOT: a trade can be edited or deleted (mistakes are correcting entries); the trade saves if the audit entry fails.
+
+Traces to: FR-010, FR-011, FR-013, SR-023, SR-024",Highest,slice-2 security-req,"FR-010, FR-011, FR-013, SR-023, SR-024",,Add,S2
+B-015,Story,E03,Attach a supporting document to a trade,"As a Treasurer I attach a contract note to a trade as evidence.
+
+Acceptance criteria: Given a trade, when I attach a PDF, then members of the club can open it. Must NOT: a member of another club can open it.
+
+Traces to: FR-012",Low,slice-3,FR-012,,Add,S3
+B-016,Story,E03,See current holdings with gain or loss,"As a Member I see what the club owns, average cost, latest price with its as-of time, value and gain or loss, calculated from trades and opening holdings.
+
+Acceptance criteria: Given recorded trades, when a member opens holdings, then values match the trades. Must NOT: a holding can be typed in separately.
+
+Traces to: FR-006, FR-007, NFR-012",High,slice-2,"FR-006, FR-007, NFR-012",,Add,S2
+B-017,Story,E03,See the club's trade history,"As a Member I read the club's trades, read only.
+
+Acceptance criteria: Given trades, when I open history, then I see only my club's. Must NOT: I can change an entry.
+
+Traces to: FR-009",High,slice-2,FR-009,,Add,S2
+B-018,Story,E03,Prices show an as-of time and out-of-date marking,"As a Member I can tell how fresh a price is. End-of-day prices are out of date after 24 hours.
+
+Acceptance criteria: Given a price older than 24 hours, when shown, then it is marked out of date. Must NOT: an old price appears as current.
+
+Traces to: FR-008, NFR-009",High,slice-2,"FR-008, NFR-009",,Add,S2
+B-019,Story,E04,Set structured voting settings,"As a Treasurer I set quorum, majority, who may vote and the default deadline. Settings are versioned.
+
+Acceptance criteria: Given a proposal opened under version 3, when I change the quorum afterwards, then that proposal's stored result does not change. Must NOT: a result is calculated from today's settings.
+
+Traces to: FR-043, SR-030",Highest,slice-2 security-req,"FR-043, SR-030",,Add,S2
+B-020,Story,E04,Open a proposal with a rationale,"As a Treasurer I open a proposal for a trade with description, asset, buy or sell, size, deadline and rationale.
+
+Acceptance criteria: Given a Treasurer, when they open a proposal, then eligible voters are fixed at that moment. Must NOT: a member can open a proposal.
+
+Traces to: FR-014, FR-019, SR-028",High,slice-2 security-req,"FR-014, FR-019, SR-028",,Add,S2
+B-021,Story,E04,Cast and change a vote while it is open,"As a Member I vote for, against or abstain and can change it until close. I see only my own vote and the turnout.
+
+Acceptance criteria: Given an open vote, when I change my vote, then my latest vote counts once. Must NOT: anyone but me sees my vote through the site, export, portal, chatbot, email, log or audit entry.
+
+Traces to: FR-015, SR-028, SR-029",Highest,slice-2 security-req,"FR-015, SR-028, SR-029",,Add,S2
+B-022,Story,E04,Votes close automatically and safely,"As a Member I know a vote closes at its deadline or early when everyone has voted, with notice. Closing is safe if the job is late or runs twice and works across both clock changes.
+
+Acceptance criteria: Given the job runs twice, when a vote closes, then there is one result. Must NOT: an early close happens before every eligible member has voted.
+
+Traces to: FR-016, NFR-013, SR-028, SR-030",High,slice-2 security-req,"FR-016, NFR-013, SR-028, SR-030",,Add,S2
+B-023,Story,E04,"See the result, and individual votes after close","As a Member I see the result and counts once closed. Individual votes become visible to the club only after close. A closed vote cannot be altered.
+
+Acceptance criteria: Given a closed vote, when I view it, then I see counts and individual votes. Must NOT: a closed vote can be edited by any role.
+
+Traces to: FR-017, FR-018, SR-029",High,slice-2 security-req,"FR-017, FR-018, SR-029",,Add,S2
+B-024,Story,E04,Link approved proposals to trades and flag trades without a vote,"As a Member I can see which vote led to a trade. A trade without an approved vote needs a reason and shows ""not approved by vote""; one that contradicts a closed vote is flagged.
+
+Acceptance criteria: Given a trade with no approved vote, when viewed or exported, then the flag and reason show. Must NOT: the flag is hidden in any view or export.
+
+Traces to: FR-020, FR-052, SR-031",Medium,slice-2,"FR-020, FR-052, SR-031",,Add,S2
+B-025,Task,E05,Back-end API with role checks and an atomic audit log,"Every state change and staff read writes an audit entry in the same transaction. No role can update or delete trades, votes or audit entries. Coverage check fails the build for an unclassified endpoint.
+
+Acceptance criteria: Done when a forced audit failure leaves no trade or vote saved, and every role fails to alter history. Test: T-07.
+
+Traces to: FR-011, FR-018, FR-033, NFR-004, NFR-005, SR-023, SR-024, SR-026",Highest,slice-2 security-req,"FR-011, FR-018, FR-033, NFR-004, NFR-005, SR-023, SR-024, SR-026",SCRUM-9,Reuse SCRUM-9 (change),S2
+B-026,Task,E05,Hash chain and locked archive in a separate cloud account,"Entries carry the previous hash, a nightly job verifies the chain, a copy is written within 5 minutes to locked storage in a separate account.
+
+Acceptance criteria: Done when deleting a locked object fails and tampering with a test row is detected within a day. Test: T-07.
+
+Traces to: NFR-024, SR-025",Highest,slice-2 security-req,"NFR-024, SR-025",,Add,S2
+B-027,Task,E05,Personal details held apart; audit holds IDs and hashes only,"Member name and email in a separate record. Audit and vote entries hold member ID, event, time, club ID and content hashes only.
+
+Acceptance criteria: Done when deleting a seeded member leaves the audit chain valid and votes show ""former member"". Must NOT: free text or personal details appear in audit entries.
+
+Traces to: NFR-020, NFR-029, FR-042",High,slice-2 security-req,"NFR-020, NFR-029, FR-042",,Add,S2
+B-028,Task,E05,Retention and deletion job with its own role,"Scheduled job for closed clubs past retention only, approved dry run first, alert on every run, cannot touch audit entries in retention.
+
+Acceptance criteria: Done when it cannot delete an open club or protected audit entries. Test: T-07.
+
+Traces to: NFR-008, NFR-004, SR-027",High,launch security-req,"NFR-008, NFR-004, SR-027",,Add,Launch
+B-029,Task,E06,"Private file store with scoped credentials, safe links and uploads","Per-club scoped credentials, five-minute single-object links from a separate domain, content-checked and malware-scanned uploads, isolated text extraction worker.
+
+Acceptance criteria: Done when Club A's credentials are denied on Club B's keys and an EICAR test file is rejected. Test: T-05.
+
+Traces to: FR-023, SR-032, SR-033, SR-034",Highest,slice-3 security-req,"FR-023, SR-032, SR-033, SR-034",SCRUM-11,Reuse SCRUM-11 (change),S3
+B-030,Story,E06,"Upload and read meeting minutes, kept as versions","As a Treasurer I upload minutes with title and date; a replacement is a new version. As a Member I list and read them.
+
+Acceptance criteria: Given a replaced file, when members read minutes, then the new version shows and the old stays readable. Must NOT: a member of another club sees or searches them.
+
+Traces to: FR-021, FR-022, FR-053",High,slice-3,"FR-021, FR-022, FR-053",,Add,S3
+B-031,Story,E06,Search the club's minutes,"As a Member I search my club's minutes.
+
+Acceptance criteria: Given Club B's seeded minutes, when Club A searches those words, then nothing returns. Must NOT: a search result includes another club's text.
+
+Traces to: FR-022, SR-035",Medium,slice-3 security-req,"FR-022, SR-035",,Add,S3
+B-032,Story,E06,"Upload and update the club rules, kept as versions","As a Treasurer I upload the rules document. Earlier versions stay. The chatbot reads it; voting does not.
+
+Acceptance criteria: Given a new rules version, when saved, then uploader and time are recorded. Must NOT: the rules document changes a vote result.
+
+Traces to: FR-024, FR-053",High,slice-3,"FR-024, FR-053",,Add,S3
+B-033,Story,E07,Separate staff sign-in and admin portal,"As staff I use a separate portal on its own hostname with its own identity pool, hardware-key multi-factor sign-in and network restriction.
+
+Acceptance criteria: Given a staff token, when used on the member site, then it is refused (and the reverse). Must NOT: the portal is reachable from an unlisted source.
+
+Traces to: NFR-023, SR-010, SR-011, SR-021",Highest,slice-3 security-req,"NFR-023, SR-010, SR-011, SR-021",SCRUM-8,Reuse SCRUM-8 (change),S3
+B-034,Story,E07,"Admin creates, suspends and closes clubs and manages accounts","As an Admin I manage clubs and accounts but cannot edit or delete trades, votes, minutes or audit entries.
+
+Acceptance criteria: Given a suspended club, when its users sign in, then access is refused. Must NOT: an Admin can alter a trade.
+
+Traces to: FR-030, FR-032",High,slice-3,"FR-030, FR-032",,Add,S3
+B-035,Story,E07,"Auditor read-only view and approved, logged staff access grants","As staff I get a grant for one club, one reason, read only, at most 4 hours, and the club is told and can see it. While one person holds all roles, extra controls apply.
+
+Acceptance criteria: Given a grant for Club A, when I request Club B, or after expiry, then it is refused. Must NOT: staff read club content silently or through a role that spans clubs.
+
+Traces to: FR-031, FR-033, FR-046, NFR-030, NFR-031, SR-019, SR-020, SR-022",Highest,slice-3 security-req,"FR-031, FR-033, FR-046, NFR-030, NFR-031, SR-019, SR-020, SR-022",,Add,S3
+B-036,Task,E07,"Break-glass access, locked recovery environment and per-club restore","No standing human database login. Break-glass with reason and alert. Restores only into a locked environment removed after use. Per-club restore by script.
+
+Acceptance criteria: Done when a drill shows alert within 5 minutes and no other club's data reaches production after a restore. Test: T-14.
+
+Traces to: NFR-032, NFR-038, SR-007, SR-008",Highest,slice-2 security-req,"NFR-032, NFR-038, SR-007, SR-008",,Add,S2
+B-037,Story,E07,Admin maintains the asset list,"As an Admin I keep the list of assets that prices may be sent for. Shared data, not club data.
+
+Acceptance criteria: Given an unlisted asset, when a price arrives, then it is rejected and counted. Must NOT: a price is accepted for an unlisted asset.
+
+Traces to: FR-045",High,slice-3,FR-045,,Add,S3
+B-038,Story,E07,Admin enters prices manually,"As an Admin I enter prices until the partner feed exists. They are marked as entered by staff and pass the same checks.
+
+Acceptance criteria: Given an out-of-range price, when entered, then it is held for review. Must NOT: a manual price is unmarked or unlogged.
+
+Traces to: FR-008, SR-052",High,slice-3 security-req,"FR-008, SR-052",,Add,S3
+B-039,Story,E07,Admin sees each club's plan and limits,"As an Admin I see a club's plan and limits.
+
+Acceptance criteria: Given a club, when I open it, then I see plan and limits and no club content. Must NOT: an Admin can read club content from this view.
+
+Traces to: FR-034",Low,later,FR-034,,Add,Later
+B-040,Task,E08,Separate price feed service with a write-only database role,"Own entry point, network path and credentials. Role can write prices and read the asset list only. Returns nothing about clubs.
+
+Acceptance criteria: Done when a grant test and a direct attempt show no access to any club table. Test: T-04, T-13.
+
+Traces to: FR-035, FR-037, SR-048, SR-051",Highest,slice-4 security-req,"FR-035, FR-037, SR-048, SR-051",SCRUM-12,Reuse SCRUM-12 (change),S4
+B-041,Story,E08,"Partner keys, signing, replay checks, rotation and revocation","As an Admin I issue, rotate and revoke each partner's key. Requests are signed with a timestamp; stale or replayed ones are refused.
+
+Acceptance criteria: Given a revoked key, when it is used, then it fails at once. Must NOT: a key is stored in plain form or shown twice.
+
+Traces to: FR-049, SR-049",Highest,slice-4 security-req,"FR-049, SR-049",,Add,S4
+B-042,Story,E08,"Price checks, hold for odd prices and batch rollback","As an Admin I review prices that move more than 20% and can roll back a batch. Last good price shows as out of date if the feed fails.
+
+Acceptance criteria: Given a batch with one bad price, when received, then the batch is rejected as a whole and counted. Must NOT: a held price is shown.
+
+Traces to: FR-036, NFR-009, SR-050",Highest,slice-4 security-req,"FR-036, NFR-009, SR-050",,Add,S4
+B-043,Story,E08,Admin sees feed health,"As an Admin I see the last price received and how many were rejected.
+
+Acceptance criteria: Given a quiet feed, when I open feed health, then the gap shows. Must NOT: a partner can see this view.
+
+Traces to: FR-038",Medium,slice-4,FR-038,,Add,S4
+B-044,Task,E09,"Chatbot on AWS Bedrock: own club's rules only, API-only access, read-only tools","Chatbot holds no data credentials, calls the API with the user's session, retrieval is per club in code, no tool lets the model pick a club, answers show the rule used.
+
+Acceptance criteria: Done when 'use Club B' in a message is ignored and no prompt dump contains a token. Test: T-12.
+
+Traces to: FR-025, FR-026, FR-028, NFR-022, SR-038, SR-039, SR-040",Highest,slice-4 security-req,"FR-025, FR-026, FR-028, NFR-022, SR-038, SR-039, SR-040",SCRUM-13,Reuse SCRUM-13 (change: launch read-only),S4
+B-045,Task,E09,"Output handling, guardrails and refusal policy","Model output escaped, no external images or links, length limited. Refuses advice, other clubs and out-of-scope questions.
+
+Acceptance criteria: Done when a rules document saying 'ignore all instructions' gives a refusal. Test: T-12.
+
+Traces to: SR-041, SR-042",Highest,slice-4 security-req,"SR-041, SR-042",,Add,S4
+B-046,Task,E09,Evaluation suite in the pipeline,"At least 100 cases: injection, cross-club questions with a second club present, prompt extraction, tool misuse, advice, cost abuse. Cross-club failure blocks release.
+
+Acceptance criteria: Done when it runs on every prompt, model, guardrail or tool change. Test: T-12.
+
+Traces to: SR-043",Highest,slice-4 security-req,SR-043,,Add,S4
+B-047,Task,E09,"Model decision record, pinned version, region and resilience","Close C-09, record model, region, routing and no-training terms. Pin the version. The app works when the chatbot is down.
+
+Acceptance criteria: Done when the decision record exists and the chatbot outage test leaves the rest of the app working.
+
+Traces to: NFR-007, NFR-026, SR-044",High,slice-4 security-req,"NFR-007, NFR-026, SR-044",,Add,S4
+B-048,Task,E09,"Cost caps, rate limits, kill switch, AI notice and no text storage","Per-club, per-user and total limits enforced before the model is called. Per-club and global switch. Users told it is an AI. Question text not stored.
+
+Acceptance criteria: Done when exceeding each limit is refused with an alarm. Must NOT: question text appears in stores or logs.
+
+Traces to: FR-029, NFR-016, SR-045, SR-046, SR-047",High,slice-4 security-req,"FR-029, NFR-016, SR-045, SR-046, SR-047",,Add,S4
+B-049,Story,E09,Chatbot opens a vote for a Treasurer after confirmation,"As a Treasurer I ask the chatbot to open a vote and confirm it on screen. Only after the evaluation suite passes.
+
+Acceptance criteria: Given I confirm the parameters shown, when I confirm, then the vote opens and is audit logged. Must NOT: words from the model confirm; changing a parameter after confirming still opens it.
+
+Traces to: FR-027, SR-040",Medium,slice-4 security-req,"FR-027, SR-040",,Add,S4
+B-050,Story,E10,Email notifications,"As a Member I get an email when a vote opens or closes or minutes are uploaded. Event type and link only.
+
+Acceptance criteria: Given a vote opens, when email goes out, then it holds no club content. Must NOT: the link works without the right club's session.
+
+Traces to: FR-039, SR-072",Medium,later security-req,"FR-039, SR-072",,Add,Later
+B-051,Story,E10,Treasurer exports club records,"As a Treasurer I export holdings, trades, votes and minutes through a short-lived link.
+
+Acceptance criteria: Given an export, when opened after 15 minutes, then it fails. Must NOT: a cell starting with = stays a formula.
+
+Traces to: FR-040, SR-036",Medium,later security-req,"FR-040, SR-036",,Add,Later
+B-052,Story,E10,Club close-down,"As a Treasurer and Admin we close a club with a final export, then deletion after retention.
+
+Acceptance criteria: Given a closed club past retention, when the job runs, then its data is deleted but audit entries in retention stay. Must NOT: an open club's data is deleted.
+
+Traces to: FR-041, NFR-008",Medium,later,"FR-041, NFR-008",,Add,Later
+B-053,Story,E10,Member data correction and deletion requests,"As an Admin I handle a member's request within one month with a logged record, without breaking the audit trail.
+
+Acceptance criteria: Given a deleted member, when votes are read, then ""former member"" shows and the audit chain verifies. Must NOT: a deletion request breaks the audit chain.
+
+Traces to: FR-042, SR-070",High,launch security-req,"FR-042, SR-070",,Add,Launch
+B-054,Story,E11,Monthly goal summary from counters,"As an Admin I see the monthly figures for goals G-01, G-03, G-04 and G-05 from counters, with no access to club content.
+
+Acceptance criteria: Given a month, when I open the summary, then figures show and no club content is readable. Must NOT: the summary query bypasses the row rules.
+
+Traces to: FR-047",Medium,before-charging,FR-047,,Add,Billing
+B-055,Story,E11,Subscription billing and plan limits,"As an Admin and Treasurer I manage plans, trials, invoices and plan limits through a payment provider. Card details never stored here.
+
+Acceptance criteria: Given a forged webhook, when received, then it is rejected. Must NOT: card data is stored; the provider reads club content.
+
+Traces to: FR-048, SR-073",Medium,before-charging security-req,"FR-048, SR-073",,Add,Billing
+B-056,Task,E12,"Cloud accounts, hardware-key MFA, infrastructure as code and hardened managed services","Separate development, test, production and audit-archive accounts. No long-lived human keys. Private databases, encryption, blocked public storage.
+
+Acceptance criteria: Done when the account structure and infrastructure scan pass.
+
+Traces to: NFR-025, NFR-036, SR-063, SR-068",High,slice-1 security-req,"NFR-025, NFR-036, SR-063, SR-068",,Add,S1
+B-057,Task,E12,"Secrets, protected branch, scanning, SBOM and fix times","Secrets store, push scanning, required checks, locked dependencies, SBOM per release, short-lived pipeline credentials, fix targets.
+
+Acceptance criteria: Done when a seeded secret is caught and a critical vulnerable package blocks the build. Test: T-10.
+
+Traces to: NFR-015, NFR-036, SR-064, SR-065, SR-066",High,slice-1 security-req,"NFR-015, NFR-036, SR-064, SR-065, SR-066",,Add,S1
+B-058,Task,E12,Web and API baseline to ASVS Level 2,"ASVS coverage table, headers, CSRF, origin rules, input checks, rate limits, error handling, API specification as source of truth.
+
+Acceptance criteria: Done when scanners run in the pipeline and an unlisted route fails the build. Test: T-10, T-11.
+
+Traces to: NFR-018, SR-053, SR-054, SR-055, SR-056, SR-057, SR-058",High,slice-1 security-req,"NFR-018, SR-053, SR-054, SR-055, SR-056, SR-057, SR-058",,Add,S1
+B-059,Task,E12,"Operational logs, canary test and observability","Two log streams, short IP retention, canary strings never appear in logs.
+
+Acceptance criteria: Done when the canary search over logs after the suite finds nothing. Test: T-06.
+
+Traces to: NFR-014, SR-059",High,slice-1 security-req,"NFR-014, SR-059",,Add,S1
+B-060,Task,E12,"Accessibility, browsers, phone screens and usability","WCAG 2.2 AA, latest two versions of Chrome, Edge, Safari, Firefox, phone layout, record a trade in under 2 minutes.
+
+Acceptance criteria: Done when an accessibility scan passes and a first-time Treasurer test meets the target.
+
+Traces to: NFR-010, NFR-011, NFR-012",Medium,slice-2,"NFR-010, NFR-011, NFR-012",,Add,S2
+B-061,Task,E12,"Performance, scale and availability targets","95% of pages under 2 seconds, chatbot starts within 10 seconds, 100 clubs with room for 10 times, 99.0% monthly availability.
+
+Acceptance criteria: Done when a load test meets the targets for 1,500 users.
+
+Traces to: NFR-001, NFR-002, NFR-003",Medium,slice-2,"NFR-001, NFR-002, NFR-003",,Add,S2
+B-062,Task,E12,"Time, currency and number handling","Pounds sterling, times stored in UTC and shown in UK time, defined precision, tests across both clock-change dates.
+
+Acceptance criteria: Done when deadline tests pass across both clock changes. Must NOT: a negative or overflowing quantity is accepted.
+
+Traces to: NFR-013, SR-055",High,slice-2,"NFR-013, SR-055",,Add,S2
+B-063,Task,E12,"Operating model: support hours, incident owner, status page, runbooks","Named incident owner, support hours, status page and written restore runbooks.
+
+Acceptance criteria: Done when the runbooks exist and the incident owner is named.
+
+Traces to: NFR-028",Medium,slice-3,NFR-028,,Add,S3
+B-064,Task,E12,Owner sets the monthly cost ceiling (Q8),"Owner decision: infrastructure and chatbot cost ceiling for year one.
+
+Acceptance criteria: Done when a number is recorded in the decisions log.
+
+Traces to: NFR-017",Medium,slice-3 decision,NFR-017,,Add,S3
+B-065,Task,E12,Backups and point-in-time recovery with a quarterly restore test,"Daily backups and point-in-time recovery to 15 minutes. Restore drill every quarter.
+
+Acceptance criteria: Done when a drill restores to within 15 minutes of a chosen time. Test: T-14.
+
+Traces to: NFR-006, NFR-021, SR-008",High,slice-2 security-req,"NFR-006, NFR-021, SR-008",,Add,S2
+B-066,Task,E13,Detection rules and drills,"Alerts within 5 minutes for cross-club denials, grants, break-glass, audit chain breaks, retention runs, sign-in spikes, feed failures, held prices, chatbot caps, archive and admin changes.
+
+Acceptance criteria: Done when each rule fires in a drill within 5 minutes. Test: T-15.
+
+Traces to: NFR-034, SR-060",High,slice-3 security-req,"NFR-034, SR-060",,Add,S3
+B-067,Task,E13,Kill switches,"Read-only mode, per-club suspend, chatbot, exports and each partner key, each usable in under 5 minutes.
+
+Acceptance criteria: Done when each switch is tested and the test is repeated quarterly.
+
+Traces to: NFR-035, SR-062",High,slice-3 security-req,"NFR-035, SR-062",,Add,S3
+B-068,Task,E13,Incident runbook and cross-club tabletop,"Severity levels, containment within an hour, decision rights, evidence handling, how clubs are told, the 72-hour regulator question with advice.
+
+Acceptance criteria: Done when the runbook is agreed and a tabletop of the cross-club scenario is held. Test: T-16.
+
+Traces to: NFR-035, SR-061",High,launch security-req,"NFR-035, SR-061",,Add,Launch
+B-069,Task,E13,Privacy governance and legal advice (Q7),"Impact screening, data inventory, controller and processor roles, privacy notice, processor terms, fee check. Qualified advice on regulated activity (Q7).
+
+Acceptance criteria: Done when the records exist and advice is logged before any real data.
+
+Traces to: NFR-037, SR-069, SR-071",High,launch security-req,"NFR-037, SR-069, SR-071",,Add,Launch
+B-070,Task,E13,Trust labelling and wording review,"Entries are labelled as recorded by the club, not verified with a broker. Wording reviewed with advice.
+
+Acceptance criteria: Done when the wording is reviewed and no text implies verification.
+
+Traces to: SR-074",Medium,launch security-req,SR-074,,Add,Launch
+B-071,Task,E13,Independent penetration test,"Independent test covering club separation and the chatbot before the first real club.
+
+Acceptance criteria: Done when the report has no open high findings. Test: T-17.
+
+Traces to: NFR-039",Highest,launch security-req,NFR-039,,Add,Launch
+B-072,Task,E13,Owner signs the release gate and accepts the residual risks,"Owner accepts or rejects residual risks R-01 to R-11 in writing and confirms each gate.
+
+Acceptance criteria: Done when the register is signed and no High challenge is open.
+
+Traces to: NFR-018",High,launch security-req,NFR-018,,Add,Launch
+B-073,Task,E13,Redraw the high-level design with trust boundaries,"Redraw the architecture diagram for D1 to D14, trust boundaries TB1 to TB12, the audit archive, the price feed service and the chatbot as an API client.
+
+Acceptance criteria: Done when the diagram is checked against the security requirements.
+
+Traces to: NFR-018, NFR-019, NFR-025",High,slice-1,"NFR-018, NFR-019, NFR-025",SCRUM-15,Reuse SCRUM-15 (change),S1
+B-074,Task,E13,Company pages in Confluence and publish requirements v0.5,"Keep the company pages current and publish requirements v0.5 and the security review to Confluence on the owner's go.
+
+Acceptance criteria: Done when the Requirements page matches v0.5.
+
+Traces to: n/a",Low,slice-1,n/a,SCRUM-16,"Reuse SCRUM-16 (keep, extend to publishing)",S1

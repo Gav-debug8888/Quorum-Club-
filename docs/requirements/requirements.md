@@ -1,0 +1,230 @@
+# Quorum Club requirements (draft v0.5)
+
+*Fictional company. Fake data only. Draft written by the product owner skill and not agreed until the founder confirms it. v0.2 applied the enterprise architect review (`docs/architecture/architecture-review.md`, challenges C-01 to C-31). **v0.3 (29 Nov 2026): the owner accepted all recommended design decisions (D1 to D7), the recommended answers to questions Q1 to Q6 and Q9 to Q14, the proposed goals, and the proposed targets as working targets for launch planning.** Items marked "new v0.2" or "changed v0.2" are therefore accepted. Q7 (legal advice) and Q8 (cost ceiling) had no recommended answer and stay open. **v0.4 (3 Dec 2026): the owner accepted all seven round 2 architect decisions (D8 to D14) as recommended, and the related design rules, so FR-015 to FR-017, FR-031, FR-047, NFR-004, NFR-006 and NFR-023 are changed and FR-051 to FR-053 and NFR-029 to NFR-033 are added.** **v0.5 (6 Dec 2026): the owner accepted the security review decisions DQ-01 to DQ-11 as recommended (`docs/security-review.md`, challenges SC-01 to SC-24), so FR-001, FR-002, FR-023, FR-025, FR-027, FR-029, FR-036, FR-040, FR-043, FR-049, FR-051 and NFR-014, NFR-016, NFR-018, NFR-019, NFR-024 are changed and NFR-034 to NFR-039 are added. The detailed security and privacy requirements SR-001 to SR-074 are held in `docs/security-review.md` and are part of the build brief.** Confluence copy: "Requirements (draft)" in space QUORUM. Architect review: `docs/architecture-review.md`.*
+
+**How to read this:** Priority uses MoSCoW (Must, Should, Could). "Goal" links to the proposed goals below. "Q" means the requirement depends on a founder decision in the questions at the end. "Closest Jira task" shows where the work would sit today in epic SCRUM-5; "Gap" means no task exists yet.
+
+**Scope rules**
+- Success metric: active clubs per month (clubs that record at least one trade and hold at least one vote in the month).
+- The app records trades. It never holds, moves or asks for members' money.
+- The failure that would end the company is one club seeing another club's holdings, votes or minutes, on any path.
+
+---
+
+## Functional requirements
+
+| ID | Area | Requirement | Who | Priority | Goal | Closest Jira task |
+| --- | --- | --- | --- | --- | --- | --- |
+| FR-001 | Access | A Treasurer or Admin invites a person to a club by email. The invitee creates an account and joins that club only. The first Treasurer is invited by an Admin (FR-050). The invitation is a single-use token tied to one club, one role and one email, valid for 72 hours, and the invitee must verify that email. The Treasurer sees pending invitations and can revoke them (SR-018). (changed v0.2, v0.5) | Treasurer, Admin | Must | G-01 | SCRUM-7 |
+| FR-002 | Access | Users sign in and out. Multi-factor sign-in is required for Treasurers (and for Admin and Auditor in the admin portal) and offered to Members. Sessions expire (lifetimes in SR-014). (changed v0.5, DQ-02) | Member, Treasurer | Must | G-01 | SCRUM-7 |
+| FR-003 | Access | Every user belongs to exactly one club and has one role there (Member or Treasurer). A club always has at least one Treasurer. (A1, Q1) | All | Must | G-01 | SCRUM-6 |
+| FR-004 | Access | Password reset by email. | Member, Treasurer | Must | G-01 | SCRUM-7 |
+| FR-005 | Access | A Treasurer can remove a member or hand the Treasurer role to another member. Immediate and audit logged. | Treasurer | Should | G-01 | Gap |
+| FR-006 | Holdings | See the club's current holdings: asset, quantity, average cost, latest price with an "as of" time, value, gain or loss. | Member, Treasurer | Must | G-03 | Gap |
+| FR-007 | Holdings | Holdings are calculated from recorded trades plus any opening holdings (FR-044), never typed in separately, so the trail always explains them. (changed v0.2) | System | Must | G-03 | SCRUM-10 |
+| FR-008 | Holdings | Latest prices come from the partner price feed, or from Admin-entered prices until the feed exists (Q5). A price older than the freshness limit is shown clearly as out of date. (Q4) (changed v0.2) | System | Must | G-03 | SCRUM-12 |
+| FR-009 | Holdings | See the club's trade history, read only. | Member, Treasurer | Must | G-03 | Gap |
+| FR-010 | Trades | Record a trade: buy or sell, asset, quantity, price, fees, date, note, and the approved proposal it carries out. (A3) A trade not linked to an approved proposal follows FR-052. (changed v0.4) | Treasurer | Must | G-01, G-03 | Gap |
+| FR-011 | Trades | Every trade is audit logged (who, what, when, which club). Trades cannot be edited or deleted. A mistake is fixed with a correcting entry pointing to the original. | System | Must | G-01, G-03 | SCRUM-9 |
+| FR-012 | Trades | Attach a supporting document (for example a contract note) to a trade. | Treasurer | Could | G-01, G-03 | Gap |
+| FR-013 | Trades | The app never holds, moves or requests members' investment money and has no broker connection. Quorum Club's own subscription fees are separate and covered by FR-048. (changed v0.2) | System | Must (constraint) | Constraint (P2) | n/a |
+| FR-014 | Voting | Open a proposal for a trade: description, asset, buy or sell, size, voting deadline. Members cannot open proposals. (Q2) | Treasurer | Must | G-01 | Gap |
+| FR-015 | Voting | Each member casts one vote: for, against or abstain. A vote can be changed until it closes (FR-016). While a vote is open a member sees only their own vote and the turnout. (A5) (changed v0.4, D8) | Member, Treasurer | Must | G-01 | Gap |
+| FR-016 | Voting | A vote closes at its deadline, or early when every eligible member has voted. Members are told this before they vote. Closing is automatic and safe if the job runs late or twice. The result uses the club's structured voting settings (FR-043). (changed v0.4, D8) | System | Must | G-01 | Gap |
+| FR-017 | Voting | Members see the result and the counts once the vote closes. Individual votes become visible to the club only after the vote closes. (Q3, Q15) (changed v0.4, D8) | Member, Treasurer | Must | G-04 | Gap |
+| FR-018 | Voting | A closed vote cannot be altered. Every vote cast and every result is audit logged. | System | Must | G-01 | SCRUM-9 |
+| FR-019 | Voting | A proposal carries a rationale and a decision note so anyone can see why a decision was made. | Treasurer | Should | G-04 | Gap |
+| FR-020 | Voting | An approved proposal is linked to the trade that carried it out. | Treasurer | Should | G-04 | Gap |
+| FR-021 | Minutes | Upload meeting minutes with a title and meeting date. | Treasurer | Must | G-04 | SCRUM-11 |
+| FR-022 | Minutes | List and read the club's minutes. Search across them. | Member, Treasurer | Must (read), Should (search) | G-04 | SCRUM-11 |
+| FR-023 | Minutes | Uploads are limited to allowed file types and sizes, checked by content, scanned for malware before anyone can open them, and stored under a new name (SR-034). (changed v0.5) | System | Should | G-04 | SCRUM-11 |
+| FR-024 | Rules | Upload and update the club's rules document. Earlier versions are kept. The chatbot reads from it. Voting results do not use this document: they use the structured settings in FR-043. (changed v0.2) | Treasurer | Must | G-04 | Gap |
+| FR-025 | Chatbot | Answers questions only from the signed-in user's own club rules, using that user's own session (NFR-022), and says clearly when it cannot answer. Question text is not stored (DQ-08). (changed v0.2, v0.5) | Member, Treasurer | Must | G-02 | SCRUM-13 |
+| FR-026 | Chatbot | Shows which rule it used for an answer. | Member, Treasurer | Should | G-04 | SCRUM-13 |
+| FR-027 | Chatbot | Can open a vote only for a Treasurer, only after the Treasurer confirms, through the same API checks as the website (NFR-022). The action is audit logged. Added only after the chatbot's evaluation suite passes: the chatbot launches read-only (DQ-04). The confirmation is shown by the app from the exact parameters, is single use and expires in 5 minutes (SR-040). (Q2) (changed v0.2, v0.5) | Treasurer | Should | G-01 | SCRUM-13 |
+| FR-028 | Chatbot | Gives no investment advice and never answers about, or acts on, another club. | System | Must | G-02 | SCRUM-13 |
+| FR-029 | Chatbot | A monthly question limit per club, linked to the plan (FR-048), plus a per-user rate limit and token limits, all enforced before the model is called (SR-045). Must before the chatbot ships (DQ-05). (changed v0.2, v0.5) | System | Must (before the chatbot ships) | G-05 | Gap |
+| FR-030 | Admin portal | Create, suspend and close clubs. Manage accounts. | Admin | Must | G-01 | SCRUM-8 |
+| FR-031 | Admin portal | Read-only view of club records and the audit log, as access of the kind set out in NFR-030: with a reason, time-limited and logged, and the club can see that it happened. (changed v0.4, D10) | Auditor | Must | G-02 | SCRUM-8 |
+| FR-032 | Admin portal | Admins cannot edit or delete trades, votes, minutes or audit entries. | Admin | Must | G-02 | SCRUM-8 |
+| FR-033 | Admin portal | All staff access to club data is audit logged, including approved support access (FR-046). (changed v0.2) | System | Must | G-02 | SCRUM-9 |
+| FR-034 | Admin portal | See each club's plan and its limits. | Admin | Could | G-05 | Gap |
+| FR-035 | Price feed | A partner sends prices (asset, price, currency, timestamp) with its own key. | Partner system | Must | G-03 | SCRUM-12 |
+| FR-036 | Price feed | Prices are checked (asset is on the asset list in FR-045, sensible range, newer than the stored price). Bad prices are rejected and counted. A price that moves more than 20% from the previous day is held for Admin review and not shown (DQ-07, SR-050). (changed v0.2, v0.5) | System | Must | G-03 | SCRUM-12 |
+| FR-037 | Price feed | The partner API can only send prices. It cannot read any club data. | System | Must | G-02 | SCRUM-12 |
+| FR-038 | Price feed | Admin sees feed health: last price received, number rejected. | Admin | Should | G-03 | Gap |
+| FR-039 | Notifications | Email members when a vote opens, a vote closes and new minutes are uploaded. Emails come from an authenticated sender domain and never contain another club's data. (changed v0.2) | System | Should | G-01 | Gap |
+| FR-040 | Export | Treasurer exports the club's holdings, trades, votes and minutes. Export links last no more than 15 minutes, are checked against the club and audit logged. Spreadsheet cells starting with = + - or @ are neutralised, and the club is told an export was made (SR-036). (changed v0.2, v0.5) | Treasurer | Should | G-03 | Gap |
+| FR-041 | Close-down | Club close-down: final export, then deletion after the retention period. (Q6) | Admin, Treasurer | Should | G-02 | Gap |
+| FR-042 | Privacy | A member can ask for their personal data to be corrected or deleted (UK GDPR), handled by an Admin without breaking the audit trail, because personal details are held apart from audit and vote records (NFR-020). (changed v0.2) | Member, Admin | Should | G-02 | Gap |
+| FR-043 | Voting | Structured voting settings per club (quorum, majority, who may vote, default deadline), set by the Treasurer and shown next to the rules document. Used for every result. Settings are versioned: a proposal records the settings version when it opens and its result is stored when it closes, so a later change never alters a past result (SR-030). (new v0.2, C-02, changed v0.5) | Treasurer | Must | G-01, G-04 | Gap |
+| FR-044 | Holdings | Record opening holdings (clearly marked as an opening balance and audit logged) and import history from a spreadsheet. (new v0.2, C-05; import may follow opening holdings) | Treasurer | Must (opening), Should (import) | G-03 | Gap |
+| FR-045 | Price feed | An asset reference list maintained by an Admin. The price feed accepts prices for listed assets only. Prices and the asset list are shared data, not club data. (new v0.2, C-07) | Admin | Must | G-03 | Gap |
+| FR-046 | Admin portal | Time-limited, approved and logged staff access to a club's data for support, with the club told. Staff cannot read club data silently. (new v0.2, C-12, Q14) | Admin | Should | G-02 | Gap |
+| FR-047 | Reporting | Monthly summary of the goal measures that can be counted (G-01, G-03, G-04, G-05), produced from event counters written when events happen, with no staff access to club content. G-02 is reported from incident records and isolation test results. (changed v0.4, D10) | Admin | Should | G-01 | Gap |
+| FR-048 | Billing | Subscription billing through a third-party payment provider: plans, trial, invoices, plan limits, grace period before suspension, export on exit. Card details are never stored by us. Invoicing by hand is acceptable at launch. (new v0.2, C-23) | Admin, Treasurer | Should | G-05 | Gap |
+| FR-049 | Price feed | An Admin issues, rotates and revokes partner keys. A failed or bad feed shows the last good price marked out of date. Must before the feed goes live (DQ-05). (new v0.2, C-30, changed v0.5) | Admin | Must (before the feed goes live) | G-02 | Gap |
+| FR-050 | Onboarding | Club onboarding: an Admin creates the club and invites the first Treasurer, who completes a setup checklist (voting settings, rules, opening holdings). (new v0.2, C-31) | Admin, Treasurer | Must | G-01, G-03 | Gap |
+| FR-051 | Membership | Membership is separate from identity. A member can leave a club: access ends and their record stays. An invitation for an email already in another club gets a neutral message that reveals nothing about that club. Deleted or former members appear as "former member" in past votes. Neither wording nor timing reveals whether an email belongs to another club (SR-013, SR-018). (new v0.4, C-39, changed v0.5) | Member, Treasurer, Admin | Should | G-01 | Gap |
+| FR-052 | Trades | A trade without an approved proposal needs a reason and shows clearly as "not approved by vote". A trade that contradicts a closed vote is flagged. Both appear in the club's own summary. (new v0.4, C-37, D12) | Treasurer | Should | G-04 | Gap |
+| FR-053 | Minutes and rules | Minutes and rules are versioned. A replacement creates a new version with uploader and time, and earlier versions stay readable to the club. (new v0.4, C-42) | Treasurer | Should | G-04 | Gap |
+---
+
+## Non-functional requirements
+
+Targets are proposals to challenge, not facts. "Confirm" means the founder must decide.
+
+| ID | Area | Requirement and proposed target | Priority | Goal | Closest Jira task |
+| --- | --- | --- | --- | --- | --- |
+| NFR-001 | Availability | Website and API available 99.0% of each month at launch (about 7 hours down at most), reviewed quarterly towards 99.5%. Planned work outside UK evenings. Confirm. (changed v0.2) | Should | G-01 | Gap |
+| NFR-002 | Performance | 95% of page loads under 2 seconds. Chatbot starts answering within 10 seconds. Confirm. | Should | G-01 | Gap |
+| NFR-003 | Scale | Year one: 100 clubs, up to 15 members each (about 1,500 users). Design for 10 times that without a rebuild. Confirm. | Should | G-01 | Gap |
+| NFR-004 | Data integrity | Trades, votes and audit entries are append-only in normal operation: no change or deletion by any user, including Admins and the database user the app uses. The only deletion path is the retention process in NFR-008, which runs under its own limited role, is audit logged, and never touches audit events inside their retention period. Personal details are kept apart (NFR-020). (changed v0.4, D9) | Must | G-02, G-04 | SCRUM-9, SCRUM-10 |
+| NFR-005 | Audit log | Every trade, vote, minutes upload, rules change, admin action, staff read of club data and chatbot action is logged with who, what, when and which club. Kept 7 years. Confirm. | Must | G-02, G-04 | SCRUM-9 |
+| NFR-006 | Backup and recovery | Daily backups, restore tested each quarter. Recovery time 4 hours within support hours (NFR-028). A per-club export and restore procedure (NFR-032) means repairing one club never overwrites or exposes another. Recovery point is set by NFR-021. (changed v0.4, D13) | Must | G-02 | Gap |
+| NFR-007 | Privacy and location | UK GDPR compliant. Data stored in the UK or EU (for example the AWS London region). The chatbot provider must not train on club data, and the chosen model and its routing must keep data in the UK or EU, checked before the model is chosen. Confirm. (changed v0.2) | Must | G-02 | Gap |
+| NFR-008 | Retention | After a club closes: 30-day export window, then deletion within 90 days by the retention process (NFR-004), except audit entries held to the audit retention rule. Confirm with legal advice. (changed v0.4) | Should | G-02 | Gap |
+| NFR-009 | Price freshness | Every displayed price shows its "as of" time. Out of date after 24 hours for end-of-day prices. (Q4) | Must | G-03 | SCRUM-12 |
+| NFR-010 | Accessibility | WCAG 2.2 AA on the website and admin portal. | Should | G-01 | Gap |
+| NFR-011 | Compatibility | Latest two versions of Chrome, Edge, Safari and Firefox. Works on a phone screen. Native apps are out of scope. | Should | G-01 | Gap |
+| NFR-012 | Usability | A first-time Treasurer can record a trade in under 2 minutes. A Member reaches holdings in two clicks after sign-in. | Should | G-03 | Gap |
+| NFR-013 | Locale | Pounds sterling and UK dates at launch. Times stored in UTC and shown as UK time. Deadlines are set in UK time and tested across both clock changes. (changed v0.2) | Must | G-03 | Gap |
+| NFR-014 | Observability | Two log streams: audit and security events (NFR-005), and operational logs that never hold club content, personal details, tokens or secrets, with IP addresses kept no longer than 30 days. Alerts for outages, failed sign-in spikes, price feed gaps and chatbot errors. Detection rules are in NFR-034. (changed v0.5, SC-12) | Should | G-02 | Gap |
+| NFR-015 | Quality and delivery | Automated tests on every change, including the Club A versus Club B isolation tests. No release if they fail. Separate dev, test and production. | Must | G-02 | SCRUM-14 |
+| NFR-016 | Chatbot cost and quality | A monthly cost cap per club and in total. Every answer comes from the club's own rules or is a refusal. Hard limits per club, per user and in total are enforced before the model is called (SR-045). Must before the chatbot ships (DQ-05). Confirm the cap. (changed v0.5) | Must (before the chatbot ships) | G-05 | SCRUM-13 |
+| NFR-017 | Infrastructure cost | Monthly running cost ceiling for the first year. Confirm. (Q8) | Should | G-05 | Gap |
+| NFR-018 | Security | Detailed security requirements are written in the secure design stage. They must cover cross-club separation on the website, admin portal, API, database, files, chatbot and partner API, as set out on the Risk appetite page. The requirements are SR-001 to SR-074 in `docs/security-review.md`. Target: OWASP ASVS Level 2 for the website, admin portal and API, with Level 3 requirements for tenancy, audit and secrets (DQ-03). (changed v0.5) | Must | G-02 | SCRUM-14 |
+| NFR-019 | Club separation | Club separation is enforced in the database, the app, the file store and the chatbot index, and tested on every release. Row rules are forced on every club table, the app database role does not own tables or bypass rules, and the club is set for each transaction from the session (SR-001 to SR-006). (new v0.2, C-01, changed v0.5) | Must | G-02 | SCRUM-14 |
+| NFR-020 | Personal data | Personal details (name, email) are held apart from audit and vote records, which refer to a member ID only, so a person can be deleted or anonymised without breaking the record. (new v0.2, C-03) | Must | G-02 | Gap |
+| NFR-021 | Recovery point | Point-in-time recovery with a recovery point of 15 minutes or less. Confirm cost. (new v0.2, C-04) | Must | G-02 | Gap |
+| NFR-022 | Chatbot access | The chatbot never reads the database or files directly. It calls the same API as the website using the signed-in user's own session, and its retrieval is per club. (new v0.2, C-06) | Must | G-02 | SCRUM-13 |
+| NFR-023 | Staff identity | Staff identities are separate from member identities, with stronger sign-in. Once there is more than one person, no one holds both Admin and Auditor. While the founder holds several roles, the compensating controls in NFR-031 apply. (changed v0.4, D11) | Must | G-02 | SCRUM-8 |
+| NFR-024 | Audit write path | Audit entries are written through a path with no update or delete rights and copied to storage the app cannot change. The audit entry is written in the same transaction as the action, and the copy goes to locked storage in a separate cloud account within 5 minutes (DQ-06, SR-023, SR-025). (new v0.2, C-15, changed v0.5) | Must | G-02, G-04 | SCRUM-9 |
+| NFR-025 | Simplicity | Start as one application with one database and managed services. Only the admin portal and the partner API entry point are separate at first. (new v0.2, C-16) | Should | G-05 | Gap |
+| NFR-026 | Chatbot resilience | The chatbot being down or over quota never affects the rest of the app. The model version is pinned and change-tested and can be swapped. (new v0.2, C-27) | Should | G-01 | SCRUM-13 |
+| NFR-027 | Data classification | Every data entity has an owner and a class (public, shared, club-private, staff-only) in a data entity catalogue. (new v0.2, C-29) | Must | G-02 | Gap |
+| NFR-028 | Operating model | Support hours, incident owner, status page and restore runbooks are defined. Availability targets are set to what the team can meet. (new v0.2, C-26) | Should | G-01 | Gap |
+| NFR-029 | Audit entry content | Audit entries hold event type, IDs, timestamps, club ID and content hashes only, never free text or personal details. Free text lives in the club content store, which can be deleted. A closed club's audit entries can be read only by the Auditor, with a logged reason. (new v0.4, C-34) | Must | G-02, G-04 | Gap |
+| NFR-030 | Data access classes | Three classes: management data (club name, status, plan, counts), club content (holdings, trades, votes, minutes, rules) and audit data. Admins see management data by default. Staff reaching club content or audit data need a reason, access is time-limited and logged, and the club can see it happened. Cross-club figures come from counters written when events happen, never from queries that bypass the row rules. (new v0.4, C-35, D10) | Must | G-02 | Gap |
+| NFR-031 | Compensating controls | While one person holds several roles: a separate account per role, the Auditor account used only for reviews and always logged, a quarterly review by an outside person, and the separation rule restored when a second person joins. Recorded as an accepted risk with an owner and a review date. (new v0.4, C-36, D11) | Should | G-02 | Gap |
+| NFR-032 | Per-club restore | A per-club export and restore procedure, tested, so repairing or removing one club never overwrites or exposes another. (new v0.4, C-40, D13) | Must | G-02 | Gap |
+| NFR-033 | Test seeding tool | A seeding tool loads fake clubs, users and prices for slices 1 and 2. It refuses to run outside local or dev environments and has no production credentials. (new v0.4, C-38, D14) | Must | G-02 | Gap |
+| NFR-034 | Detection | Alerts reach the incident owner within 5 minutes for: a denied access where the resource's club differs from the session's club, any staff grant or break-glass use, an audit chain break, a retention run, sign-in spikes, partner key failures, held prices, chatbot cap hits, and changes to archive locking or cloud administrators. Tested in drills (SR-059, SR-060). (new v0.5, SC-12) | Must | G-02 | Gap |
+| NFR-035 | Incident response | A runbook exists before the first real club: severity levels (a cross-club exposure is the top level), containment within 1 hour, kill switches for read-only mode, per-club suspend, the chatbot, exports and each partner key, each usable in under 5 minutes, and an assessment of the 72-hour ICO notification question with advice. A tabletop of the cross-club scenario is held before launch and every six months (SR-061, SR-062). (new v0.5, SC-18) | Must | G-02 | Gap |
+| NFR-036 | Cloud and delivery security | Separate development, test, production and audit-archive cloud accounts. Hardware-key MFA on root accounts and no long-lived human access keys. Secrets only in a secrets store, with scanning on every push. Protected main branch, required checks, locked and scanned dependencies, an SBOM per release and short-lived pipeline credentials. Fix targets: 7 days for critical or known exploited, 14 high, 60 medium, 90 low (SR-063 to SR-068). (new v0.5, SC-14) | Must | G-02 | Gap |
+| NFR-037 | Privacy governance | Before any real data: impact screening, a data inventory with personal data marked, controller and processor roles confirmed with qualified advice (Q7), a privacy notice, processor terms with the cloud, email, billing and model providers, and a check on the ICO fee. Deletion and correction requests are handled within one month (SR-069 to SR-072). (new v0.5, SC-16) | Must | G-02 | Gap |
+| NFR-038 | Production access | No standing human login to the production database or file store. Break-glass access with a reason, a time limit and an alert on every use. Restores go only into a locked recovery environment that is removed after use (SR-007, SR-008). (new v0.5, SC-08) | Must | G-02 | Gap |
+| NFR-039 | Independent assurance | An independent penetration test, including club separation and the chatbot, before the first real club, then yearly or after a major change (T-17). (new v0.5, SC-01) | Must | G-02 | Gap |
+---
+
+## Goals (accepted 29 Nov 2026)
+
+| ID | Goal | Measure |
+| --- | --- | --- |
+| G-01 | Active clubs per month | Clubs with at least one recorded trade and one vote in the month |
+| G-02 | No cross-club exposure | Zero incidents. Isolation tests pass on every release |
+| G-03 | Treasurers stop using spreadsheets | Share of clubs that moved their opening holdings in |
+| G-04 | Members can see why a decision was made | Votes with a recorded rationale |
+| G-05 | Revenue from subscriptions | Paying clubs and monthly recurring revenue |
+
+## Assumptions
+
+| ID | Assumption |
+| --- | --- |
+| A1 | A user belongs to exactly one club. |
+| A2 | Pounds sterling only. UK-based clubs. |
+| A3 | Trades happen outside the app, at a broker. The app records them afterwards. |
+| A4 | Club rules are uploaded as a document by the Treasurer. Voting uses separate structured settings (FR-043). |
+| A5 | One member, one vote, changeable until the deadline. |
+| A6 | Quantities and prices have a defined precision. Share splits and dividends are out of scope at launch. (C-19) |
+| A7 | Company single sign-on is out of scope at launch, but the sign-in approach must allow it later. (C-21) |
+
+## Questions (answered and open)
+
+| ID | Question | Answer | Status |
+| --- | --- | --- | --- |
+| Q1 | Can a person belong to more than one club? | No, for launch. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q2 | Can Members propose trades? Can the chatbot open a vote? | Members no. Chatbot yes, only for a Treasurer after confirmation. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q3 | What is the quorum and what counts as a win? Are individual votes visible? | Quorum 50%, simple majority, individual votes visible to the club, set per club in the structured settings. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q4 | Price feed: end-of-day or live? Which assets? How old is "out of date"? | End-of-day, 24 hours. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q5 | Can the first release use prices entered by an Admin until the partner feed exists? | Yes. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q6 | How long do we keep a closed club's records and the audit log? | 7 years for the audit log. Other data deleted 90 days after close. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q7 | Could any feature look like regulated financial activity? | Needs advice from a qualified person before a real launch. No feature is treated as cleared until then. | Open: no recommended answer, needs a qualified person |
+| Q8 | Monthly infrastructure and chatbot cost ceiling for year one? | Not set. | Open: the owner must set a monthly cost ceiling |
+| Q9 | What happens to an open vote when a member leaves, the Treasurer changes, there is a tie, or a member joins after the proposal opens? (C-17) | Votes already cast stand, a tie fails, and new members cannot vote on proposals already open. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q10 | Are minutes searchable in the app, and does the chatbot read minutes? (C-13) | Searchable per club. The chatbot reads rules only at launch. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q11 | Billing at launch: payment provider, or invoice by hand? (C-23) | Invoice by hand for the first clubs, add a provider before charging at scale. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q12 | Operating model and availability target the team can meet? (C-26) | 99.0% to start with a named incident owner. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q13 | Build or buy sign-in, email and payments? (C-28) | Buy (managed services). Build only the club logic. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q14 | Staff support access to club data: allowed, with approval and logging? (C-12) | Yes, time-limited, approved, logged and the club told. | Answered 29 Nov 2026 (recommended answer accepted) |
+| Q15 | When do individual votes become visible, and when can a vote close early? (C-32) | Individual votes only after the vote closes. Early close only when every eligible member has voted, with notice beforehand. | Answered 3 Dec 2026 (recommended answer accepted) |
+| Q16 | What happens when a trade has no approved vote? (C-37) | Allowed with a reason, shown as "not approved by vote". A trade contradicting a closed vote is flagged. | Answered 3 Dec 2026 (recommended answer accepted) |
+
+## Design decisions (confirmed 29 Nov 2026)
+
+The owner accepted the recommended option for each.
+
+| ID | Decision | Chosen | Status | Review item |
+| --- | --- | --- | --- | --- |
+| D1 | How clubs' data is separated | One shared database with database-enforced row rules, plus per-club files and chatbot filters. | Confirmed | C-01 |
+| D2 | Structured voting settings | Yes (FR-043). | Confirmed | C-02 |
+| D3 | Personal data held apart from audit records | Yes (NFR-020). Legal advice is still advised. | Confirmed | C-03 |
+| D4 | Recovery point | 15 minutes or less (NFR-021). | Confirmed | C-04 |
+| D5 | Opening holdings and import | Opening holdings in the first trade release, spreadsheet import later (FR-044). | Confirmed | C-05 |
+| D6 | One application with managed services | Yes (NFR-025). | Confirmed | C-16 |
+| D7 | Architecture principles P1 to P10 | Adopt as proposed, with no edits. | Confirmed | C-24 |
+
+## Round 2 design decisions (confirmed 3 Dec 2026)
+
+The owner accepted the recommended option for each. The architect's other round 2 design rules (audit entry content, membership lifecycle, goal measurement, versioned minutes) were accepted with them.
+
+| ID | Decision | Chosen | Status | Review item |
+| --- | --- | --- | --- | --- |
+| D8 | Vote visibility and early close | Individual votes hidden until the vote closes. Members see their own vote and turnout. Early close only when every eligible member has voted, with notice beforehand. | Confirmed | C-32 |
+| D9 | Append-only versus deletion | Append-only in normal operation. Deletion only through a separate, logged retention process that never touches audit events inside their retention period. | Confirmed | C-33 |
+| D10 | Staff access to club data | Three data classes. Access to club content and audit data needs a reason, is time-limited and logged, and the club can see it. Cross-club figures come from counters. | Confirmed | C-35 |
+| D11 | One-person roles | Accept the risk with compensating controls (NFR-031). | Confirmed | C-36 |
+| D12 | Trades without an approved vote | Allowed with a reason and a visible flag. | Confirmed | C-37 |
+| D13 | Recovery time | 4 hours within support hours, 99.0% availability, per-club export and restore. | Confirmed | C-40 |
+| D14 | Slice order | Slices 1 and 2 use seeded fake clubs, users and prices. The seeding tool never runs in production. | Confirmed | C-38 |
+
+## Security decisions (confirmed 6 Dec 2026)
+
+The owner accepted the recommended option for each. Detail is in `docs/security-review.md`, section 9.
+
+| ID | Decision | Chosen | Status | Review item |
+| --- | --- | --- | --- | --- |
+| DQ-01 | Staff access approval while one person holds all staff roles | Grants with immediate club notice, a copy to the locked archive and the outside quarterly review. Restore real approval when a second person joins. | Confirmed | SC-02 |
+| DQ-02 | Sign-in strength | Multi-factor mandatory for Treasurer, Admin and Auditor (passkeys for staff), optional for Members. | Confirmed | SC-03 |
+| DQ-03 | Security baseline | OWASP ASVS Level 2, with Level 3 for tenancy, audit and secrets. | Confirmed | SC-11 |
+| DQ-04 | Chatbot scope at launch | Read only. Opening a vote (FR-027) follows once the evaluation suite passes. | Confirmed | SC-06 |
+| DQ-05 | Chatbot caps and partner key lifecycle | FR-029 and NFR-016 become Must before the chatbot ships. FR-049 becomes Must before the feed goes live. | Confirmed | SC-15, SC-07 |
+| DQ-06 | Audit copy | Separate cloud account with locked storage. | Confirmed | SC-04 |
+| DQ-07 | Price move limit | 20% day on day, held for Admin review. | Confirmed | SC-07 |
+| DQ-08 | Chatbot question text | Not stored. | Confirmed | SC-15 |
+| DQ-09 | Working numbers (session lifetimes, upload limits and types, link lifetimes, log retention, fix times) | Accepted as proposed, adjust after the first build. | Confirmed | SR-014, SR-033, SR-034, SR-059, SR-066 |
+| DQ-10 | Open items | Q7 (legal advice) before any real launch, Q8 (cost ceiling) set before slice 3, C-09 (model region) before the model is chosen. Still open. | Open | SC-15, SC-16 |
+| DQ-11 | Recovery environment and break-glass rule | Accepted (NFR-038). | Confirmed | SC-08 |
+
+## Suggested order of delivery
+
+1. **Slice 1:** sign-in with Member and Treasurer roles, two clubs kept separate in the database, and the Club A versus Club B test. Nothing else ships until it passes. Uses seeded fake clubs, users and prices (NFR-033). (Needs D1, NFR-019, NFR-027.)
+2. **Slice 2:** opening holdings (FR-044), structured voting settings (FR-043), trades with audit trail and holdings, then proposals and voting. Still on seeded data. This delivers the success metric loop.
+3. **Slice 3:** minutes and club rules, then the admin portal (Auditor, Admin), including club creation and onboarding (FR-050), manual price entry (Q5), the asset list (FR-045) and approved support access (FR-046).
+4. **Slice 4:** partner price feed with key lifecycle (FR-049), then the chatbot (NFR-022, NFR-026).
+5. **Before the first real club:** independent penetration test (NFR-039), incident runbook and tabletop (NFR-035), privacy governance and advice (NFR-037, Q7), and the owner's written acceptance of the residual risks in `docs/security-review.md`. Release gates for each slice are in section 11 of that review.
+6. **Before charging clubs at scale:** subscription billing (FR-048) and the monthly goal summary (FR-047).
+7. **Later:** notifications, export, club close-down, plan limits, spreadsheet import.
+
+## Change log
+
+| Version | Change | Reason |
+| --- | --- | --- |
+| v0.5 | Security decisions DQ-01 to DQ-11 confirmed. Changed FR-001, 002, 023, 025, 027, 029, 036, 040, 043, 049, 051 and NFR-014, 016, 018, 019, 024. FR-029, NFR-016 and FR-049 raised to Must before their features ship. Added NFR-034 to NFR-039. Delivery order adds a pre-launch step. | Owner decision, 6 Dec 2026, security review SC-01 to SC-24 |
+| v0.4 | Round 2 decisions D8 to D14 confirmed. Changed FR-010, 015, 016, 017, 031, 047 and NFR-004, 006, 008, 023. Added FR-051 to FR-053 and NFR-029 to NFR-033. Added Q15 and Q16. Delivery order updated for seeded data. | Owner decision, 3 Dec 2026, architect review round 2 (C-32 to C-43) |
+| v0.3 | Decisions D1 to D7 confirmed. Questions Q1 to Q6 and Q9 to Q14 answered with the recommended answers. Goals and working targets accepted. Q7 and Q8 left open. | Owner decision, 29 Nov 2026 |
+| v0.2 | Added FR-043 to FR-050 and NFR-019 to NFR-028 | Architect review C-01 to C-31 |
+| v0.2 | Changed FR-001, 007, 008, 013, 016, 024, 025, 027, 029, 033, 036, 039, 040, 042 | C-02, C-03, C-05, C-06, C-07, C-10, C-12, C-14, C-18, C-23, C-30, C-31 |
+| v0.2 | Changed NFR-001, 004, 006, 007, 013 | C-26, C-03, C-04, C-09, C-20 |
+| v0.2 | Added Goal column, proposed goals G-01 to G-05, assumptions A6 and A7, questions Q9 to Q14, and decisions D1 to D7 | C-25, C-17, C-13, C-12, C-19, C-21, C-23, C-26, C-28 |
+| v0.1 | First draft | Product owner |
