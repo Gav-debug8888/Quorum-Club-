@@ -410,7 +410,7 @@ Empty. No code, configuration, infrastructure or pipeline was available to revie
 
 ## 16. Round 2 review (14 Dec 2026): requirements v0.7, decisions D15 to D20, HLD v2.2, J1, level 0 and DF-1
 
-*Fictional company for training purposes. Written by the secure design skill. These are challenges and proposals, not decisions, until the owner answers section 16.5.*
+*Fictional company for training purposes. Written by the secure design skill.* **Status: on 14 Dec 2026 the owner accepted DQ-12 to DQ-15 as recommended. Requirements v0.8 applies them. Residual risks R-12 to R-14 are not yet accepted.**
 
 ### 16.1 What changed since round 1, and what I checked
 

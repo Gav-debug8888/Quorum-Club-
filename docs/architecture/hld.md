@@ -1,11 +1,19 @@
-# Quorum Club high-level design (HLD) v2.2, 14 Dec 2026
+# Quorum Club high-level design (HLD) v2.3, 14 Dec 2026
 
 Quorum Club is a hypothetical company made up for Project Build Room. Its clubs, customers and data are fictional.
 
 Diagram file: `quorum-club-hld.drawio` (four pages; open in draw.io or diagrams.net).
-Sources: `docs/requirements/requirements.md` v0.7, decisions D1 to D20, `docs/architecture/architecture-review.md` (round 3), Confluence Decisions log. Jira: SCRUM-15.
+Sources: `docs/requirements/requirements.md` v0.8, decisions D1 to D20 and DQ-12 to DQ-15, `docs/security-review.md` section 16, `docs/architecture/architecture-review.md` (round 3), Confluence Decisions log. Jira: SCRUM-15.
 
 Related diagrams: `user-journeys.drawio` (J1) and `data-flows.drawio` (level 0, DF-1).
+
+## What changed in v2.3
+
+Applies security review round 2 (DQ-12 to DQ-15, accepted 14 Dec 2026):
+- **Page 1:** Members sign in on Cognito's own pages (managed login, Plus tier), so the app never handles passwords (DQ-14, replaces D19).
+- **Page 2:** The token carries identity only; the API looks up the caller's membership on every request (DQ-12). The admin portal has an IP allow-list (DQ-15). The scheduler starts an internal close-vote job, never a public route (SR-082). The prompt holds at most 5 rule extracts (SR-081).
+- **Page 3:** Layer 1 now shows an identity-only token, and layer 2 the membership lookup.
+- **Page 4:** One NAT gateway with HTTPS-only egress, plus the S3 gateway endpoint, replaces the VPC endpoints (DQ-13, reverses part of D18). The WAF has an admin-host IP allow-list. Production cost estimate £130 to £170 a month, within the new £170 share.
 
 ## What changed in v2.2
 
