@@ -1,6 +1,6 @@
 # Quorum Club architecture review, round 3 (requirements v0.6)
 
-*Fictional company for training purposes. Fake data only. Written by the enterprise architect skill on 14 Dec 2026. Not agreed until the founder decides the items in section 4.*
+*Fictional company for training purposes. Fake data only. Written by the enterprise architect skill on 14 Dec 2026.* **Status: accepted. On 14 Dec 2026 the founder accepted all five decisions in section 4 as recommended; they are recorded as D15 to D20 in requirements v0.7 and the Confluence Decisions log.**
 
 **Reviewed:** `docs/requirements/requirements.md` v0.6, against HLD v2.1 (`quorum-club-hld.drawio`, `hld.md`), `docs/security-review.md` v0.2, principles P1 to P10, and the £250 a month cost ceiling (Q8).
 

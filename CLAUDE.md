@@ -76,17 +76,26 @@ Work items live in Jira, project `SCRUM`. If this file disagrees with those docu
 
 ## Stack and commands
 
-Target platform from HLD v2.1:
-- ECS Fargate (one application)
-- RDS PostgreSQL with RLS
-- S3
-- Amazon Cognito
-- Amazon Bedrock
-- Amazon SES
-- AWS Secrets Manager
-- AWS London region (eu-west-2)
+Platform (HLD v2.1, decisions D15 to D18), AWS London region (eu-west-2):
+- ECS Fargate: one application, with the admin portal as its own service behind the shared load balancer on its own host name
+- RDS PostgreSQL with RLS, single zone until 25 clubs; chatbot rule embeddings in the same database (pgvector) under the same RLS
+- S3 with per-club prefixes
+- Amazon Cognito: two user pools (members and staff)
+- Amazon Bedrock (model called directly by the API; no separate knowledge-base store)
+- Amazon SES, AWS Secrets Manager
+- No NAT gateway: reach AWS services through VPC endpoints
 
-Follow the language and framework already in this repository. Fill in the commands below once they exist, and keep them current:
+Application stack (decision D16), use it and nothing else without a recorded decision:
+- TypeScript throughout
+- Node.js with Fastify for the API
+- Server-rendered pages for the website and the admin portal
+- Forward-only PostgreSQL migrations
+- Vitest for unit tests
+- Integration and isolation tests against a real PostgreSQL in Docker (never mock the database for RLS tests)
+- AWS CDK in TypeScript for infrastructure
+- Local development uses PostgreSQL in Docker and a development Cognito user pool
+
+Fill in the commands below when slice 1 creates them, and keep them current:
 
 ```bash
 # install:            <fill in>
