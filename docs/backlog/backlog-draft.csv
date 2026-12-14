@@ -12,21 +12,21 @@ E10,Epic,,"Notifications, export and leaving a club","Emails, exports, club clos
 E11,Epic,,Reporting and subscriptions,Monthly goal summary from counters and subscription billing.,High,epic,,,Add,Later
 E12,Epic,,Platform foundations and delivery,"Cloud accounts, pipeline, web and API baseline, backups, performance, accessibility and operating model.",High,epic,,,Add,S1
 E13,Epic,,Safe to launch,"Detection, kill switches, incident plan, privacy governance, independent testing and the owner's risk sign-off.",High,epic,,,Add,Launch
-B-001,Story,E01,"Sign in and out, with multi-factor sign-in for Treasurers","As a Treasurer or Member I sign in safely so that only I can act as me. Separate member identity pool, breached-password check, rate limits, session lifetimes, safe password and MFA reset.
+B-001,Story,E01,"Sign in and out, with multi-factor sign-in for Treasurers","As a Treasurer or Member I sign in safely so that only I can act as me. Separate member identity pool, breached-password check, rate limits, session lifetimes, safe password and MFA reset. Members sign in on Cognito's own pages (managed login, Plus tier), which run the compromised-password check, so the app never receives a password (DQ-14). The token carries identity only (DQ-12).
 
-Acceptance criteria: Given a Treasurer without multi-factor set up, when they try to record a trade or open a proposal, then they are sent to set it up first. Must NOT: a member token works on the admin portal; a reset token works twice; a response reveals whether an email has an account.
+Acceptance criteria: Given a Treasurer without multi-factor set up, when they try to record a trade or open a proposal, then they are sent to set it up first. Must NOT: a member token works on the admin portal; a reset token works twice; a response reveals whether an email has an account. Must NOT: any password, or part of one, reaches the app, its logs or traces (canary password test); a known breached password is accepted at sign-up.
 
-Traces to: FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015",Highest,slice-1 security-req,"FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015",SCRUM-7,Reuse SCRUM-7 (change: add criteria and links),S1
-B-002,Story,E01,Invite a person to the club and join it,"As a Treasurer I invite members by email so that only the right people join. Single-use token for one club, one role and one email, 72 hours, email verified, pending invites visible and revocable.
+Traces to: FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015, SR-078, INF-01",Highest,slice-1 security-req,"FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015, SR-078, INF-01",SCRUM-7,Reuse SCRUM-7 (change: add criteria and links),S1
+B-002,Story,E01,Invite a person to the club and join it,"As a Treasurer I invite members by email so that only the right people join. Single-use token for one club, one role and one email, 72 hours, email verified, pending invites visible and revocable. The invitation token is stored only as a hash and compared in constant time; 5 failed attempts revoke the invitation (SR-076).
 
-Acceptance criteria: Given an invitation to ana@example.test, when someone else uses the link, or it is reused or expired, then no account is created. Must NOT: an email already in another club gets any message that reveals that club.
+Acceptance criteria: Given an invitation to ana@example.test, when someone else uses the link, or it is reused or expired, then no account is created. Must NOT: an email already in another club gets any message that reveals that club. Must NOT: the database holds a usable invitation token; a sixth attempt works; any response reveals the email, the club or whether an invitation exists.
 
-Traces to: FR-001, FR-051, SR-018, SR-013",Highest,slice-1 security-req,"FR-001, FR-051, SR-018, SR-013",,Add,S1
-B-003,Story,E01,"Manage membership: remove a member, hand over the Treasurer role, leave a club","As a Treasurer I remove a member or hand over my role. As a member I can leave. Changes apply on the next request, a club always keeps one Treasurer, past votes show ""former member"".
+Traces to: FR-001, FR-051, SR-018, SR-013, SR-076, INF-09",Highest,slice-1 security-req,"FR-001, FR-051, SR-018, SR-013, SR-076, INF-09",,Add,S1
+B-003,Story,E01,"Manage membership: remove a member, hand over the Treasurer role, leave a club","As a Treasurer I remove a member or hand over my role. As a member I can leave. Changes apply on the next request, a club always keeps one Treasurer, past votes show ""former member"". Removal takes effect on the next request because the club and role are looked up from the membership on every request, not kept in the token (DQ-12).
 
-Acceptance criteria: Given a member removed mid-session, when they make the next request, then it is refused. Must NOT: the last Treasurer can be removed; removed members' past votes vanish.
+Acceptance criteria: Given a member removed mid-session, when they make the next request, then it is refused. Must NOT: the last Treasurer can be removed; removed members' past votes vanish. Given Sam is removed from Northgate while signed in, when Sam's next request arrives with a still-valid token, then it returns 404 with no Northgate data.
 
-Traces to: FR-003, FR-005, FR-051, SR-016, SR-017",High,slice-1 security-req,"FR-003, FR-005, FR-051, SR-016, SR-017",,Add,S1
+Traces to: FR-003, FR-005, FR-051, SR-016, SR-017, SR-075",High,slice-1 security-req,"FR-003, FR-005, FR-051, SR-016, SR-017, SR-075",,Add,S1
 B-004,Story,E01,Admin creates a club and the first Treasurer completes setup,"As an Admin I create a club and invite its first Treasurer, who completes a setup checklist (voting settings, rules, opening holdings).
 
 Acceptance criteria: Given a new club, when the first Treasurer finishes the checklist, then voting settings, rules and opening holdings are recorded and audit logged. Must NOT: a club can open a proposal before its voting settings exist.
@@ -41,12 +41,12 @@ B-006,Task,E02,Database design with forced row rules and a non-owner app role,"C
 
 Acceptance criteria: Done when the pipeline fails on any club table without a forced rule and the app role cannot alter or disable a rule. Must NOT: the app role reads another club. Test: T-02, T-04.
 
-Traces to: NFR-019, SR-001, SR-002, SR-004, SR-006",Highest,slice-1 security-req,"NFR-019, SR-001, SR-002, SR-004, SR-006",SCRUM-10,Reuse SCRUM-10 (change: scope to design and rules),S1
-B-007,Task,E02,Per-transaction club context and pooled-connection test,"Club comes only from the verified session, set per transaction, cleared after. No API trusts a client club ID. Missing context returns nothing and alerts.
+Traces to: NFR-019, SR-001, SR-002, SR-004, SR-006, INF-04",Highest,slice-1 security-req,"NFR-019, SR-001, SR-002, SR-004, SR-006, INF-04",SCRUM-10,Reuse SCRUM-10 (change: scope to design and rules),S1
+B-007,Task,E02,"Club and role looked up from membership on every request, set per transaction","Club comes only from the verified session, set per transaction, cleared after. No API trusts a client club ID. Missing context returns nothing and alerts. The token carries identity only. On every request the API calls a narrow database function that returns only the caller's own active membership (club and role), then runs SET LOCAL for that club in the same transaction (DQ-12). No club or role claims and no pre-token function.
 
-Acceptance criteria: Done when 1,000 interleaved requests from two clubs over a small pool show zero cross reads. Must NOT: a foreign club ID in path, body or header changes what is read. Test: T-03.
+Acceptance criteria: Done when 1,000 interleaved requests from two clubs over a small pool show zero cross reads. Must NOT: a foreign club ID in path, body or header changes what is read. Test: T-03. Must NOT: the membership function returns another user's row; a club or role claim in a token is trusted. Test: DF-1 steps 4 and 5.
 
-Traces to: SR-003, SR-004, NFR-019",Highest,slice-1 security-req,"SR-003, SR-004, NFR-019",,Add,S1
+Traces to: SR-003, SR-004, NFR-019, SR-075, INF-01",Highest,slice-1 security-req,"SR-003, SR-004, NFR-019, SR-075, INF-01",,Add,S1
 B-008,Task,E02,"Data entity catalogue with owner and class, and a build check","Every table has an owner and a class (public, shared, club-private, staff-only). A table with no class fails the build.
 
 Acceptance criteria: Done when the catalogue exists and the check runs in the pipeline. Must NOT: a table ships unclassified. Test: T-04.
@@ -57,11 +57,11 @@ B-009,Task,E02,Seeded fake data tool with a production guard,"Loads two fake clu
 Acceptance criteria: Done when it runs locally and refuses in a production-like environment. Must NOT: the tool holds production credentials. Test: SR-067 check.
 
 Traces to: NFR-033, SR-067",High,slice-1 security-req,"NFR-033, SR-067",,Add,S1
-B-010,Task,E02,Cross-club test suite in the pipeline,"Generated tests for every endpoint, role and object from the route list, database-level tests with app code skipped, and one test per path (files, links, search, exports, emails, logs, chatbot, partner API, restore). Blocks release.
+B-010,Task,E02,Cross-club test suite in the pipeline,"Generated tests for every endpoint, role and object from the route list, database-level tests with app code skipped, and one test per path (files, links, search, exports, emails, logs, chatbot, partner API, restore). Blocks release. Built from data flow DF-1 (sign-in to dashboard and the denied path). Adds: removal mid-session (SR-075), the probe lock-out (B-075), scheduled jobs (B-079), extracted text (B-080) and rule embeddings (B-081) as they arrive.
 
-Acceptance criteria: Done when the build fails if an endpoint has no test and Club A cannot reach Club B on any listed path. Test: T-01 to T-06.
+Acceptance criteria: Done when the build fails if an endpoint has no test and Club A cannot reach Club B on any listed path. Test: T-01 to T-06. Given a Northgate session asks for Harbourside record H-42, then the response is identical to a missing record and an alert reaches the incident owner within 5 minutes.
 
-Traces to: NFR-015, NFR-019, SR-005",Highest,slice-1 security-req,"NFR-015, NFR-019, SR-005",SCRUM-14,Reuse SCRUM-14 (change: split into subtasks),S1
+Traces to: NFR-015, NFR-019, SR-005, SR-075, SR-077, NFR-014",Highest,slice-1 security-req,"NFR-015, NFR-019, SR-005, SR-075, SR-077, NFR-014",SCRUM-14,Reuse SCRUM-14 (change: split into subtasks),S1
 B-011,Task,E02,No shared caching of club data,"Responses with club data are marked not to be cached by shared caches or the content network and are never keyed across users.
 
 Acceptance criteria: Done when header and cache tests pass. Must NOT: one user's response is served to another.
@@ -117,11 +117,11 @@ B-021,Story,E04,Cast and change a vote while it is open,"As a Member I vote for,
 Acceptance criteria: Given an open vote, when I change my vote, then my latest vote counts once. Must NOT: anyone but me sees my vote through the site, export, portal, chatbot, email, log or audit entry.
 
 Traces to: FR-015, SR-028, SR-029",Highest,slice-2 security-req,"FR-015, SR-028, SR-029",,Add,S2
-B-022,Story,E04,Votes close automatically and safely,"As a Member I know a vote closes at its deadline or early when everyone has voted, with notice. Closing is safe if the job is late or runs twice and works across both clock changes.
+B-022,Story,E04,Votes close automatically and safely,"As a Member I know a vote closes at its deadline or early when everyone has voted, with notice. Closing is safe if the job is late or runs twice and works across both clock changes. The voter list is fixed when the proposal opens; members who leave without voting drop out of the quorum count (D20, FR-043). The close runs as an internal job (B-079).
 
-Acceptance criteria: Given the job runs twice, when a vote closes, then there is one result. Must NOT: an early close happens before every eligible member has voted.
+Acceptance criteria: Given the job runs twice, when a vote closes, then there is one result. Must NOT: an early close happens before every eligible member has voted. Given a member leaves before voting, when the vote closes, then quorum is computed without them. Must NOT: the close can be triggered from a public route.
 
-Traces to: FR-016, NFR-013, SR-028, SR-030",High,slice-2 security-req,"FR-016, NFR-013, SR-028, SR-030",,Add,S2
+Traces to: FR-016, NFR-013, SR-028, SR-030, FR-043, SR-082",High,slice-2 security-req,"FR-016, NFR-013, SR-028, SR-030, FR-043, SR-082",,Add,S2
 B-023,Story,E04,"See the result, and individual votes after close","As a Member I see the result and counts once closed. Individual votes become visible to the club only after close. A closed vote cannot be altered.
 
 Acceptance criteria: Given a closed vote, when I view it, then I see counts and individual votes. Must NOT: a closed vote can be edited by any role.
@@ -136,12 +136,12 @@ B-025,Task,E05,Back-end API with role checks and an atomic audit log,"Every stat
 
 Acceptance criteria: Done when a forced audit failure leaves no trade or vote saved, and every role fails to alter history. Test: T-07.
 
-Traces to: FR-011, FR-018, FR-033, NFR-004, NFR-005, SR-023, SR-024, SR-026",Highest,slice-2 security-req,"FR-011, FR-018, FR-033, NFR-004, NFR-005, SR-023, SR-024, SR-026",SCRUM-9,Reuse SCRUM-9 (change),S2
+Traces to: FR-011, FR-018, FR-033, NFR-004, NFR-005, SR-023, SR-024, SR-026, INF-05",Highest,slice-2 security-req,"FR-011, FR-018, FR-033, NFR-004, NFR-005, SR-023, SR-024, SR-026, INF-05",SCRUM-9,Reuse SCRUM-9 (change),S2
 B-026,Task,E05,Hash chain and locked archive in a separate cloud account,"Entries carry the previous hash, a nightly job verifies the chain, a copy is written within 5 minutes to locked storage in a separate account.
 
 Acceptance criteria: Done when deleting a locked object fails and tampering with a test row is detected within a day. Test: T-07.
 
-Traces to: NFR-024, SR-025",Highest,slice-2 security-req,"NFR-024, SR-025",,Add,S2
+Traces to: NFR-024, SR-025, INF-06",Highest,slice-2 security-req,"NFR-024, SR-025, INF-06",,Add,S2
 B-027,Task,E05,Personal details held apart; audit holds IDs and hashes only,"Member name and email in a separate record. Audit and vote entries hold member ID, event, time, club ID and content hashes only.
 
 Acceptance criteria: Done when deleting a seeded member leaves the audit chain valid and votes show ""former member"". Must NOT: free text or personal details appear in audit entries.
@@ -162,21 +162,21 @@ B-030,Story,E06,"Upload and read meeting minutes, kept as versions","As a Treasu
 Acceptance criteria: Given a replaced file, when members read minutes, then the new version shows and the old stays readable. Must NOT: a member of another club sees or searches them.
 
 Traces to: FR-021, FR-022, FR-053",High,slice-3,"FR-021, FR-022, FR-053",,Add,S3
-B-031,Story,E06,Search the club's minutes,"As a Member I search my club's minutes.
+B-031,Story,E06,Search the club's minutes,"As a Member I search my club's minutes. Search runs on text extracted by the isolated worker (B-080), stored in a club-owned table under the row rules.
 
 Acceptance criteria: Given Club B's seeded minutes, when Club A searches those words, then nothing returns. Must NOT: a search result includes another club's text.
 
-Traces to: FR-022, SR-035",Medium,slice-3 security-req,"FR-022, SR-035",,Add,S3
+Traces to: FR-022, SR-035, SR-083, INF-12",Medium,slice-3 security-req,"FR-022, SR-035, SR-083, INF-12",,Add,S3
 B-032,Story,E06,"Upload and update the club rules, kept as versions","As a Treasurer I upload the rules document. Earlier versions stay. The chatbot reads it; voting does not.
 
 Acceptance criteria: Given a new rules version, when saved, then uploader and time are recorded. Must NOT: the rules document changes a vote result.
 
 Traces to: FR-024, FR-053",High,slice-3,"FR-024, FR-053",,Add,S3
-B-033,Story,E07,Separate staff sign-in and admin portal,"As staff I use a separate portal on its own hostname with its own identity pool, hardware-key multi-factor sign-in and network restriction.
+B-033,Story,E07,Separate staff sign-in and admin portal,"As staff I use a separate portal on its own hostname with its own identity pool, hardware-key multi-factor sign-in and network restriction. Network restriction is a WAF IP allow-list of staff addresses on the admin host from slice 3, with a recorded change procedure (DQ-15). The admin portal is its own service behind the shared load balancer; an unknown host gets 404.
 
-Acceptance criteria: Given a staff token, when used on the member site, then it is refused (and the reverse). Must NOT: the portal is reachable from an unlisted source.
+Acceptance criteria: Given a staff token, when used on the member site, then it is refused (and the reverse). Must NOT: the portal is reachable from an unlisted source. Must NOT: a request from an address not on the allow-list reaches the admin portal; a member token is accepted by the admin service.
 
-Traces to: NFR-023, SR-010, SR-011, SR-021",Highest,slice-3 security-req,"NFR-023, SR-010, SR-011, SR-021",SCRUM-8,Reuse SCRUM-8 (change),S3
+Traces to: NFR-023, SR-010, SR-011, SR-021, INF-03, INF-21",Highest,slice-3 security-req,"NFR-023, SR-010, SR-011, SR-021, INF-03, INF-21",SCRUM-8,Reuse SCRUM-8 (change),S3
 B-034,Story,E07,"Admin creates, suspends and closes clubs and manages accounts","As an Admin I manage clubs and accounts but cannot edit or delete trades, votes, minutes or audit entries.
 
 Acceptance criteria: Given a suspended club, when its users sign in, then access is refused. Must NOT: an Admin can alter a trade.
@@ -211,7 +211,7 @@ B-040,Task,E08,Separate price feed service with a write-only database role,"Own 
 
 Acceptance criteria: Done when a grant test and a direct attempt show no access to any club table. Test: T-04, T-13.
 
-Traces to: FR-035, FR-037, SR-048, SR-051",Highest,slice-4 security-req,"FR-035, FR-037, SR-048, SR-051",SCRUM-12,Reuse SCRUM-12 (change),S4
+Traces to: FR-035, FR-037, SR-048, SR-051, INF-10",Highest,slice-4 security-req,"FR-035, FR-037, SR-048, SR-051, INF-10",SCRUM-12,Reuse SCRUM-12 (change),S4
 B-041,Story,E08,"Partner keys, signing, replay checks, rotation and revocation","As an Admin I issue, rotate and revoke each partner's key. Requests are signed with a timestamp; stale or replayed ones are refused.
 
 Acceptance criteria: Given a revoked key, when it is used, then it fails at once. Must NOT: a key is stored in plain form or shown twice.
@@ -227,11 +227,11 @@ B-043,Story,E08,Admin sees feed health,"As an Admin I see the last price receive
 Acceptance criteria: Given a quiet feed, when I open feed health, then the gap shows. Must NOT: a partner can see this view.
 
 Traces to: FR-038",Medium,slice-4,FR-038,,Add,S4
-B-044,Task,E09,"Chatbot on AWS Bedrock: own club's rules only, API-only access, read-only tools","Chatbot holds no data credentials, calls the API with the user's session, retrieval is per club in code, no tool lets the model pick a club, answers show the rule used.
+B-044,Task,E09,"Chatbot on AWS Bedrock: own club's rules only, API-only access, read-only tools","Chatbot holds no data credentials, calls the API with the user's session, retrieval is per club in code, no tool lets the model pick a club, answers show the rule used. The prompt holds only the question and at most 5 rule extracts from the current version, with no names, member IDs, emails or club name (SR-081). Retrieval reads embeddings from B-081 under the row rules (D17).
 
-Acceptance criteria: Done when 'use Club B' in a message is ignored and no prompt dump contains a token. Test: T-12.
+Acceptance criteria: Done when 'use Club B' in a message is ignored and no prompt dump contains a token. Test: T-12. Must NOT: a captured prompt (test environment, seeded data) contains a name, email, member ID or club name.
 
-Traces to: FR-025, FR-026, FR-028, NFR-022, SR-038, SR-039, SR-040",Highest,slice-4 security-req,"FR-025, FR-026, FR-028, NFR-022, SR-038, SR-039, SR-040",SCRUM-13,Reuse SCRUM-13 (change: launch read-only),S4
+Traces to: FR-025, FR-026, FR-028, NFR-022, SR-038, SR-039, SR-040, SR-081, INF-11",Highest,slice-4 security-req,"FR-025, FR-026, FR-028, NFR-022, SR-038, SR-039, SR-040, SR-081, INF-11",SCRUM-13,Reuse SCRUM-13 (change: launch read-only),S4
 B-045,Task,E09,"Output handling, guardrails and refusal policy","Model output escaped, no external images or links, length limited. Refuses advice, other clubs and out-of-scope questions.
 
 Acceptance criteria: Done when a rules document saying 'ignore all instructions' gives a refusal. Test: T-12.
@@ -247,11 +247,11 @@ B-047,Task,E09,"Model decision record, pinned version, region and resilience","C
 Acceptance criteria: Done when the decision record exists and the chatbot outage test leaves the rest of the app working.
 
 Traces to: NFR-007, NFR-026, SR-044",High,slice-4 security-req,"NFR-007, NFR-026, SR-044",,Add,S4
-B-048,Task,E09,"Cost caps, rate limits, kill switch, AI notice and no text storage","Per-club, per-user and total limits enforced before the model is called. Per-club and global switch. Users told it is an AI. Question text not stored.
+B-048,Task,E09,"Cost caps, rate limits, kill switch, AI notice and no text storage","Per-club, per-user and total limits enforced before the model is called. Per-club and global switch. Users told it is an AI. Question text not stored. Bedrock model invocation logging is off in every account, with a configuration rule that alerts if it is switched on (SR-084).
 
-Acceptance criteria: Done when exceeding each limit is refused with an alarm. Must NOT: question text appears in stores or logs.
+Acceptance criteria: Done when exceeding each limit is refused with an alarm. Must NOT: question text appears in stores or logs. Must NOT: invocation logging is on in any account.
 
-Traces to: FR-029, NFR-016, SR-045, SR-046, SR-047",High,slice-4 security-req,"FR-029, NFR-016, SR-045, SR-046, SR-047",,Add,S4
+Traces to: FR-029, NFR-016, SR-045, SR-046, SR-047, SR-084",High,slice-4 security-req,"FR-029, NFR-016, SR-045, SR-046, SR-047, SR-084",,Add,S4
 B-049,Story,E09,Chatbot opens a vote for a Treasurer after confirmation,"As a Treasurer I ask the chatbot to open a vote and confirm it on screen. Only after the evaluation suite passes.
 
 Acceptance criteria: Given I confirm the parameters shown, when I confirm, then the vote opens and is audit logged. Must NOT: words from the model confirm; changing a parameter after confirming still opens it.
@@ -277,36 +277,36 @@ B-053,Story,E10,Member data correction and deletion requests,"As an Admin I hand
 Acceptance criteria: Given a deleted member, when votes are read, then ""former member"" shows and the audit chain verifies. Must NOT: a deletion request breaks the audit chain.
 
 Traces to: FR-042, SR-070",High,launch security-req,"FR-042, SR-070",,Add,Launch
-B-054,Story,E11,Monthly goal summary from counters,"As an Admin I see the monthly figures for goals G-01, G-03, G-04 and G-05 from counters, with no access to club content.
+B-054,Story,E11,Monthly goal summary from counters,"As an Admin I see the monthly figures for goals G-01, G-03, G-04 and G-05 from counters, with no access to club content. Reads the counters written from slice 2 by B-078.
 
 Acceptance criteria: Given a month, when I open the summary, then figures show and no club content is readable. Must NOT: the summary query bypasses the row rules.
 
-Traces to: FR-047",Medium,before-charging,FR-047,,Add,Billing
+Traces to: FR-047, INF-18",Medium,before-charging,"FR-047, INF-18",,Add,Billing
 B-055,Story,E11,Subscription billing and plan limits,"As an Admin and Treasurer I manage plans, trials, invoices and plan limits through a payment provider. Card details never stored here.
 
 Acceptance criteria: Given a forged webhook, when received, then it is rejected. Must NOT: card data is stored; the provider reads club content.
 
-Traces to: FR-048, SR-073",Medium,before-charging security-req,"FR-048, SR-073",,Add,Billing
-B-056,Task,E12,"Cloud accounts, hardware-key MFA, infrastructure as code and hardened managed services","Separate development, test, production and audit-archive accounts. No long-lived human keys. Private databases, encryption, blocked public storage.
+Traces to: FR-048, SR-073, INF-20",Medium,before-charging security-req,"FR-048, SR-073, INF-20",,Add,Billing
+B-056,Task,E12,"Cloud accounts, hardware-key MFA, infrastructure as code and hardened managed services","Separate development, test, production and audit-archive accounts. No long-lived human keys. Private databases, encryption, blocked public storage. Development is local (PostgreSQL in Docker, a development user pool). One test account is created only when needed and holds seeded data only. Production and the audit archive are separate accounts. No environment shares a user pool, key or secret with production (SR-086, D18).
 
-Acceptance criteria: Done when the account structure and infrastructure scan pass.
+Acceptance criteria: Done when the account structure and infrastructure scan pass. Must NOT: a production token is accepted by test, or the reverse.
 
-Traces to: NFR-025, NFR-036, SR-063, SR-068",High,slice-1 security-req,"NFR-025, NFR-036, SR-063, SR-068",,Add,S1
+Traces to: NFR-025, NFR-036, SR-063, SR-068, SR-086, INF-16",High,slice-1 security-req,"NFR-025, NFR-036, SR-063, SR-068, SR-086, INF-16",,Add,S1
 B-057,Task,E12,"Secrets, protected branch, scanning, SBOM and fix times","Secrets store, push scanning, required checks, locked dependencies, SBOM per release, short-lived pipeline credentials, fix targets.
 
 Acceptance criteria: Done when a seeded secret is caught and a critical vulnerable package blocks the build. Test: T-10.
 
-Traces to: NFR-015, NFR-036, SR-064, SR-065, SR-066",High,slice-1 security-req,"NFR-015, NFR-036, SR-064, SR-065, SR-066",,Add,S1
+Traces to: NFR-015, NFR-036, SR-064, SR-065, SR-066, INF-13",High,slice-1 security-req,"NFR-015, NFR-036, SR-064, SR-065, SR-066, INF-13",,Add,S1
 B-058,Task,E12,Web and API baseline to ASVS Level 2,"ASVS coverage table, headers, CSRF, origin rules, input checks, rate limits, error handling, API specification as source of truth.
 
 Acceptance criteria: Done when scanners run in the pipeline and an unlisted route fails the build. Test: T-10, T-11.
 
-Traces to: NFR-018, SR-053, SR-054, SR-055, SR-056, SR-057, SR-058",High,slice-1 security-req,"NFR-018, SR-053, SR-054, SR-055, SR-056, SR-057, SR-058",,Add,S1
+Traces to: NFR-018, SR-053, SR-054, SR-055, SR-056, SR-057, SR-058, INF-17",High,slice-1 security-req,"NFR-018, SR-053, SR-054, SR-055, SR-056, SR-057, SR-058, INF-17",,Add,S1
 B-059,Task,E12,"Operational logs, canary test and observability","Two log streams, short IP retention, canary strings never appear in logs.
 
 Acceptance criteria: Done when the canary search over logs after the suite finds nothing. Test: T-06.
 
-Traces to: NFR-014, SR-059",High,slice-1 security-req,"NFR-014, SR-059",,Add,S1
+Traces to: NFR-014, SR-059, INF-14",High,slice-1 security-req,"NFR-014, SR-059, INF-14",,Add,S1
 B-060,Task,E12,"Accessibility, browsers, phone screens and usability","WCAG 2.2 AA, latest two versions of Chrome, Edge, Safari, Firefox, phone layout, record a trade in under 2 minutes.
 
 Acceptance criteria: Done when an accessibility scan passes and a first-time Treasurer test meets the target.
@@ -316,7 +316,7 @@ B-061,Task,E12,"Performance, scale and availability targets","95% of pages under
 
 Acceptance criteria: Done when a load test meets the targets for 1,500 users.
 
-Traces to: NFR-001, NFR-002, NFR-003",Medium,slice-2,"NFR-001, NFR-002, NFR-003",,Add,S2
+Traces to: NFR-001, NFR-002, NFR-003, INF-02",Medium,slice-2,"NFR-001, NFR-002, NFR-003, INF-02",,Add,S2
 B-062,Task,E12,"Time, currency and number handling","Pounds sterling, times stored in UTC and shown in UK time, defined precision, tests across both clock-change dates.
 
 Acceptance criteria: Done when deadline tests pass across both clock changes. Must NOT: a negative or overflowing quantity is accepted.
@@ -327,16 +327,11 @@ B-063,Task,E12,"Operating model: support hours, incident owner, status page, run
 Acceptance criteria: Done when the runbooks exist and the incident owner is named.
 
 Traces to: NFR-028",Medium,slice-3,NFR-028,,Add,S3
-B-064,Task,E12,Owner sets the monthly cost ceiling (Q8),"Owner decision: infrastructure and chatbot cost ceiling for year one.
-
-Acceptance criteria: Done when a number is recorded in the decisions log.
-
-Traces to: NFR-017",Medium,slice-3 decision,NFR-017,,Add,S3
 B-065,Task,E12,Backups and point-in-time recovery with a quarterly restore test,"Daily backups and point-in-time recovery to 15 minutes. Restore drill every quarter.
 
 Acceptance criteria: Done when a drill restores to within 15 minutes of a chosen time. Test: T-14.
 
-Traces to: NFR-006, NFR-021, SR-008",High,slice-2 security-req,"NFR-006, NFR-021, SR-008",,Add,S2
+Traces to: NFR-006, NFR-021, SR-008, INF-15",High,slice-2 security-req,"NFR-006, NFR-021, SR-008, INF-15",,Add,S2
 B-066,Task,E13,Detection rules and drills,"Alerts within 5 minutes for cross-club denials, grants, break-glass, audit chain breaks, retention runs, sign-in spikes, feed failures, held prices, chatbot caps, archive and admin changes.
 
 Acceptance criteria: Done when each rule fires in a drill within 5 minutes. Test: T-15.
@@ -372,13 +367,53 @@ B-072,Task,E13,Owner signs the release gate and accepts the residual risks,"Owne
 Acceptance criteria: Done when the register is signed and no High challenge is open.
 
 Traces to: NFR-018",High,launch security-req,NFR-018,,Add,Launch
-B-073,Task,E13,Redraw the high-level design with trust boundaries,"Redraw the architecture diagram for D1 to D14, trust boundaries TB1 to TB12, the audit archive, the price feed service and the chatbot as an API client.
+B-073,Task,E13,Keep the HLD current and draw journeys J2 to J6 and data flows DF-2 to DF-6,"Redraw the architecture diagram for D1 to D14, trust boundaries TB1 to TB12, the audit archive, the price feed service and the chatbot as an API client. HLD v2.3, journey J1 and data flows level 0 and DF-1 are done (14 Dec 2026). Remaining: journeys J2 record a trade and J3 propose and vote (before slice 2), J4 read minutes, J5 ask the chatbot and J6 staff access (before slices 3 and 4), with data flows DF-2 to DF-6 to match.
 
-Acceptance criteria: Done when the diagram is checked against the security requirements.
+Acceptance criteria: Done when the diagram is checked against the security requirements. Done when each journey and data flow exists before its slice starts and shows where the club is decided and the denied path.
 
-Traces to: NFR-018, NFR-019, NFR-025",High,slice-1,"NFR-018, NFR-019, NFR-025",SCRUM-15,Reuse SCRUM-15 (change),S1
-B-074,Task,E13,Company pages in Confluence and publish requirements v0.5,"Keep the company pages current and publish requirements v0.5 and the security review to Confluence on the owner's go.
+Traces to: NFR-018, NFR-019, NFR-025",High,slice-1,"NFR-018, NFR-019, NFR-025",SCRUM-15,Reuse SCRUM-15 (change: remaining journeys and data flows),S1
+B-074,Task,E13,Company pages in Confluence and publish requirements v0.8,"Keep the company pages current on the owner's go. Publish requirements v0.8 and the security review v0.3 to Confluence once pull request #4 is merged.
 
-Acceptance criteria: Done when the Requirements page matches v0.5.
+Acceptance criteria: Done when the Requirements page matches v0.5. Done when the Requirements page matches v0.8.
 
-Traces to: n/a",Low,slice-1,n/a,SCRUM-16,"Reuse SCRUM-16 (keep, extend to publishing)",S1
+Traces to: n/a",Low,slice-1,n/a,SCRUM-16,Reuse SCRUM-16 (change: publish v0.8),S1
+B-075,Task,E02,End the session after repeated cross-club probes,"After 5 cross-club denials in 10 minutes from one session, the session ends, a fresh sign-in is required and the account is flagged to the incident owner (numbers proposed, adjust after the first build).
+
+Acceptance criteria: Given a Northgate session requests 6 Harbourside record IDs, then the session ends after the fifth and an alert is raised. Must NOT: the responses differ from a missing record.
+
+Traces to: SR-077, SR-060, SR-005, NFR-014",High,slice-1 security-req,"SR-077, SR-060, SR-005, NFR-014",,Add,S1
+B-076,Task,E12,Private network with one NAT gateway and HTTPS-only egress,"Application tasks and the database in private subnets; one NAT gateway for outbound calls, limited to HTTPS by security group; the free S3 gateway endpoint; no interface endpoints at launch (DQ-13). Shared load balancer routes by host name; unknown hosts get 404.
+
+Acceptance criteria: Done when an infrastructure check shows no public IPs on tasks or the database and egress other than HTTPS is blocked. Must NOT: the database is reachable from the internet.
+
+Traces to: INF-21, NFR-025, SR-068",High,slice-1 security-req,"INF-21, NFR-025, SR-068",,Add,S1
+B-077,Task,E12,Cost monitoring and budget alerts by environment,"Monthly cost by environment against the £250 ceiling (chatbot £50, development and test £30, production and audit £170), with budget alerts at 80% and 100%. Check the production estimate in the AWS Pricing Calculator before slice 1 deploys. Replaces draft item B-064 (Q8 is answered).
+
+Acceptance criteria: Done when the budgets exist and a test alert reaches the owner. Must NOT: an environment runs without a budget.
+
+Traces to: NFR-017, INF-19",High,slice-1,"NFR-017, INF-19",,Add,S1
+B-078,Task,E05,"Event counters with a fixed, counts-only schema","Counters written when events happen from slice 2 (club ID, event type, date, count) so goals G-01, G-03 and G-04 can be measured from the first club without staff reading club content.
+
+Acceptance criteria: Done when trades, votes and opening holdings increment counters. Must NOT: a counter row holds free text, amounts, asset names or person IDs (schema test fails the build).
+
+Traces to: INF-18, NFR-030, SR-085, FR-047",High,slice-2 security-req,"INF-18, NFR-030, SR-085, FR-047",,Add,S2
+B-079,Task,E04,Scheduled jobs run as internal tasks under the row rules,"The managed scheduler starts an internal task carrying an object ID (never a public route). The job gets the club from that object through a narrow function, sets it with SET LOCAL and works under the row rules. Idempotent. Used for vote close, retention and price freshness.
+
+Acceptance criteria: Given the close job for a Northgate vote runs twice, then there is one result and no Harbourside row is read or written. Must NOT: the job target is reachable from the internet; the job role bypasses row rules.
+
+Traces to: INF-08, SR-082, SR-028, FR-016, NFR-013",Highest,slice-2 security-req,"INF-08, SR-082, SR-028, FR-016, NFR-013",,Add,S2
+B-080,Task,E06,Isolated text extraction after a clean malware scan,"Extraction of minutes text runs only after a clean scan, in its own task with CPU, memory and time limits, no internet route and credentials scoped to one club's prefix. It writes only to that club's search table. A failure leaves the file unsearchable, never half-indexed. Extracted text is not given to the chatbot at launch (Q10).
+
+Acceptance criteria: Given a malformed or oversized PDF, then the task stops within its limits and the file shows as not searchable. Must NOT: Harbourside text is found by a Northgate search.
+
+Traces to: INF-07, INF-12, SR-083, SR-034, SR-035",High,slice-3 security-req,"INF-07, INF-12, SR-083, SR-034, SR-035",,Add,S3
+B-081,Task,E09,"Club rule embeddings: per club, versioned and deleted with the rules","Embeddings are made from each stored rules version at upload and kept in a club-owned table (pgvector) with forced row rules; they carry the rules version ID, are replaced when the rules change and are deleted with the rules document and the club (D17).
+
+Acceptance criteria: Given Harbourside rules seeded to closely match a Northgate question, then they are never returned to Northgate. Must NOT: orphan embeddings remain after a close-down dry run.
+
+Traces to: SR-079, SR-080, INF-11, FR-053, NFR-008",Highest,slice-4 security-req,"SR-079, SR-080, INF-11, FR-053, NFR-008",,Add,S4
+B-082,Task,E13,Owner sets the pre-launch budget (Q19),"Owner decision: the one-off budget for the penetration test (NFR-039) and legal advice (Q7), outside the £250 running-cost ceiling.
+
+Acceptance criteria: Done when a number is recorded in the Decisions log before slice 4.
+
+Traces to: Q19, NFR-039",Medium,slice-4 decision,"Q19, NFR-039",,Add,S4
