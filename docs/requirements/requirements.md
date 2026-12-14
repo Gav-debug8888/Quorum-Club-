@@ -1,6 +1,6 @@
-# Quorum Club requirements (draft v0.5)
+# Quorum Club requirements (draft v0.6)
 
-*Fictional company. Fake data only. Draft written by the product owner skill and not agreed until the founder confirms it. v0.2 applied the enterprise architect review (`docs/architecture/architecture-review.md`, challenges C-01 to C-31). **v0.3 (29 Nov 2026): the owner accepted all recommended design decisions (D1 to D7), the recommended answers to questions Q1 to Q6 and Q9 to Q14, the proposed goals, and the proposed targets as working targets for launch planning.** Items marked "new v0.2" or "changed v0.2" are therefore accepted. Q7 (legal advice) and Q8 (cost ceiling) had no recommended answer and stay open. **v0.4 (3 Dec 2026): the owner accepted all seven round 2 architect decisions (D8 to D14) as recommended, and the related design rules, so FR-015 to FR-017, FR-031, FR-047, NFR-004, NFR-006 and NFR-023 are changed and FR-051 to FR-053 and NFR-029 to NFR-033 are added.** **v0.5 (6 Dec 2026): the owner accepted the security review decisions DQ-01 to DQ-11 as recommended (`docs/security-review.md`, challenges SC-01 to SC-24), so FR-001, FR-002, FR-023, FR-025, FR-027, FR-029, FR-036, FR-040, FR-043, FR-049, FR-051 and NFR-014, NFR-016, NFR-018, NFR-019, NFR-024 are changed and NFR-034 to NFR-039 are added. The detailed security and privacy requirements SR-001 to SR-074 are held in `docs/security-review.md` and are part of the build brief.** Confluence copy: "Requirements (draft)" in space QUORUM. Architect review: `docs/architecture-review.md`.*
+*Fictional company. Fake data only. Draft written by the product owner skill and not agreed until the founder confirms it. v0.2 applied the enterprise architect review (`docs/architecture/architecture-review.md`, challenges C-01 to C-31). **v0.3 (29 Nov 2026): the owner accepted all recommended design decisions (D1 to D7), the recommended answers to questions Q1 to Q6 and Q9 to Q14, the proposed goals, and the proposed targets as working targets for launch planning.** Items marked "new v0.2" or "changed v0.2" are therefore accepted. Q7 (legal advice) and Q8 (cost ceiling) had no recommended answer and stay open. **v0.4 (3 Dec 2026): the owner accepted all seven round 2 architect decisions (D8 to D14) as recommended, and the related design rules, so FR-015 to FR-017, FR-031, FR-047, NFR-004, NFR-006 and NFR-023 are changed and FR-051 to FR-053 and NFR-029 to NFR-033 are added.** **v0.5 (6 Dec 2026): the owner accepted the security review decisions DQ-01 to DQ-11 as recommended (`docs/security-review.md`, challenges SC-01 to SC-24), so FR-001, FR-002, FR-023, FR-025, FR-027, FR-029, FR-036, FR-040, FR-043, FR-049, FR-051 and NFR-014, NFR-016, NFR-018, NFR-019, NFR-024 are changed and NFR-034 to NFR-039 are added. The detailed security and privacy requirements SR-001 to SR-074 are held in `docs/security-review.md` and are part of the build brief.** **v0.6 (14 Dec 2026): the owner set the year-one cost ceiling at £250 a month (Q8), confirmed the remaining targets (NFR-001, 002, 003, 005, 007, 016, 017, 021), set goal targets for 31 Dec 2027, accepted six personas and the release one scope, and recorded Amazon Cognito as the identity service (Q17). Personas, infrastructure needs (INF-01 to INF-20), tests for the confirmed targets and an out-of-scope list are added.** Confluence copy: "Requirements (draft)" in space QUORUM. Architect review: `docs/architecture-review.md`.*
 
 **How to read this:** Priority uses MoSCoW (Must, Should, Could). "Goal" links to the proposed goals below. "Q" means the requirement depends on a founder decision in the questions at the end. "Closest Jira task" shows where the work would sit today in epic SCRUM-5; "Gap" means no task exists yet.
 
@@ -8,6 +8,38 @@
 - Success metric: active clubs per month (clubs that record at least one trade and hold at least one vote in the month).
 - The app records trades. It never holds, moves or asks for members' money.
 - The failure that would end the company is one club seeing another club's holdings, votes or minutes, on any path.
+
+---
+
+## Personas (accepted 14 Dec 2026)
+
+Fictional people. Each story in the backlog (B-xxx) names the persona it serves.
+
+| ID | Persona | Job to get done | Pain today | Device | What would make them stop trusting us | Can see | Cannot see or do |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| PER-01 | **Tara, volunteer Treasurer** (Northgate Investment Club). Runs the club in her spare time. | Record trades after placing them at the broker, run votes, keep members informed | Keeps a spreadsheet nobody else trusts, chases votes across group-chat threads, answers "what do we own?" every month | Laptop, sometimes phone | Holdings that don't match the broker, a vote result someone disputes, another club seeing her club | Everything in her own club | Other clubs; editing or deleting history (corrections only) |
+| PER-02 | **Sam, casual Member** (Harbourside Savers Club). Pays in monthly, checks in occasionally. | See what the club owns and what it is worth, vote quickly before the deadline | Misses votes buried in chat, has to ask the Treasurer for the latest figures | Phone | A vote that changed after it closed, figures that look wrong, his details shown to strangers | His club's holdings, trades, minutes, rules, his own vote, turnout, results after close | Other members' votes while a vote is open; other clubs; proposing trades |
+| PER-03 | **Jo, new Member joining mid-year** | Understand the rules and why past decisions were made | No record of past decisions outside old chat history | Phone or laptop | Being told she can vote and then finding her vote didn't count | Same as PER-02 from the day she joins, including past minutes, votes and rationale | Voting on proposals opened before she joined (Q9) |
+| PER-04 | **Quorum Club Admin** (staff) | Onboard clubs, manage accounts, enter prices until the feed exists, keep the platform running | Support requests without a safe way to look at a club's data | Laptop, admin portal only | (For clubs) staff reading club data without them knowing | Management data (name, status, plan, counts) by default | Editing or deleting trades, votes, minutes or audit entries; club content without a reasoned, time-limited, logged grant the club can see |
+| PER-05 | **Quorum Club Auditor** (staff, independent) | Check that records and the audit trail are complete and untampered | — | Laptop, admin portal only | (For the company) an audit that can't be relied on | Club records and the audit log, read only, through time-limited logged access | Changing anything; access without a logged reason |
+| PER-06 | **Club rules chatbot** (system actor, AWS Bedrock) | Answer a member's question from their own club's rules | — | — | (For members) an answer about another club, or advice dressed up as fact | The signed-in user's own club rules, through that user's session | Minutes, holdings or any other club at launch; storing question text; giving investment advice; any write action |
+
+Secondary actor: the **partner price feed** (system), which can only send prices and reads no club data (FR-035 to FR-038).
+
+**Top three customer jobs:** record a trade with a trail that explains the holdings (PER-01), run a vote that reaches quorum and can't be disputed (PER-01, PER-02), and see what the club owns and why (PER-02, PER-03).
+
+## Release one scope (accepted 14 Dec 2026)
+
+Release one is the first launch with real clubs: slices 1 to 4 plus the "before the first real club" step in the delivery order below.
+
+**Out of scope for release one**, so nobody builds it by accident:
+- Holding, moving or collecting members' money; payments between members; broker connections (FR-013, permanent).
+- A payment provider for Quorum Club's own subscriptions (FR-048: invoice by hand first, Q11).
+- Notifications beyond the essential sign-in, invitation and password emails (FR-039).
+- Spreadsheet import of trade history (FR-044 import), club export (FR-040), club close-down self-service (FR-041), plan limits in the admin portal (FR-034).
+- Chatbot write actions, including opening a vote (FR-027), and the chatbot reading minutes or holdings.
+- Membership of more than one club (Q1), company single sign-on (A7), native mobile apps (NFR-011).
+- Share splits, dividends and currencies other than pounds sterling (A2, A6).
 
 ---
 
@@ -72,17 +104,17 @@
 
 ## Non-functional requirements
 
-Targets are proposals to challenge, not facts. "Confirm" means the founder must decide.
+Targets marked "confirmed v0.6" were confirmed by the owner on 14 Dec 2026. "Confirm" means the founder must still decide. How each confirmed target is tested is in the table after this one.
 
 | ID | Area | Requirement and proposed target | Priority | Goal | Closest Jira task |
 | --- | --- | --- | --- | --- | --- |
-| NFR-001 | Availability | Website and API available 99.0% of each month at launch (about 7 hours down at most), reviewed quarterly towards 99.5%. Planned work outside UK evenings. Confirm. (changed v0.2) | Should | G-01 | Gap |
-| NFR-002 | Performance | 95% of page loads under 2 seconds. Chatbot starts answering within 10 seconds. Confirm. | Should | G-01 | Gap |
-| NFR-003 | Scale | Year one: 100 clubs, up to 15 members each (about 1,500 users). Design for 10 times that without a rebuild. Confirm. | Should | G-01 | Gap |
+| NFR-001 | Availability | Website and API available 99.0% of each month at launch (about 7 hours down at most), reviewed quarterly towards 99.5%. Planned work outside UK evenings. Confirmed v0.6. (changed v0.2) | Should | G-01 | Gap |
+| NFR-002 | Performance | 95% of page loads under 2 seconds. Chatbot starts answering within 10 seconds. Confirmed v0.6. | Should | G-01 | Gap |
+| NFR-003 | Scale | Year one: 100 clubs, up to 15 members each (about 1,500 users). Design for 10 times that without a rebuild. Confirmed v0.6. | Should | G-01 | Gap |
 | NFR-004 | Data integrity | Trades, votes and audit entries are append-only in normal operation: no change or deletion by any user, including Admins and the database user the app uses. The only deletion path is the retention process in NFR-008, which runs under its own limited role, is audit logged, and never touches audit events inside their retention period. Personal details are kept apart (NFR-020). (changed v0.4, D9) | Must | G-02, G-04 | SCRUM-9, SCRUM-10 |
-| NFR-005 | Audit log | Every trade, vote, minutes upload, rules change, admin action, staff read of club data and chatbot action is logged with who, what, when and which club. Kept 7 years. Confirm. | Must | G-02, G-04 | SCRUM-9 |
+| NFR-005 | Audit log | Every trade, vote, minutes upload, rules change, admin action, staff read of club data and chatbot action is logged with who, what, when and which club. Kept 7 years. Confirmed v0.6. | Must | G-02, G-04 | SCRUM-9 |
 | NFR-006 | Backup and recovery | Daily backups, restore tested each quarter. Recovery time 4 hours within support hours (NFR-028). A per-club export and restore procedure (NFR-032) means repairing one club never overwrites or exposes another. Recovery point is set by NFR-021. (changed v0.4, D13) | Must | G-02 | Gap |
-| NFR-007 | Privacy and location | UK GDPR compliant. Data stored in the UK or EU (for example the AWS London region). The chatbot provider must not train on club data, and the chosen model and its routing must keep data in the UK or EU, checked before the model is chosen. Confirm. (changed v0.2) | Must | G-02 | Gap |
+| NFR-007 | Privacy and location | UK GDPR compliant. Data stored in the UK or EU (for example the AWS London region). The chatbot provider must not train on club data, and the chosen model and its routing must keep data in the UK or EU, checked before the model is chosen. Confirmed v0.6. (changed v0.2) | Must | G-02 | Gap |
 | NFR-008 | Retention | After a club closes: 30-day export window, then deletion within 90 days by the retention process (NFR-004), except audit entries held to the audit retention rule. Confirm with legal advice. (changed v0.4) | Should | G-02 | Gap |
 | NFR-009 | Price freshness | Every displayed price shows its "as of" time. Out of date after 24 hours for end-of-day prices. (Q4) | Must | G-03 | SCRUM-12 |
 | NFR-010 | Accessibility | WCAG 2.2 AA on the website and admin portal. | Should | G-01 | Gap |
@@ -91,12 +123,12 @@ Targets are proposals to challenge, not facts. "Confirm" means the founder must 
 | NFR-013 | Locale | Pounds sterling and UK dates at launch. Times stored in UTC and shown as UK time. Deadlines are set in UK time and tested across both clock changes. (changed v0.2) | Must | G-03 | Gap |
 | NFR-014 | Observability | Two log streams: audit and security events (NFR-005), and operational logs that never hold club content, personal details, tokens or secrets, with IP addresses kept no longer than 30 days. Alerts for outages, failed sign-in spikes, price feed gaps and chatbot errors. Detection rules are in NFR-034. (changed v0.5, SC-12) | Should | G-02 | Gap |
 | NFR-015 | Quality and delivery | Automated tests on every change, including the Club A versus Club B isolation tests. No release if they fail. Separate dev, test and production. | Must | G-02 | SCRUM-14 |
-| NFR-016 | Chatbot cost and quality | A monthly cost cap per club and in total. Every answer comes from the club's own rules or is a refusal. Hard limits per club, per user and in total are enforced before the model is called (SR-045). Must before the chatbot ships (DQ-05). Confirm the cap. (changed v0.5) | Must (before the chatbot ships) | G-05 | SCRUM-13 |
-| NFR-017 | Infrastructure cost | Monthly running cost ceiling for the first year. Confirm. (Q8) | Should | G-05 | Gap |
+| NFR-016 | Chatbot cost and quality | A monthly cost cap per club and in total. Every answer comes from the club's own rules or is a refusal. Hard limits per club, per user and in total are enforced before the model is called (SR-045). Must before the chatbot ships (DQ-05). Cap confirmed v0.6: £50 a month in total for the chatbot, shared between clubs by plan, inside the £250 ceiling (NFR-017). (changed v0.5) | Must (before the chatbot ships) | G-05 | SCRUM-13 |
+| NFR-017 | Infrastructure cost | £250 a month in year one across every environment: chatbot £50, development and test £60, production and the audit account £140. Budget alerts at 80% and 100%. Reviewed when the company reaches 25 clubs. Confirmed v0.6. (Q8) | Must | G-05 | Gap |
 | NFR-018 | Security | Detailed security requirements are written in the secure design stage. They must cover cross-club separation on the website, admin portal, API, database, files, chatbot and partner API, as set out on the Risk appetite page. The requirements are SR-001 to SR-074 in `docs/security-review.md`. Target: OWASP ASVS Level 2 for the website, admin portal and API, with Level 3 requirements for tenancy, audit and secrets (DQ-03). (changed v0.5) | Must | G-02 | SCRUM-14 |
 | NFR-019 | Club separation | Club separation is enforced in the database, the app, the file store and the chatbot index, and tested on every release. Row rules are forced on every club table, the app database role does not own tables or bypass rules, and the club is set for each transaction from the session (SR-001 to SR-006). (new v0.2, C-01, changed v0.5) | Must | G-02 | SCRUM-14 |
 | NFR-020 | Personal data | Personal details (name, email) are held apart from audit and vote records, which refer to a member ID only, so a person can be deleted or anonymised without breaking the record. (new v0.2, C-03) | Must | G-02 | Gap |
-| NFR-021 | Recovery point | Point-in-time recovery with a recovery point of 15 minutes or less. Confirm cost. (new v0.2, C-04) | Must | G-02 | Gap |
+| NFR-021 | Recovery point | Point-in-time recovery with a recovery point of 15 minutes or less. Confirmed v0.6: fits the £250 ceiling, because the managed database's point-in-time recovery is included. (new v0.2, C-04) | Must | G-02 | Gap |
 | NFR-022 | Chatbot access | The chatbot never reads the database or files directly. It calls the same API as the website using the signed-in user's own session, and its retrieval is per club. (new v0.2, C-06) | Must | G-02 | SCRUM-13 |
 | NFR-023 | Staff identity | Staff identities are separate from member identities, with stronger sign-in. Once there is more than one person, no one holds both Admin and Auditor. While the founder holds several roles, the compensating controls in NFR-031 apply. (changed v0.4, D11) | Must | G-02 | SCRUM-8 |
 | NFR-024 | Audit write path | Audit entries are written through a path with no update or delete rights and copied to storage the app cannot change. The audit entry is written in the same transaction as the action, and the copy goes to locked storage in a separate cloud account within 5 minutes (DQ-06, SR-023, SR-025). (new v0.2, C-15, changed v0.5) | Must | G-02, G-04 | SCRUM-9 |
@@ -115,17 +147,59 @@ Targets are proposals to challenge, not facts. "Confirm" means the founder must 
 | NFR-037 | Privacy governance | Before any real data: impact screening, a data inventory with personal data marked, controller and processor roles confirmed with qualified advice (Q7), a privacy notice, processor terms with the cloud, email, billing and model providers, and a check on the ICO fee. Deletion and correction requests are handled within one month (SR-069 to SR-072). (new v0.5, SC-16) | Must | G-02 | Gap |
 | NFR-038 | Production access | No standing human login to the production database or file store. Break-glass access with a reason, a time limit and an alert on every use. Restores go only into a locked recovery environment that is removed after use (SR-007, SR-008). (new v0.5, SC-08) | Must | G-02 | Gap |
 | NFR-039 | Independent assurance | An independent penetration test, including club separation and the chatbot, before the first real club, then yearly or after a major change (T-17). (new v0.5, SC-01) | Must | G-02 | Gap |
+### Tests for the targets confirmed in v0.6
+
+| NFR | Target | How it is tested |
+| --- | --- | --- |
+| NFR-001 | 99.0% a month | Uptime check against the website and API every minute; monthly report to the incident owner |
+| NFR-002 | 95% of pages under 2 s; chatbot first words within 10 s | Load test on seeded data at NFR-003 year-one volume before each release; 95th percentile from production monitoring |
+| NFR-003 | 100 clubs × 15 members, 10× without rebuild | Load test with 1,000 seeded clubs and 15,000 users in the test environment before launch |
+| NFR-005 | Every listed event logged, kept 7 years | Automated test per event type checks the audit entry; retention setting on the locked audit storage checked at each release |
+| NFR-007 | UK/EU data, no model training on club data | Region check in infrastructure code review; provider terms and model region recorded before the model is chosen (C-09) |
+| NFR-016 | Chatbot £50 a month in total, limits before the model is called | Test that requests over the per-user, per-club and total limits are refused without a model call; spend alert at 80% |
+| NFR-017 | £250 a month across every environment | Monthly cost report by environment; budget alerts at 80% and 100% |
+| NFR-021 | Recovery point 15 minutes or less | Quarterly restore drill to a point in time, into the locked recovery environment (NFR-038) |
+
+## Infrastructure needs (new v0.6)
+
+What the requirements will force in the build. These state the need; the architect chooses or has chosen the product (HLD v2.1).
+
+| ID | Need | Driven by | Slice |
+| --- | --- | --- | --- |
+| INF-01 | Managed identity with two separate populations (members on the website, staff on the admin portal), multi-factor sign-in, passkeys for staff, and a signed token that carries the user's club and role | FR-001 to FR-004, NFR-023, DQ-02, Q17 | S1 |
+| INF-02 | One web application with a server-side API that can run as several copies behind a load balancer, to reach 10× year-one scale without a rebuild | NFR-003, NFR-025 | S1 |
+| INF-03 | A separate admin front end on its own entry point, reachable only by staff identities | FR-030 to FR-034, NFR-023 | S3 |
+| INF-04 | A relational database that enforces club separation itself (row rules on every club table, an app user that cannot bypass them), with point-in-time recovery of 15 minutes or less | NFR-019, NFR-021, D1 | S1 |
+| INF-05 | Database permissions that make trades, votes, results and audit entries insert-only for the app | NFR-004, NFR-024 | S2 |
+| INF-06 | Write-once storage for the audit copy in a separate cloud account, held 7 years | NFR-005, NFR-024, DQ-06 | S2 |
+| INF-07 | File storage separated by club, served only through short-lived signed links, with type and size checks and malware scanning before a file can be opened | FR-021 to FR-024, FR-053 | S3 |
+| INF-08 | A scheduler for vote deadlines in UK time across clock changes, the retention job, and price freshness checks | FR-016, NFR-008, NFR-009, NFR-013 | S2 |
+| INF-09 | Outbound email from an authenticated sender domain for invitations, sign-in and password emails | FR-001, FR-004, FR-039 | S1 |
+| INF-10 | A separate, write-only inbound API for the partner price feed, with per-partner keys, rate limits and a hold for odd prices | FR-035 to FR-038, FR-049, DQ-07 | S4 |
+| INF-11 | A managed AI model service in the UK or EU that does not train on club data, a per-club retrieval index of club rules only, limits enforced before the model is called, a pinned model version and a kill switch | FR-025 to FR-029, NFR-007, NFR-016, NFR-022, NFR-026 | S4 |
+| INF-12 | Search over minutes, restricted to the signed-in user's club | FR-022 | S3 |
+| INF-13 | A secrets store; no secrets in code, configuration files or logs | NFR-036 | S1 |
+| INF-14 | Two log streams (audit and security events; operational logs with no club content or personal data) and alerts that reach the incident owner within 5 minutes | NFR-014, NFR-034 | S1 |
+| INF-15 | Daily backups, a per-club export and restore procedure, and a locked recovery environment | NFR-006, NFR-032, NFR-038 | S2 |
+| INF-16 | Separate development, test, production and audit-archive accounts; a pipeline that runs the Club A versus Club B tests on every change and blocks release on failure; a seeding tool that refuses to run in production | NFR-015, NFR-033, NFR-036 | S1 |
+| INF-17 | Edge protection: encrypted connections only, a web application firewall and rate limiting in front of the website and APIs | NFR-018, SR items in `docs/security-review.md` | S1 |
+| INF-18 | Event counters written when events happen, for the monthly goal summary without staff reading club content | FR-047, NFR-030 | Later |
+| INF-19 | Cost monitoring by environment with budget alerts, keeping everything above within £250 a month | NFR-017 | S1 |
+| INF-20 | A payment provider for Quorum Club's own subscription fees only (never members' money) | FR-048, FR-013 | Later |
+
 ---
 
 ## Goals (accepted 29 Nov 2026)
 
-| ID | Goal | Measure |
-| --- | --- | --- |
-| G-01 | Active clubs per month | Clubs with at least one recorded trade and one vote in the month |
-| G-02 | No cross-club exposure | Zero incidents. Isolation tests pass on every release |
-| G-03 | Treasurers stop using spreadsheets | Share of clubs that moved their opening holdings in |
-| G-04 | Members can see why a decision was made | Votes with a recorded rationale |
-| G-05 | Revenue from subscriptions | Paying clubs and monthly recurring revenue |
+Targets set 14 Dec 2026 (v0.6), measured at 31 December 2027.
+
+| ID | Goal | Measure | Target |
+| --- | --- | --- | --- |
+| G-01 | Active clubs per month | Clubs with at least one recorded trade and one vote in the month | 20 active clubs in December 2027 |
+| G-02 | No cross-club exposure | Zero incidents. Isolation tests pass on every release | Zero incidents; 100% of releases pass the isolation tests |
+| G-03 | Treasurers stop using spreadsheets | Share of clubs that moved their opening holdings in | 80% of clubs enter opening holdings within 14 days of joining |
+| G-04 | Members can see why a decision was made | Votes with a recorded rationale | 90% of closed votes have a recorded rationale |
+| G-05 | Revenue from subscriptions | Paying clubs and monthly recurring revenue | 25 paying clubs (price per club stays on the Business model page) |
 
 ## Assumptions
 
@@ -150,7 +224,7 @@ Targets are proposals to challenge, not facts. "Confirm" means the founder must 
 | Q5 | Can the first release use prices entered by an Admin until the partner feed exists? | Yes. | Answered 29 Nov 2026 (recommended answer accepted) |
 | Q6 | How long do we keep a closed club's records and the audit log? | 7 years for the audit log. Other data deleted 90 days after close. | Answered 29 Nov 2026 (recommended answer accepted) |
 | Q7 | Could any feature look like regulated financial activity? | Needs advice from a qualified person before a real launch. No feature is treated as cleared until then. | Open: no recommended answer, needs a qualified person |
-| Q8 | Monthly infrastructure and chatbot cost ceiling for year one? | Not set. | Open: the owner must set a monthly cost ceiling |
+| Q8 | Monthly infrastructure and chatbot cost ceiling for year one? | £250 a month across every environment: chatbot £50, development and test £60, production and audit £140. Reviewed at 25 clubs. | Answered 14 Dec 2026 (recommended answer accepted) |
 | Q9 | What happens to an open vote when a member leaves, the Treasurer changes, there is a tie, or a member joins after the proposal opens? (C-17) | Votes already cast stand, a tie fails, and new members cannot vote on proposals already open. | Answered 29 Nov 2026 (recommended answer accepted) |
 | Q10 | Are minutes searchable in the app, and does the chatbot read minutes? (C-13) | Searchable per club. The chatbot reads rules only at launch. | Answered 29 Nov 2026 (recommended answer accepted) |
 | Q11 | Billing at launch: payment provider, or invoice by hand? (C-23) | Invoice by hand for the first clubs, add a provider before charging at scale. | Answered 29 Nov 2026 (recommended answer accepted) |
@@ -159,6 +233,8 @@ Targets are proposals to challenge, not facts. "Confirm" means the founder must 
 | Q14 | Staff support access to club data: allowed, with approval and logging? (C-12) | Yes, time-limited, approved, logged and the club told. | Answered 29 Nov 2026 (recommended answer accepted) |
 | Q15 | When do individual votes become visible, and when can a vote close early? (C-32) | Individual votes only after the vote closes. Early close only when every eligible member has voted, with notice beforehand. | Answered 3 Dec 2026 (recommended answer accepted) |
 | Q16 | What happens when a trade has no approved vote? (C-37) | Allowed with a reason, shown as "not approved by vote". A trade contradicting a closed vote is flagged. | Answered 3 Dec 2026 (recommended answer accepted) |
+| Q17 | Which identity service? | Amazon Cognito in the London region, for the website and the admin portal (INF-01). The architect gives it a D number in the next review. | Answered 14 Dec 2026 (founder decision) |
+| Q18 | What is in release one? | Slices 1 to 4 plus the pre-launch step. See "Release one scope". | Answered 14 Dec 2026 (recommended answer accepted) |
 
 ## Design decisions (confirmed 29 Nov 2026)
 
@@ -216,10 +292,13 @@ The owner accepted the recommended option for each. Detail is in `docs/security-
 6. **Before charging clubs at scale:** subscription billing (FR-048) and the monthly goal summary (FR-047).
 7. **Later:** notifications, export, club close-down, plan limits, spreadsheet import.
 
+Release one is steps 1 to 5 (Q18).
+
 ## Change log
 
 | Version | Change | Reason |
 | --- | --- | --- |
+| v0.6 | Q8 answered (£250 a month). Confirmed NFR-001, 002, 003, 005, 007, 016, 021; set NFR-017 and raised it to Must. Goal targets for 31 Dec 2027. Added personas PER-01 to PER-06, release one scope and out-of-scope list, tests for the confirmed targets, infrastructure needs INF-01 to INF-20, Q17 (Cognito) and Q18 (release one). DQ-10's Q8 item is now closed; security to update its own table. | Owner decisions, 14 Dec 2026 |
 | v0.5 | Security decisions DQ-01 to DQ-11 confirmed. Changed FR-001, 002, 023, 025, 027, 029, 036, 040, 043, 049, 051 and NFR-014, 016, 018, 019, 024. FR-029, NFR-016 and FR-049 raised to Must before their features ship. Added NFR-034 to NFR-039. Delivery order adds a pre-launch step. | Owner decision, 6 Dec 2026, security review SC-01 to SC-24 |
 | v0.4 | Round 2 decisions D8 to D14 confirmed. Changed FR-010, 015, 016, 017, 031, 047 and NFR-004, 006, 008, 023. Added FR-051 to FR-053 and NFR-029 to NFR-033. Added Q15 and Q16. Delivery order updated for seeded data. | Owner decision, 3 Dec 2026, architect review round 2 (C-32 to C-43) |
 | v0.3 | Decisions D1 to D7 confirmed. Questions Q1 to Q6 and Q9 to Q14 answered with the recommended answers. Goals and working targets accepted. Q7 and Q8 left open. | Owner decision, 29 Nov 2026 |
