@@ -9,7 +9,7 @@ Claude Code reads this file at the start of every session in this repository.
 One application where members of a small workplace investment club can see their club's holdings, the Treasurer can record trades with an audit trail, and members can vote on trade proposals and read minutes and club rules. **The app records trades. It never holds, moves or asks for money.** Staff use a separate admin portal. A read-only chatbot on AWS Bedrock answers questions from the member's own club rules.
 
 The specification:
-- `docs/requirements/requirements.md`: requirements v0.8.
+- `docs/requirements/requirements.md`: requirements v0.9.
 - `docs/security-review.md`: security requirements SR-001 to SR-086, which are part of every build brief.
 - `docs/architecture/`: HLD v2.3, user journeys and data flow diagrams.
 - Confluence space `QUORUM`: the Decisions log, which records every agreed decision.
