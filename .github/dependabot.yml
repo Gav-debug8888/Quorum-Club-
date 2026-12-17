@@ -1,0 +1,14 @@
+# Keeps npm packages and pinned GitHub Actions current, to meet the fix targets
+# in SR-066 (critical 7 days, high 14, medium 60, low 90).
+version: 2
+updates:
+  - package-ecosystem: npm
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
