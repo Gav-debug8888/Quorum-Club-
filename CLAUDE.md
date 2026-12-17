@@ -97,13 +97,21 @@ Application stack (decision D16), use it and nothing else without a recorded dec
 - AWS CDK in TypeScript for infrastructure
 - Local development uses PostgreSQL in Docker and a development Cognito user pool
 
-Fill in the commands below when slice 1 creates them, and keep them current:
+Keep the commands below current (Node.js 22, see `.nvmrc`):
 
 ```bash
-# install:            <fill in>
-# run locally:        <fill in>
-# unit tests:         <fill in>
-# isolation tests:    <fill in>
-# lint and typecheck: <fill in>
-# seed fake clubs:    <fill in>   (refuses to run in production)
+# first time:         cp .env.example .env   (then choose a local-only POSTGRES_PASSWORD and set DATABASE_URL)
+# install:            npm ci
+# start the database: npm run db:up          (PostgreSQL in Docker, loopback only; stop with npm run db:down)
+# run locally:        npm run dev            (http://127.0.0.1:3000, health check at /health)
+# build and start:    npm run build && npm start
+# unit tests:         npm test
+# isolation tests:    npm run test:isolation (needs npm run db:up and DATABASE_URL in .env)
+# lint and typecheck: npm run lint && npm run typecheck
+# dependency audit:   npm run audit:deps     (fails on high and critical)
+# secret scan:        npm run scan:secrets   (gitleaks in Docker over full history; in a git worktree, scan a full clone)
+# SBOM:               npm run sbom           (writes sbom.cdx.json, CycloneDX)
+# seed fake clubs:    <fill in in SCRUM-34>  (refuses to run in production)
 ```
+
+CI (`.github/workflows/ci.yml`) runs lint, typecheck, unit tests, build, the isolation suite, the secret scan, the dependency audit and the SBOM on every push and pull request.
