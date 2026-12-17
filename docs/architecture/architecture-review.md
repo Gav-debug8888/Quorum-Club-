@@ -1,4 +1,114 @@
-# Quorum Club architecture review, round 3 (requirements v0.6)
+# Quorum Club architecture review
+
+*Fictional company for training purposes. Fake data only. Written by the enterprise architect skill.* Each round continues the challenge numbering. Round 4 is first; round 3 follows unchanged. Rounds 1 and 2 (C-01 to C-43) are recorded in the requirements change log and the Confluence Decisions log.
+
+---
+
+# Round 4 (requirements v0.9), 17 Dec 2026
+
+**Status: proposed. Nothing here is decided until the founder confirms it.**
+
+**Reviewed:** `docs/requirements/requirements.md` v0.9 in full (personas, release one scope, FR-001 to FR-053, NFR-001 to NFR-039 with their tests, INF-01 to INF-21, goals, assumptions, Q1 to Q19, D1 to D20, DQ-01 to DQ-15), against HLD v2.3 (`hld.md`, `quorum-club-hld.drawio`), journey J1 and data flow DF-1, `docs/security-review.md` v0.3, the slice 1 brief (`docs/briefs/slice-1-brief.md`) and what pull request #5 (SCRUM-37) builds. Method: the generic TOGAF enterprise architect skill with the Quorum Club layer.
+
+**What changed since round 3:** security round 2 (DQ-12 to DQ-15) moved the club decision to a membership lookup on every request, put members on Cognito managed login (Plus tier), brought back one NAT gateway and added an admin IP allow-list. v0.9 gave every NFR a test. The first code exists: a Fastify and TypeScript skeleton with a CI pipeline (pull request #5, not yet merged).
+
+## R4.1 Summary
+
+v0.9 is consistent and traceable: every FR and NFR has a backlog item, every NFR has a target and a test, and nothing breaks a principle. **No High items.** The design can go ahead with slice 1.
+
+The findings fall into four groups:
+- **Wording that lags DQ-12 and DQ-14** (C-59, C-60): two requirements still describe the old design.
+- **Rules the design relies on but nobody has written down** (C-61, C-62, C-64, C-66, C-67): MFA when a role changes, where a vote deadline is enforced, backup retention, audit chain shape, staff lock-out.
+- **Slice 1 build risks** (C-63, C-65): the isolation suite connects as a database superuser, and the local database image has no pgvector and no pinned major version.
+- **Cost and operations** (C-68 to C-72): production has almost no headroom under £170, a domain name is undecided, and several launch steps only the founder can do are not on any list.
+
+## R4.2 Cost check
+
+Round 3's estimate for production was £100 to £170 a month; HLD v2.3 puts it at £130 to £170 after the NAT gateway returned (DQ-13). **The top of that range is the whole £170 share.** List-price estimates, not quotes:
+
+| Added after HLD v2.3 or not yet costed | Estimate a month | Slice |
+| --- | --- | --- |
+| Admin portal as its own always-on ECS task (D18) | £8 to £12 | S3 |
+| Partner price service, if it is another always-on ECS task (INF-10) | £8 to £12 (about £1 as a function) | S4 |
+| API Gateway for the partner API and a second WAF rule set | £5 to £10 | S4 |
+| Cognito Plus on the members pool, scaling per active user (DQ-14, R-14) | £20 to £25 at 1,500 users; roughly £200 to £250 at NFR-003's 10× | S1 onwards |
+
+So by slice 4 production is likely **£150 to £200**, and the per-user Cognito price alone would exceed the whole ceiling at 10× scale. This is C-68.
+
+## R4.3 Challenges
+
+Severity: **High** changes the design or breaks a promise; **Medium** needs a decision or a new requirement; **Low** note it and revisit.
+
+| ID | Affects | Challenge | Severity | Proposed change | Who decides |
+| --- | --- | --- | --- | --- | --- |
+| C-59 | FR-003, FR-051, DQ-12, Q1 | **FR-003 says every user belongs to exactly one club**, but FR-051 lets a member leave (then they belong to none) and DQ-12 talks of "one active membership". The membership function SCRUM-32 builds needs the precise rule. | Medium | Reword FR-003: "A person has at most one active membership (club and role) at a time. After leaving or removal they have none; past memberships are kept. A club always has at least one Treasurer." **Recommendation: accept.** | Product owner |
+| C-60 | FR-004, DQ-14, INF-01 | **FR-004 "Password reset by email"** reads as an app feature, but under DQ-14 the app never handles passwords; Cognito's managed login does the reset. Staff have no passwords at all. | Low | Reword FR-004: "Members reset their password on the identity service's own pages; the app has no password screens. Staff recover access as set out in C-67." **Recommendation: accept.** | Product owner |
+| C-61 | FR-002, FR-005, FR-050, SR-010 to SR-015 | **MFA is required for Treasurers, but the role lives in the database and MFA lives in Cognito.** When a Member becomes Treasurer (FR-005 hand-over, FR-050 first Treasurer), nothing says they must enrol MFA before acting, or how the API knows they used it. | Medium | Rule: Treasurer actions require a session whose sign-in used MFA (checked from the verified token's authentication method on every Treasurer call). A new Treasurer is sent to enrol before any Treasurer action works; the hand-over completes only once they have. Add to FR-002 and FR-005. **Recommendation: accept**; security to confirm the check. | Product owner; security to confirm |
+| C-62 | FR-015, FR-016, INF-08, NFR-013 | **The vote deadline must not depend on the close job running on time.** A scheduled task can start a minute or more late. If casting a vote only checks "is the vote still open", a vote cast after the deadline but before the job runs would count. | Medium | Casting or changing a vote checks the deadline itself in the database (`now() < deadline`), whatever the close job has done. The close job only records the result. Add to FR-016 and the DF-3 data flow. **Recommendation: accept.** | Architect; product owner to reword FR-016 |
+| C-63 | Slice 1 brief, SCRUM-10, SCRUM-14, NFR-019, pull request #5 | **The isolation suite connects as the database superuser.** In pull request #5, `DATABASE_URL` uses `POSTGRES_USER`, which the PostgreSQL image creates as a superuser. Superusers ignore row-level security even when it is forced, so Northgate versus Harbourside tests run that way would not test the row rules at all. | Medium | From SCRUM-10, the suite connects as the app role, and its first test asserts that role is not a superuser, has no BYPASSRLS and owns no tables; a separate migration role creates the schema. Add this to the SCRUM-10 and SCRUM-14 compliance checklist. **Recommendation: accept.** | Architect; security to confirm |
+| C-64 | NFR-006, NFR-008, NFR-021, NFR-037, FR-041, FR-042 | **Backup retention is not set, so deletion never really finishes.** Daily backups and point-in-time recovery keep deleted club content and erased personal details for as long as the backups live. NFR-008 promises deletion within 90 days of close. | Medium | Set backup retention to 35 days (the managed database's maximum for point-in-time recovery) and daily snapshots no longer than that, so deleted data leaves every backup within 90 days of close. Restores into the recovery environment re-apply deletions made since the backup. Add to NFR-006 and NFR-008, and to the privacy notice. **Recommendation: accept**, subject to Q7 advice. | Founder; product owner; security |
+| C-65 | D16, D17, INF-04, INF-11, pull request #5 | **The PostgreSQL major version is not decided, and the local image has no pgvector.** Pull request #5 uses `postgres:16-alpine`. D17 needs pgvector in the same database. If local, CI and RDS differ in version or extensions, migrations and row-rule tests can pass locally and fail in AWS. | Low | Decide one major version for local, CI and RDS (recommend 16, which RDS supports with pgvector) and use an image that includes pgvector locally from the first migration. **Recommendation: accept.** | Founder |
+| C-66 | NFR-024, SR-023 to SR-025, B-026 | **The audit hash chain's shape is not decided.** One chain for the whole platform makes every audit write wait for the last one (all clubs contend) and ties clubs' records together. | Low | One chain per club, plus a daily platform-level hash of each club's latest link copied to the audit account. **Recommendation: accept.** | Architect; security to confirm |
+| C-67 | NFR-023, NFR-031, DQ-02, DQ-15, INF-01 | **The founder can be locked out of the admin portal.** Staff sign in with passkeys only, the admin host has an IP allow-list from slice 3, and one person holds every staff role. A lost passkey or a changed home IP address leaves no staff access, and there is no written recovery path. | Medium | At least two registered passkeys per staff account (one kept offline); a written recovery runbook using the AWS console (behind its own hardware-key MFA) to update the allow-list or reset a staff user; each recovery use alerts and is logged. Add to NFR-028 and NFR-035. **Recommendation: accept.** | Founder; security |
+| C-68 | NFR-017, NFR-003, R-14, INF-01, INF-10 | **Production has almost no headroom, and cost grows per user.** See R4.2: about £150 to £200 by slice 4 against £170, and Cognito Plus alone would pass the whole ceiling at 10× users. NFR-017 is a year-one figure, but G-05 has no price per club to check it against. | Medium | (1) Run the partner price service as a function, not an always-on task. (2) Re-cost production in the AWS Pricing Calculator before the first deploy (B-077) and at the end of each slice. (3) Add a cost-per-club figure to the 25-club review in NFR-017, compared with the price per club on the Business model page. **Recommendation: accept all three.** | Founder; architect |
+| C-69 | INF-03, INF-09, INF-21, FR-039, DQ-15 | **No domain name is decided.** The website, the admin host (allow-listed by host name), Cognito managed login and SES's authenticated sender all need one, and the certificate for a custom sign-in domain must exist before the members pool is deployed. | Medium | The founder chooses a domain (fictional-company practice domain is fine) before the development user pool is deployed in ticket 7. Hosts: `app.`, `admin.`, `auth.` and a mail-from subdomain. **Recommendation: decide before SCRUM-7.** | Founder |
+| C-70 | Release one, NFR-028, NFR-035, B-072 | **Several launch steps only the founder can do are on no list:** SES production access and DNS records, Bedrock model access, AWS service quotas, branch protection and secret scanning on GitHub, and the domain. | Low | A founder launch checklist in the roadmap, with each step's slice. **Recommendation: accept.** | Architect |
+| C-71 | NFR-034, NFR-028, PER-04 | **Alerts "reach the incident owner within 5 minutes", but no channel or hours are set.** With one person, an out-of-hours cross-club alert could wait until morning. | Low | Name the channel (email plus phone notification) and say which alerts page out of hours (cross-club denial, audit chain break, break-glass use). **Recommendation: accept.** | Founder |
+| C-72 | Diagrams, roadmap, slice 2 | **Slice 2 has no journeys or data flows yet, and there is no roadmap file.** The isolation tests for trades and votes are built from DF-2 and DF-3. | Low | Draw J2, J3, DF-2 (including C-66) and DF-3 (including C-62) before the slice 2 brief, and write `docs/architecture/roadmap.md` with the founder checklist (C-70). | Architect |
+
+**Checked and fine:**
+- The release one scope, out-of-scope list and P2 (record, never hold) agree everywhere.
+- DQ-12's membership lookup fits one application with a shared database; one indexed lookup per request is negligible at NFR-003's 10× scale.
+- One NAT gateway in one zone matches the single-zone database (C-55): an outage of that zone stops both, within NFR-001's 99.0%.
+- Every NFR test can run in local development, CI or the test account created when needed, except the load test (NFR-003), which needs the test account for a day: about £5.
+- Pull request #5 follows D16 (TypeScript, Fastify, Vitest, PostgreSQL in Docker) and keeps secrets out of the repository.
+
+## R4.4 Decisions needed
+
+My recommendation is listed first in each row.
+
+| # | Decision | Recommendation | Alternative |
+| --- | --- | --- | --- |
+| 1 | Backup retention (C-64) | 35 days for point-in-time recovery and snapshots; restores re-apply later deletions | Longer retention, which pushes deletion past NFR-008's 90 days |
+| 2 | Staff lock-out recovery (C-67) | Two passkeys per staff account and a written console recovery runbook | Drop the admin IP allow-list (weakens DQ-15) |
+| 3 | Cost headroom (C-68) | Partner service as a function; re-cost before first deploy and per slice; cost per club at the 25-club review | Raise the production share now |
+| 4 | Domain (C-69) | Choose one before SCRUM-7 | Use AWS default host names until launch (sign-in and email domains then change later) |
+| 5 | PostgreSQL version (C-65) | PostgreSQL 16 with pgvector everywhere | 17, if RDS in London supports it with pgvector when slice 1 deploys |
+
+C-59 to C-62, C-63, C-66 and C-70 to C-72 need no founder decision beyond accepting the round: the product owner and architect apply them.
+
+## R4.5 Proposed requirement changes (for the product owner's v0.10)
+
+- **FR-003:** at most one active membership, none after leaving (C-59).
+- **FR-004:** reset on the identity service's own pages; no app password screens (C-60).
+- **FR-002 and FR-005:** Treasurer actions need an MFA sign-in; a new Treasurer enrols before acting (C-61).
+- **FR-016:** the deadline is checked when a vote is cast, not only by the close job (C-62).
+- **NFR-006 and NFR-008:** backup retention and deletion in restores (C-64).
+- **NFR-017:** cost per club at the 25-club review; re-cost per slice (C-68).
+- **NFR-028, NFR-034 and NFR-035:** staff recovery runbook, alert channel and out-of-hours alerts (C-67, C-71).
+- **Slice 1 brief:** add C-63 and C-65 to the compliance checklist for SCRUM-10, SCRUM-14 and SCRUM-34.
+
+## R4.6 Hand-off to security
+
+Please confirm C-61 (how the API checks that a Treasurer signed in with MFA), C-63 (app-role checks in the isolation suite), C-64 (backup retention and erasure), C-66 (per-club audit chains) and C-67 (staff recovery path).
+
+## R4.7 Diagram changes and what to draw next
+
+- **HLD v2.4** after the decisions: page 2 shows the deadline check in the vote path (C-62) and per-club audit chains (C-66); page 4 shows the domain hosts (C-69), backup retention (C-64) and the partner service as a function (C-68).
+- **Before the slice 2 brief:** J2 record a trade, J3 propose and vote, DF-2 trades and audit, DF-3 votes and the scheduled close, and `docs/architecture/roadmap.md`.
+
+## R4.8 Assumptions and open items
+
+- Cost figures are list-price estimates; check them in the AWS Pricing Calculator.
+- Still open from earlier rounds: C-57 (model and region, before slice 4), Q7 (legal advice), Q19 (pre-launch budget), R-12 to R-14 (not yet accepted).
+- Pull request #5 is reviewed as it stood on 17 Dec 2026, before merge.
+
+**Next role:** the founder decides the five items in R4.4, then **secure design** confirms the items in R4.6, then the product owner makes requirements v0.10.
+
+---
+
+
+# Round 3 (requirements v0.6), 14 Dec 2026
 
 *Fictional company for training purposes. Fake data only. Written by the enterprise architect skill on 14 Dec 2026.* **Status: accepted. On 14 Dec 2026 the founder accepted all five decisions in section 4 as recommended; they are recorded as D15 to D20 in requirements v0.7 and the Confluence Decisions log.**
 
@@ -6,7 +116,7 @@
 
 **Earlier rounds:** C-01 to C-31 (round 1) and C-32 to C-43 (round 2) were settled by decisions D1 to D14 and are recorded in the requirements change log and the Confluence Decisions log. This round starts at C-44.
 
-## 1. Summary
+## R3.1 Summary
 
 v0.6 is a clear improvement. The personas, release one scope and infrastructure needs trace well to the requirements, and nothing in it breaks a principle.
 
@@ -16,7 +126,7 @@ The main finding is that **the £250 ceiling and HLD v2.1 do not fit together as
 
 Neither changes what the product does. Both change what Claude Code is told to build.
 
-## 2. Cost check against the £250 ceiling
+## R3.2 Cost check against the £250 ceiling
 
 These are estimates from AWS list prices for eu-west-2 at year-one volume (100 clubs, 1,500 users), converted roughly to pounds. **They are not quotes.** Check them in the AWS Pricing Calculator before slice 1 infrastructure is built.
 
@@ -32,7 +142,7 @@ These are estimates from AWS list prices for eu-west-2 at year-one volume (100 c
 | **Production subtotal** | **£100 to £170** | Budget is £140. |
 | **Bedrock Knowledge Base on its default vector store (OpenSearch Serverless)** | **about £150 to £300** | **Several times the £50 chatbot budget on its own** (C-44). |
 
-## 3. Challenges
+## R3.3 Challenges
 
 Severity: **High** changes the design or breaks a promise; **Medium** needs a decision or a new requirement; **Low** note it and revisit.
 
@@ -61,7 +171,7 @@ Severity: **High** changes the design or breaks a promise; **Medium** needs a de
 - NFR-005 (7-year audit log) and deletion don't conflict, because audit entries hold only IDs and hashes (NFR-029).
 - NFR-021 needs no extra cost.
 
-## 4. Decisions needed before design continues
+## R3.4 Decisions needed before design continues
 
 My recommendation is listed first in each row.
 
@@ -75,7 +185,7 @@ My recommendation is listed first in each row.
 
 The other items (C-49, C-52, C-53, C-54, C-56 to C-58) need no founder decision. The product owner and architect apply them in v0.7 and HLD v2.2.
 
-## 5. Proposed requirement changes (for the product owner's v0.7)
+## R3.5 Proposed requirement changes (for the product owner's v0.7)
 
 - **FR-043:** add the eligible-list and quorum-denominator rule (C-51).
 - **NFR-002:** add the phone and 4G test condition (C-54).
@@ -85,7 +195,7 @@ The other items (C-49, C-52, C-53, C-54, C-56 to C-58) need no founder decision.
 - **INF-18:** move from Later to S2 (C-52).
 - **Decisions table:** add D15 Cognito (C-58), and D16 for the stack once it's decided.
 
-## 6. Diagram changes and what to draw next
+## R3.6 Diagram changes and what to draw next
 
 **HLD v2.2** (after the decisions):
 - Page 2: add the scheduler, event counters, and the vector store inside PostgreSQL.
@@ -101,7 +211,7 @@ The other items (C-49, C-52, C-53, C-54, C-56 to C-58) need no founder decision.
 | 3 | **Data flow DF-1: sign-in to dashboard** (Cognito token, then API sets the club on the database session, then row rules, then response; plus the denied cross-club request, which returns "not found" and raises an alert) | `data-flows.drawio` | This is the isolation path behind every later feature, and the Club A versus Club B tests are built from it. |
 | 4 | J2 record a trade, J3 propose and vote; DF-2 trades and audit, DF-3 votes and scheduled close | both | These come in slice 2, after slice 1 is built. |
 
-## 7. Assumptions and open items
+## R3.7 Assumptions and open items
 
 - The cost figures are list-price estimates (see section 2) and need checking in the AWS Pricing Calculator.
 - Bedrock model availability in London is still unchecked (C-57).
