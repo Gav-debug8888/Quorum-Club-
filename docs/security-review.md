@@ -6,7 +6,7 @@
 
 **Round 2 (14 Dec 2026):** section 16 reviews requirements v0.7, decisions D15 to D20, HLD v2.2, journey J1 and data flows level 0 and DF-1. It adds SC-25 to SC-34, SR-075 to SR-086, AB-15 to AB-18, DQ-12 to DQ-15 and R-12 to R-14, and closes the Q8 part of DQ-10. Sections 1 to 15 are unchanged except DQ-10.
 
-**Round 3 (17 Dec 2026):** section 17 reviews every requirement SR-001 to SR-086 against requirements v0.10, architecture round 4 (C-59 to C-72) and pull request #5. It adds SC-35 to SC-41, SR-087 to SR-094, AB-19 to AB-21, DQ-16 and DQ-17, R-15 to R-17 and findings F-01 and F-02, rewords SR-012, SR-013, SR-015, SR-021 and SR-072, and marks SR-063 superseded by SR-086.
+**Round 3 (17 Dec 2026):** section 17 reviews every requirement SR-001 to SR-086 against requirements v0.10, architecture round 4 (C-59 to C-72) and pull request #5. It adds SC-35 to SC-41, SR-087 to SR-094, AB-19 to AB-21, DQ-16 and DQ-17 (accepted 17 Dec 2026), R-15 to R-17 and findings F-01 and F-02, rewords SR-012, SR-013, SR-015, SR-021 and SR-072, and marks SR-063 superseded by SR-086.
 
 **Mode:** 1 (design review and threat model), 2 (security requirements and backlog, for approval) and 5 (AI review of the chatbot). **Stage:** requirements. No code, infrastructure or pipeline exists yet, so there are no findings (F-xx) and nothing here says the product "is secure". It says what was checked, what is missing and what must be true before each slice ships.
 
@@ -544,7 +544,7 @@ Round 1 and 2: empty (no code existed). From round 3: F-01 and F-02 on pull requ
 
 ## 17. Round 3 review (17 Dec 2026): all security requirements against requirements v0.10, architecture round 4 and pull request #5
 
-*Fictional company for training purposes. Fake data only. Written by the AI security engineer skill (generic, with the Quorum Club secure design layer).* **Status: proposed. DQ-16 and DQ-17 need the owner's decision. Residual risks R-01 to R-17 are still not accepted.**
+*Fictional company for training purposes. Fake data only. Written by the AI security engineer skill (generic, with the Quorum Club secure design layer).* **Status: on 17 Dec 2026 the owner accepted DQ-16 and DQ-17 as recommended (option A for both). Requirements v0.10 applies them. Residual risks R-01 to R-17 are still not accepted.**
 
 **Mode:** 1 (design review), 2 (requirements), 3 (pull request review of #5) and 6 (test plan). **Methods:** STRIDE per changed flow, LINDDUN for the audit and backup paths, abuse cases, OWASP ASVS 4 (V2 authentication, V3 sessions, V4 access control, V7 logging), NIST SSDF for the pipeline.
 
@@ -629,8 +629,8 @@ Round 1 and 2: empty (no code existed). From round 3: F-01 and F-02 on pull requ
 
 | ID | Question | Options and cost | Recommendation | Supersedes |
 | --- | --- | --- | --- | --- |
-| DQ-16 | How the server knows a Treasurer used MFA (SC-35) | **A: check MFA enrolment server-side with device remembering off (no cost; one Cognito read, cached 5 minutes).** B: rely on a token claim, if the SCRUM-7 spike shows Cognito provides one reliably. C: make MFA required for everyone in the members pool (simplest, but adds friction for Members, against DQ-02) | A, then revisit B after the spike | Refines DQ-02 and C-61 |
-| DQ-17 | What the audit chain may hold about votes and people (SC-36) | **A: no vote choice at all in audit entries while open; keyed hashes (key in Secrets Manager, under £1 a month) for other guessable values.** B: plain hashes, as today's wording allows (breaks hidden votes) | A | Refines NFR-029 and SR-025 |
+| DQ-16 | How the server knows a Treasurer used MFA (SC-35) | **A: check MFA enrolment server-side with device remembering off (no cost; one Cognito read, cached 5 minutes).** B: rely on a token claim, if the SCRUM-7 spike shows Cognito provides one reliably. C: make MFA required for everyone in the members pool (simplest, but adds friction for Members, against DQ-02) | A, then revisit B after the spike. **Accepted by the owner, 17 Dec 2026** | Refines DQ-02 and C-61 |
+| DQ-17 | What the audit chain may hold about votes and people (SC-36) | **A: no vote choice at all in audit entries while open; keyed hashes (key in Secrets Manager, under £1 a month) for other guessable values.** B: plain hashes, as today's wording allows (breaks hidden votes) | A. **Accepted by the owner, 17 Dec 2026** | Refines NFR-029 and SR-025 |
 
 ### 17.7 Residual risk (additions to section 10)
 
@@ -660,4 +660,4 @@ R-01 to R-14 are unchanged and still not accepted.
 
 **To the architect:** show the deletion ledger on DF-2 or a backup page of HLD v2.4, the per-club chain and nightly anchor on DF-2, and the deadline check on DF-3.
 
-**Next role:** the founder decides DQ-16 and DQ-17, then the product owner updates v0.10 and redrafts the backlog for one approval.
+**Next role:** DQ-16 and DQ-17 accepted on 17 Dec 2026; the product owner has applied them in v0.10. Next, the product owner redrafts the backlog for one approval.
