@@ -1,8 +1,10 @@
-# Security review of the requirements (draft v0.2)
+# Security review of the requirements (draft v0.3)
 
 *Fictional company. Fake data only. Written by the AI security engineer skill on 5 Dec 2026 as a review of `docs/requirements.md` v0.4 (53 functional and 33 non-functional requirements), the architect review (C-01 to C-43), the decisions log (D1 to D14) and the Risk appetite page. These are challenges and proposals, not decisions. Nothing in the requirements, Jira or Confluence has been changed. The founder decides what risk to accept.*
 
 **Status (6 Dec 2026):** the owner accepted DQ-01 to DQ-11 as recommended (section 9). Requirements v0.5 applies section 12. The 74 security requirements below are now the security part of the build brief, but residual risks (section 10) are not yet accepted, Q7, Q8 and C-09 are open, and the Jira backlog (section 13) waits for approval. The challenges and requirements text is unchanged from draft v0.1.
+
+**Round 2 (14 Dec 2026):** section 16 reviews requirements v0.7, decisions D15 to D20, HLD v2.2, journey J1 and data flows level 0 and DF-1. It adds SC-25 to SC-34, SR-075 to SR-086, AB-15 to AB-18, DQ-12 to DQ-15 and R-12 to R-14, and closes the Q8 part of DQ-10. Sections 1 to 15 are unchanged except DQ-10.
 
 **Mode:** 1 (design review and threat model), 2 (security requirements and backlog, for approval) and 5 (AI review of the chatbot). **Stage:** requirements. No code, infrastructure or pipeline exists yet, so there are no findings (F-xx) and nothing here says the product "is secure". It says what was checked, what is missing and what must be true before each slice ships.
 
@@ -277,7 +279,7 @@ My recommendation is first in each row. The owner accepted every recommendation 
 | DQ-07 | Price move limit before a price is shown | 20% day on day, held for Admin review | Stops a stolen key from moving every club's values | SC-07, SR-050 |
 | DQ-08 | Chatbot question text | Do not store it | Smaller privacy and leak surface. NFR-014 already says no club data in logs | SC-15, SR-047 |
 | DQ-09 | Proposed numbers: session lifetimes, upload limits and types, link lifetimes, log retention, fix times | Accept as proposed, adjust after the first build | Concrete values can be tested | SR-014, SR-033, SR-034, SR-059, SR-066 |
-| DQ-10 | Open items already on the list | Q7 (legal advice) before any real launch. Q8 (cost ceiling): set it before slice 3. C-09 (model region) before the model is chosen | Each blocks a launch condition in section 11 | SC-15, SC-16 |
+| DQ-10 | Open items already on the list | Q7 (legal advice) before any real launch. Q8 (cost ceiling): **closed 14 Dec 2026, £250 a month**. C-09 (model region, now C-57) before the model is chosen | Each blocks a launch condition in section 11 | SC-15, SC-16 |
 | DQ-11 | Recovery environment and break-glass rule | Yes (SR-007, SR-008) | Direct access bypasses the row rules | SC-08 |
 
 ## 10. Residual risk register
@@ -405,3 +407,135 @@ For the architect: please mark TB1 to TB12 on the diagrams and the data classes 
 ## 15. Findings register
 
 Empty. No code, configuration, infrastructure or pipeline was available to review (modes 3 and 4 not run).
+
+## 16. Round 2 review (14 Dec 2026): requirements v0.7, decisions D15 to D20, HLD v2.2, J1, level 0 and DF-1
+
+*Fictional company for training purposes. Written by the secure design skill.* **Status: on 14 Dec 2026 the owner accepted DQ-12 to DQ-15 as recommended. Requirements v0.8 applies them. Residual risks R-12 to R-14 are not yet accepted.**
+
+### 16.1 What changed since round 1, and what I checked
+
+**What changed since round 1 (6 Dec):**
+- Q8 is answered: £250 a month.
+- Six personas and the release one scope are added.
+- Infrastructure needs INF-01 to INF-21 are added.
+- The architect's round 3 (C-44 to C-58) was accepted as D15 to D20.
+- HLD v2.2 is drawn.
+- The first user journey (J1) and data flows (level 0, DF-1) are drawn.
+
+**For every new or changed data path:**
+- I checked where the club is decided, which layer stops a cross-club read, and which Northgate versus Harbourside test proves it.
+- Each answer is in the "Separation" column of 16.2.
+- No path in v0.7 moves, holds or asks for money.
+
+**The architect's open items, answered:**
+
+| Item | Answer |
+| --- | --- |
+| Club and role in token claims versus FR-005 | Don't put the club in the token. Resolve it on the server from the token's subject on every request (SC-26, DQ-12). |
+| Invitation token storage and attempts | Store a hash only, limit attempts, never echo the email (SR-076). |
+| Repeated denied requests | End the session after 5 cross-club denials in 10 minutes (SR-077). |
+| Flow classes on level 0 | Correct, with two additions: P5's flow to Bedrock can contain personal data, and a missing flow (rules sent to an embeddings model at upload) is added (SC-29). |
+| Prompt minimisation | Send only the question and at most 5 rule extracts. No names, IDs or club name (SR-081). |
+
+**Confirmation of architect items:**
+
+| Item | Verdict |
+| --- | --- |
+| C-44 (embeddings in PostgreSQL) | **Confirmed**, with SR-079 to SR-081 |
+| C-45 (no NAT gateway) | **Not confirmed**, see SC-25 |
+| C-47 (fewer environments) | **Confirmed**, with SR-063 reworded (SR-086) |
+| C-48 (admin service on the shared load balancer) | **Confirmed** only if SR-021's network restriction stays (SC-28, DQ-15) |
+| C-50 (in-app breached-password check) | **Not confirmed**, see SC-27 and DQ-14 |
+
+### 16.2 Challenges (SC-25 to SC-34)
+
+| ID | Affects | Challenge | Severity | Separation: where the club is decided, what stops a cross-club read, which test | Proposed change |
+| --- | --- | --- | --- | --- | --- |
+| SC-25 | D18, C-45, INF-21, NFR-017 | **"No NAT gateway" isn't cheaper as designed, and it breaks D19.** Private Fargate tasks need AWS services with no NAT: the container registry (two endpoints), logs, Secrets Manager, Bedrock runtime, KMS, SES and the Cognito key download. Interface endpoints cost roughly £12 to £14 a month each across two zones, so 6 to 8 of them come to about £75 to £100, against about £30 for one NAT gateway. Without NAT, the in-app breached-password check (D19) can't reach the internet at all. *List-price estimate; check it in the AWS Pricing Calculator.* | High | Not a separation path. It changes the egress design that every later path uses. | Use **one NAT gateway** in production, the free S3 gateway endpoint, and no interface endpoints at launch. Application tasks stay in private subnets. Restrict egress with security groups to HTTPS only. Fund it by moving £30 from the development and test allowance (now £30, enough for an on-demand test account) to production (now £170). The architect redraws page 4. (DQ-13) |
+| SC-26 | J1 step 10 and 11, DF-1 step 4 and 5, SR-003, SR-016 | **Putting club and role into token claims (through a pre-token step) creates stale authority and a new privileged component.** A removed member keeps a valid token with a club claim until it expires. The pre-token function needs read access to memberships across every club. | High | The club would be decided by a claim written by a cross-club function, which weakens P5. | **The token carries identity only.** On each request the API looks up the caller's one active membership by token subject, through a narrow database function that returns only that caller's row, then runs `SET LOCAL` for that club in the same transaction. No pre-token function. Removal takes effect on the next request (SR-016) at no extra cost. Test: remove a member mid-session, and their next call gets a 404 with no data. (DQ-12, SR-075) |
+| SC-27 | D19, C-50, SR-012 | **The in-app breached-password check only works if our app handles passwords.** Cognito's own sign-up pages never show the password to the app, so the check needs our own sign-up and password-change forms. Passwords would then pass through our servers, which is a new secret-handling path to log-scrub, test and defend, and it also needs outbound internet (SC-25). | High | Not a separation path. It is an identity path for every club. | Use **Cognito's own sign-in and sign-up pages (managed login) with the Plus tier** for the members pool, which includes the compromised-credentials check and risk-based sign-in. Passwords never touch our app. Cost is per active user, with no free tier: about £1 a month at the 2 founding clubs, about £6 at 25 paying clubs and about £24 at 100 clubs. The staff pool can stay on Essentials (passkeys only, no passwords). This **replaces D19**. (DQ-14) |
+| SC-28 | D18, C-48, SR-021, HLD `hld.md` open question | **The HLD treats admin-portal network restriction as "not needed at launch", but SR-021 (Must, S3) requires it.** On a shared load balancer and content network, the admin host is reachable from the whole internet, protected only by passkeys. | Medium | Staff decide no club. The grant (SR-019) does. Network restriction limits who can try. | Keep SR-021. The cheapest form is a **WAF IP allow-list on the admin host** (staff addresses), with the change procedure recorded. The load balancer's default action returns 404, so an unknown host never reaches the member app. Cookies are host-only. Test: reach the admin host from an address not on the list and get blocked; send a member token to the admin service and get it rejected (SR-010). (DQ-15) |
+| SC-29 | D17, INF-11, level 0 | **A data flow is missing: rules text goes to an embeddings model when a rules version is uploaded.** Level 0 shows only the question-time flow to Bedrock. Embeddings are also derived club content, and they must follow rules versioning (FR-053) and deletion (NFR-008). | Medium | The club is decided by the upload request's session. Embeddings land in a club-owned table under forced row rules. Test: Harbourside's rule extracts never rank for a Northgate session, even when they are the closest match. | Add the flow (P1 to Bedrock embeddings, rules text, club-private) to level 0 and DF-5. Embeddings are versioned with their rules document and deleted with it. (SR-079, SR-080) |
+| SC-30 | INF-08, C-49, HLD page 2 | **"Scheduler closes vote" calls into the application, but how it authenticates and which club context it uses aren't defined.** A public "close vote" endpoint, or a job role that bypasses the row rules, would be a new cross-club path. | Medium | The vote's own record decides the club. The job sets that club with `SET LOCAL` before closing. No bypass role is used. Test: a close job for a Northgate vote can't read or write Harbourside rows. | The scheduler starts a one-off task (or calls an internal-only target) carrying a vote ID. It is never a public route. The job role can only call a narrow function that returns the vote's club, then works under the row rules. The close is idempotent (SR-028). (SR-082) |
+| SC-31 | C-53, INF-07, INF-12 | **The text-extraction worker parses untrusted files** (PDF, Word). Parsers are a classic exploit target (AB-15), and the extracted text is a new store of club content. | Medium | The club is decided by the upload's club prefix and the job's club context. The text is written to a club-owned table under row rules (SR-035). Test: search terms from Harbourside minutes return nothing for Northgate. | Extraction runs only after a clean malware scan, in its own task with CPU, memory and time limits, no internet route, and credentials scoped to one club's prefix. A failure leaves the file unsearchable, never half-indexed. Extracted text isn't given to the chatbot at launch (Q10). (SR-083) |
+| SC-32 | D17, SR-044, SR-047 | **Bedrock model invocation logging would store question text** if anyone turned it on. That would silently break DQ-08 ("question text not stored"). | Medium | Not applicable. | Invocation logging stays off in every account, and it's checked by a configuration rule that alerts on change. Application logs record IDs, counts and rule references only. (SR-084) |
+| SC-33 | DF-1 denied path, SR-060 | **The denied path alerts, but nothing slows down a member enumerating IDs** (AB-16). | Low | The row rules already stop the read. This limits probing. | After 5 cross-club denials in 10 minutes, end the session, require a fresh sign-in, and flag the account for the incident owner. Numbers are proposed and adjusted after the first build (as DQ-09). (SR-077) |
+| SC-34 | INF-18, C-52 | **Event counters start in slice 2.** They are staff-visible management data keyed by club, so they could become a channel for club content if fields are added carelessly. | Low | Counters hold club ID, event type, date and count only. Staff see them without a grant (NFR-030). | A fixed schema of counts only, no free text, no amounts or asset names. A schema test fails if any other column is added. (SR-085) |
+
+### 16.3 New security requirements (SR-075 to SR-086)
+
+| ID | Requirement | Protects | Priority | Slice | Test that proves it |
+| --- | --- | --- | --- | --- | --- |
+| SR-075 | The token carries identity only. On every request the API resolves the caller's one active membership through a narrow database function that returns only that caller's row, then runs `SET LOCAL` for the club and role in the same transaction. No club or role claim is trusted from the token, and there is no pre-token function. | P5, SR-003, SR-016, FR-005 | Must | S1 | Remove a member mid-session: the next call returns 404 with no data. Call the function for another user's subject: no row. |
+| SR-076 | Invitation tokens are stored as a hash only and compared in constant time. Five failed attempts per invitation revoke it. Responses never reveal the email, club or whether an invitation exists. | SR-018, FR-001, AB-11 | Must | S1 | Replay, wrong email, sixth attempt and enumeration tests |
+| SR-077 | After 5 cross-club denials in 10 minutes from one session, the session ends, a fresh sign-in is required, and the account is flagged to the incident owner (proposed numbers). | SR-060, AB-16 | Should | S1 | Scripted probe of 6 Harbourside IDs from a Northgate session: session ended, alert raised |
+| SR-078 | The members pool uses Cognito managed login with compromised-credential checks. The app never receives, logs or stores a password. The staff pool uses passkeys only. *(Replaces the in-app check if DQ-14 is accepted.)* | SR-012, FR-002 | Must | S1 | Sign up with a known breached password: refused. Search logs and traces for canary passwords: none found. |
+| SR-079 | Rule embeddings live in a club-owned table with forced row rules (SR-001). Retrieval runs in the same club-scoped transaction as the request. | D17, SR-039, NFR-019 | Must | S4 | Seed Harbourside rules that closely match a Northgate question: never returned to Northgate |
+| SR-080 | Embeddings are created only from a stored rules version, carry that version ID, are replaced when the rules change, and are deleted with the rules document and the club (NFR-008). | FR-053, NFR-008, SC-29 | Must | S4 | Replace and delete tests. No orphan embeddings after a close-down dry run. |
+| SR-081 | The prompt sent to the model contains only the question and at most 5 rule extracts from the current version, with no names, member IDs, email addresses or club name. | NFR-007, LINDDUN, SR-041 | Must | S4 | Prompt-capture test in the test environment (seeded data only) |
+| SR-082 | Scheduled jobs never use a public route or a row-rule bypass role. A job carries an object ID, gets the club from that object through a narrow function, sets it with `SET LOCAL`, and is idempotent. | INF-08, SR-028, SC-30 | Must | S2 | Run the close twice: one result. A job for a Northgate vote can't touch Harbourside rows. Call the target from the internet: unreachable. |
+| SR-083 | File text extraction runs only after a clean scan, in an isolated task with resource limits, no internet route and club-scoped credentials. It writes only to its club's search table. A failure leaves the file unsearchable. | C-53, SR-034, SR-035, AB-15 | Must | S3 | Malformed and oversized files: task stops within its limits. Harbourside terms are never found by Northgate. |
+| SR-084 | Bedrock model invocation logging is off in every account. A configuration rule alerts if it is turned on. | DQ-08, SR-047 | Must | S4 | Configuration check, and an alert drill |
+| SR-085 | Event counters have a fixed schema (club ID, event type, date, count). Adding any other column fails a schema test. | INF-18, NFR-030 | Must | S2 | Schema test |
+| SR-086 | **SR-063 reworded:** development is local (PostgreSQL in Docker, a separate development user pool). Test, production and the audit archive are separate cloud accounts. The test account holds seeded data only and is created when needed. No environment shares a user pool, key or secret with production. | D18, C-47, SR-063 | Must | S1 | Configuration check. A production token is rejected by test, and the reverse. |
+
+### 16.4 Abuse cases (AB-15 to AB-18)
+
+| ID | Actor | Abuse | Goal | Gap before this review | Controls |
+| --- | --- | --- | --- | --- | --- |
+| AB-15 | Uploader | Sends a crafted PDF or Word file aimed at the text extractor | Code execution next to club data | Extraction not specified | SR-083, SR-034 |
+| AB-16 | Curious member | Scripts many guesses of other clubs' record IDs | Find whether records exist, or a gap | Alert only | SR-005, SR-077 |
+| AB-17 | Anyone who finds the job target | Triggers an early or repeated vote close | Sway a result | Job path not specified | SR-082, SR-028 |
+| AB-18 | Phisher of the founder | Steals a staff session and goes straight to the admin host | Many clubs' management data, and attempts at grants | Admin host open to the internet | SR-021 (DQ-15), SR-010, SR-019 |
+
+### 16.5 Decisions needed (my recommendation first)
+
+| ID | Decision | Recommendation | Why | Alternative |
+| --- | --- | --- | --- | --- |
+| DQ-12 | How the API decides the club | Resolve the membership on the server on every request, from the token's subject. No club claims in the token. | Removal works at once, there is no cross-club pre-token function, and it's simpler. | Claims added by a pre-token function, plus a membership re-check |
+| DQ-13 | Egress from production | One NAT gateway, the S3 gateway endpoint, no interface endpoints. Move £30 from development and test to production. | About £50 to £70 a month cheaper than the endpoints needed with no NAT, and it supports any outbound call. **Reverses part of D18.** | Interface endpoints only (about £75 to £100); or public subnets with public IPs (cheapest, but weaker if a security group is ever misconfigured) |
+| DQ-14 | Breached-password check | Cognito managed login, Plus tier, on the members pool. Staff pool on passkeys. | The app never handles passwords. Costs about £1 to £6 a month until 25 clubs. **Replaces D19.** | Keep D19, which needs our own password forms plus outbound internet |
+| DQ-15 | Admin portal network restriction (SR-021) | WAF IP allow-list on the admin host from slice 3, with a recorded change procedure. | Keeps SR-021 at almost no cost, and blunts AB-18. | An identity-aware proxy from a third party (adds a provider), or no restriction (breaks SR-021) |
+
+**DQ-10 updated:**
+- Q8 is closed: £250 a month, answered 14 Dec 2026.
+- Q7 (legal advice) and C-09 (model region, now C-57) stay open.
+
+### 16.6 Residual risk (additions to section 10)
+
+| ID | Risk | Likelihood | Impact | Controls | Residual | Within tolerance? | Accepted by | Review |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R-12 | A compromised application task uses NAT egress to send data out | Low | High | Egress limited to HTTPS by security group, no secrets in prompts or logs, detection (SR-060), dependency controls (SR-065) | Low to Medium | Inside if DQ-13 is accepted with the controls. A domain allow-list (a network firewall) is too costly at £250. | Not yet accepted | 5 Mar 2027 |
+| R-13 | Club rules text is processed by the model provider when embeddings are made | Medium | Low to Medium | No training (NFR-007), UK or EU region (C-57), rules only, no personal data in rules (SR-071) | Low | Inside once C-57 is closed | Not yet accepted | Before model choice |
+| R-14 | Cognito Plus cost grows with users | Medium | Low | Budget alerts (NFR-017), review at 25 clubs | Low | Inside | Not yet accepted | At 25 clubs |
+
+### 16.7 Release gate additions
+
+- **Slice 1** ships only if the DF-1 tests pass:
+  - SR-075: membership resolved on the server, and removal takes effect at once
+  - SR-003 interleaving test
+  - SR-005 generated cross-club ID test from every route
+  - SR-076: invitation tokens
+  - SR-077: probe lock-out
+  - SR-086: environment separation
+  - SR-078, if DQ-14 is accepted
+- **Slice 2** adds SR-082 (scheduled close) and SR-085 (counter schema).
+- **Slice 3** adds SR-083 (extraction) and SR-021 (admin network restriction).
+- **Slice 4** adds SR-079 to SR-081 and SR-084 to the chatbot gate.
+
+### 16.8 Hand-offs
+
+**To the architect (HLD v2.3, level 0, J1):**
+- Add the NAT gateway and remove the interface endpoints (if DQ-13 is accepted).
+- Add Cognito managed login (if DQ-14 is accepted).
+- Add the WAF IP allow-list on the admin host (DQ-15).
+- Remove the pre-token claims assumption from J1 and DF-1 and show membership resolution on the server (DQ-12).
+- Add the embeddings-at-upload flow to level 0 (SC-29).
+- Show the scheduler starting an internal job, not calling a public route (SC-30).
+
+**To the product owner (requirements v0.8):**
+- Change INF-01 (managed login, Plus tier, identity-only token), INF-21 (NAT gateway) and NFR-017's split (£30 development and test, £170 production).
+- Add the embeddings flow to INF-11 and the extraction limits to INF-07.
+- Fold SR-075 to SR-086 into the backlog redraft, with "must NOT happen" cases.
+
+**Next role:** the founder decides DQ-12 to DQ-15. Then the product owner issues v0.8 and redrafts the backlog for one approval.

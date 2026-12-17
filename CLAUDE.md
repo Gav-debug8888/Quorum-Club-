@@ -9,9 +9,9 @@ Claude Code reads this file at the start of every session in this repository.
 One application where members of a small workplace investment club can see their club's holdings, the Treasurer can record trades with an audit trail, and members can vote on trade proposals and read minutes and club rules. **The app records trades. It never holds, moves or asks for money.** Staff use a separate admin portal. A read-only chatbot on AWS Bedrock answers questions from the member's own club rules.
 
 The specification:
-- `docs/requirements/requirements.md`: requirements v0.5.
-- `docs/security-review.md`: security requirements SR-001 to SR-074, which are part of every build brief.
-- `docs/architecture/`: HLD v2.1.
+- `docs/requirements/requirements.md`: requirements v0.9.
+- `docs/security-review.md`: security requirements SR-001 to SR-086, which are part of every build brief.
+- `docs/architecture/`: HLD v2.3, user journeys and data flow diagrams.
 - Confluence space `QUORUM`: the Decisions log, which records every agreed decision.
 
 Work items live in Jira, project `SCRUM`. If this file disagrees with those documents, the documents win. Flag the difference instead of guessing.
@@ -19,7 +19,7 @@ Work items live in Jira, project `SCRUM`. If this file disagrees with those docu
 ## Rules you must not break
 
 1. **Tenant isolation is the top priority.**
-   - The club ID comes from the verified Cognito token on the server. Never read it from a URL, a request body, a header the client sets, or chatbot input.
+   - The verified Cognito token carries identity only. On every request the server resolves the caller's one active membership (club and role) from the token's subject, through a narrow database function that returns only that caller's row, then sets the club with `SET LOCAL` in the same transaction (DQ-12, SR-075). Never read a club ID from a URL, a request body, a header the client sets, a token claim or chatbot input.
    - Every club-owned table has a `club_id` column and a PostgreSQL row-level security policy. The app sets the club for each request's database session, and the app's database user cannot bypass RLS.
    - Files live under per-club S3 prefixes and are served only through short-lived signed URLs for that club.
    - Chatbot retrieval is filtered by club ID, and at launch it reads club rules only.
@@ -76,17 +76,28 @@ Work items live in Jira, project `SCRUM`. If this file disagrees with those docu
 
 ## Stack and commands
 
-Target platform from HLD v2.1:
-- ECS Fargate (one application)
-- RDS PostgreSQL with RLS
-- S3
-- Amazon Cognito
-- Amazon Bedrock
-- Amazon SES
-- AWS Secrets Manager
-- AWS London region (eu-west-2)
+Platform (HLD v2.3, decisions D15 to D18 and DQ-12 to DQ-15), AWS London region (eu-west-2):
+- ECS Fargate: one application, with the admin portal as its own service behind the shared load balancer on its own host name
+- RDS PostgreSQL with RLS, single zone until 25 clubs; chatbot rule embeddings in the same database (pgvector) under the same RLS
+- S3 with per-club prefixes
+- Amazon Cognito: two user pools. Members use Cognito managed login on the Plus tier (the app never receives or handles passwords, DQ-14); staff use passkeys
+- Amazon Bedrock (model called directly by the API; no separate knowledge-base store)
+- Amazon SES, AWS Secrets Manager
+- Private subnets with one NAT gateway (HTTPS-only egress) and the S3 gateway endpoint; no interface endpoints at launch (DQ-13)
+- Admin portal host restricted by a WAF IP allow-list from slice 3 (DQ-15)
+- Scheduled jobs start internal tasks, never public routes, and work under RLS (SR-082)
 
-Follow the language and framework already in this repository. Fill in the commands below once they exist, and keep them current:
+Application stack (decision D16), use it and nothing else without a recorded decision:
+- TypeScript throughout
+- Node.js with Fastify for the API
+- Server-rendered pages for the website and the admin portal
+- Forward-only PostgreSQL migrations
+- Vitest for unit tests
+- Integration and isolation tests against a real PostgreSQL in Docker (never mock the database for RLS tests)
+- AWS CDK in TypeScript for infrastructure
+- Local development uses PostgreSQL in Docker and a development Cognito user pool
+
+Fill in the commands below when slice 1 creates them, and keep them current:
 
 ```bash
 # install:            <fill in>

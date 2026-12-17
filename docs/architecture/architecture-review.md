@@ -1,0 +1,111 @@
+# Quorum Club architecture review, round 3 (requirements v0.6)
+
+*Fictional company for training purposes. Fake data only. Written by the enterprise architect skill on 14 Dec 2026.* **Status: accepted. On 14 Dec 2026 the founder accepted all five decisions in section 4 as recommended; they are recorded as D15 to D20 in requirements v0.7 and the Confluence Decisions log.**
+
+**Reviewed:** `docs/requirements/requirements.md` v0.6, against HLD v2.1 (`quorum-club-hld.drawio`, `hld.md`), `docs/security-review.md` v0.2, principles P1 to P10, and the £250 a month cost ceiling (Q8).
+
+**Earlier rounds:** C-01 to C-31 (round 1) and C-32 to C-43 (round 2) were settled by decisions D1 to D14 and are recorded in the requirements change log and the Confluence Decisions log. This round starts at C-44.
+
+## 1. Summary
+
+v0.6 is a clear improvement. The personas, release one scope and infrastructure needs trace well to the requirements, and nothing in it breaks a principle.
+
+The main finding is that **the £250 ceiling and HLD v2.1 do not fit together as drawn.** Two parts of the design are priced well above the budget, and production is only affordable with three deliberate choices. Two High items need a decision before the slice 1 brief:
+- the vector store behind the chatbot (C-44)
+- the application stack (C-46)
+
+Neither changes what the product does. Both change what Claude Code is told to build.
+
+## 2. Cost check against the £250 ceiling
+
+These are estimates from AWS list prices for eu-west-2 at year-one volume (100 clubs, 1,500 users), converted roughly to pounds. **They are not quotes.** Check them in the AWS Pricing Calculator before slice 1 infrastructure is built.
+
+| Production component (HLD page 4) | Estimate a month | Note |
+| --- | --- | --- |
+| RDS PostgreSQL, small instance, single zone, with point-in-time recovery | £15 to £20 | Point-in-time recovery to within about 5 minutes is included, so NFR-021 costs nothing extra. Running in two zones roughly doubles the cost. |
+| ECS Fargate, 2 small tasks running all the time | £15 to £25 | |
+| Application Load Balancer | £15 to £20 | Fixed cost per load balancer, so one should serve both the website and the admin portal (C-48). |
+| **NAT gateway** | **£30 to £40** | Hidden cost. Not on HLD page 4. Avoidable (C-45). |
+| CloudFront and WAF (one rule set) | £10 to £15 | A second rule set for the partner API adds about £5 to £8. |
+| Cognito | £0 to £25 | Free up to 10,000 monthly users on the Essentials tier. The breached-password check (SR-012) is a paid tier, about £20 to £25 at 1,500 users (C-50). |
+| CloudWatch, Secrets Manager, KMS, AWS Backup, SES, API Gateway | £15 to £25 | Depends on how long logs are kept. Set log retention from day one. |
+| **Production subtotal** | **£100 to £170** | Budget is £140. |
+| **Bedrock Knowledge Base on its default vector store (OpenSearch Serverless)** | **about £150 to £300** | **Several times the £50 chatbot budget on its own** (C-44). |
+
+## 3. Challenges
+
+Severity: **High** changes the design or breaks a promise; **Medium** needs a decision or a new requirement; **Low** note it and revisit.
+
+| ID | Affects | Challenge | Severity | Proposed change | Who decides |
+| --- | --- | --- | --- | --- | --- |
+| C-44 | INF-11, NFR-016, NFR-017, HLD pages 2 and 4 | **The chatbot's vector store costs more than its whole budget.** A Bedrock Knowledge Base on its default store (OpenSearch Serverless) has a minimum monthly charge far above £50. The HLD shows "Bedrock with a knowledge base" without naming the store. | High | Store the rule embeddings in the existing PostgreSQL database (the pgvector extension), in a club-owned table under the same row rules as everything else. The API runs retrieval with the user's session (NFR-022) and calls a Bedrock model directly. **Recommendation: accept.** It costs close to nothing extra, and it makes isolation stronger: the database row rules protect chatbot retrieval too, instead of relying on a separate metadata filter (SR-035 style). The alternative is a Bedrock Knowledge Base on a cheaper vector store, which has to be checked for availability in London and still filters by metadata only. | Founder, on architect's recommendation; security to confirm |
+| C-45 | INF-02, INF-17, NFR-017, HLD page 4 | **A NAT gateway is the largest hidden cost** (about 25% of the production budget), and HLD page 4 doesn't show how the private tasks reach AWS services. | Medium | Reach AWS services through VPC endpoints (S3 gateway endpoint, which is free, plus interface endpoints only where needed), with no NAT gateway at launch. Outbound internet access is only needed for the breached-password check if it is done in the app (C-50). Add the network path to HLD page 4. **Recommendation: accept.** | Architect; security to confirm |
+| C-46 | All build briefs, `CLAUDE.md` | **The application stack is undecided.** There is no language, web framework, migration tool, test tools or infrastructure-as-code tool. `CLAUDE.md` says "follow what's in the repository", but the repository has no code. Claude Code would have to guess, and slice 1 depends on a specific pattern: setting the club for each request's database session. | High | Decide before the slice 1 brief. **Recommendation:** TypeScript throughout: Node.js with Fastify for the API, server-rendered pages for the website and admin portal, PostgreSQL migrations with a forward-only tool, Vitest for unit tests, integration tests against a real PostgreSQL in Docker (row rules can't be tested with mocks), and AWS CDK in TypeScript for infrastructure. One language keeps a one-person team and one AI coding agent consistent. Record it as D16 and fill in the commands in `CLAUDE.md`. | Founder |
+| C-47 | INF-16, NFR-036, NFR-017 | **Four AWS accounts don't fit £60 for development and test.** A full copy of production in each of a development and a test account (load balancer, database, NAT) would cost around £100 to £200 on its own. | Medium | Develop locally (Docker PostgreSQL and a development Cognito user pool, at no cost). Keep **one non-production account** for test, created when it's needed and shut down overnight and at weekends. Keep production and the audit account separate as required. Change NFR-036 from "separate development, test, production" to "local development, a non-production test account, production, and the audit archive". **Recommendation: accept.** | Founder; security to confirm |
+| C-48 | INF-03, NFR-023, NFR-025 | **"A separate admin front end on its own entry point" doesn't say how separate.** A second load balancer adds about £15 to £20 a month, while sharing everything weakens NFR-023. | Medium | Run the admin portal as its own ECS service (its own container, IAM role and database role, and a staff-only Cognito user pool), behind the **same** load balancer and CloudFront distribution, on its own host name with its own WAF rules. **Recommendation: accept.** It keeps the separation that matters (identity, permissions and code path) without paying twice for the load balancer. | Architect; security to confirm |
+| C-49 | INF-02, INF-08, FR-016 | **Several application copies plus scheduled vote closing could close a vote twice, or not at all.** FR-016 asks for "safe if the job runs late or twice", but INF-08 doesn't say what runs the job. | Medium | A single managed scheduler (Amazon EventBridge Scheduler, which handles UK time zones and clock changes) starts one close job per vote. The close is idempotent in the database: a conditional insert of the result row, so a second run does nothing. Add the scheduler to HLD page 2. **Recommendation: accept.** | Architect |
+| C-50 | INF-01, SR-012, NFR-017 | **The breached-password check is either a paid Cognito tier or an outbound call from the app.** Neither is costed or drawn on the HLD. | Medium | Option A: the Cognito Plus tier (about £20 to £25 a month at 1,500 users, and it also adds risk-based sign-in). Option B: a pre-sign-up check in the app against a k-anonymity breached-password service (free, but needs outbound internet and a new outside dependency). **Recommendation: B for launch**, because it fits the budget and only a hash prefix leaves the platform. Move to A when budget allows. | Founder; security to confirm |
+| C-51 | Q9, FR-015 to FR-017, FR-043, PER-03 | **The quorum denominator is undefined when membership changes during a vote.** Q9 says votes already cast stand and new members can't vote. It doesn't say whether a member who leaves without voting still counts towards the quorum, which can decide whether a vote passes. | Medium | Proposed rule: the eligible list is fixed when the proposal opens. At close, the quorum denominator is the eligible members who are still members, plus any leavers who had already voted. Record the eligible list with the proposal. Add this to FR-043. **Recommendation: accept**, so a leaver can't block quorum by leaving. | Founder (product owner to word the requirement) |
+| C-52 | G-01, G-03, G-04, INF-18, FR-047 | **Goal targets can't be measured if the counters arrive "Later".** INF-18 is scheduled for Later, but G-01, G-03 and G-04 need counts from the first club onwards. Counters can't be rebuilt afterwards without staff reading club content (NFR-030). | Medium | Write the event counters from slice 2 (a small insert alongside each trade, vote and opening-holdings event). Only the monthly summary report (FR-047) waits. Move INF-18 to S2. **Recommendation: accept.** | Product owner |
+| C-53 | INF-12, FR-022, SR-035 | **Searching minutes needs text extracted from uploaded files,** which isn't listed as a need. A separate search service would break the budget. | Medium | Use PostgreSQL full-text search on extracted text, stored in a club-owned table under the row rules (this meets SR-035). Text extraction runs in the existing worker after the malware scan. Add the extraction step to INF-07 and INF-12. **Recommendation: accept.** | Architect |
+| C-54 | NFR-002, NFR-011, PER-02 | **The "2 seconds" target doesn't say which device or network,** and the main Member persona uses a phone. | Low | Measure NFR-002 on a mid-range phone over a throttled 4G connection, as well as on desktop. | Product owner |
+| C-55 | NFR-001, NFR-006, NFR-017 | **Single-zone or two-zone database.** 99.0% allows about 7 hours of downtime a month, and the recovery time is 4 hours. A single-zone database meets both at half the cost of two zones. | Low | Single zone at launch. Move to two zones when the company reaches 25 clubs, the same review point as the cost ceiling. **Recommendation: accept.** | Founder |
+| C-56 | NFR-039, NFR-037, release one | **Pre-launch costs sit outside the £250 running-cost ceiling.** The penetration test and legal advice (Q7) are one-off costs, with no budget line. | Low | Record a separate one-off pre-launch budget question for the founder before slice 4. | Founder |
+| C-57 | NFR-007, C-09, INF-11 | **The model region is still open.** Not every Bedrock model runs in London. The EU cross-region inference profiles keep data in the EU, which meets NFR-007 ("UK or EU"), but the data leaves the UK. | Low | Decide at slice 4 from the models available then. Prefer one hosted in London. If an EU profile is needed, record it in the privacy notice. | Founder, at slice 4 |
+| C-58 | Decisions table | **Cognito has no D number.** | Low | Record it as **D15: Amazon Cognito, two user pools (members and staff)** in the requirements decision table (product owner's file). | Product owner |
+
+**Checked and fine:**
+- Personas PER-01 to PER-06 trace to roles and stories.
+- The release one out-of-scope list matches FR-013 and P2 (record, never hold).
+- NFR-003 (10× without a rebuild) fits one application with a shared database.
+- NFR-005 (7-year audit log) and deletion don't conflict, because audit entries hold only IDs and hashes (NFR-029).
+- NFR-021 needs no extra cost.
+
+## 4. Decisions needed before design continues
+
+My recommendation is listed first in each row.
+
+| # | Decision | Recommendation | Alternative |
+| --- | --- | --- | --- |
+| 1 | Chatbot vector store (C-44) | pgvector in the existing database, under row rules | Bedrock Knowledge Base with a cheaper store, if available in London |
+| 2 | Application stack (C-46) | TypeScript, Fastify, server-rendered pages, forward-only migrations, Vitest, PostgreSQL in Docker for tests, AWS CDK | Another language the founder prefers. It must support a per-request database session setting and integration tests against real PostgreSQL. |
+| 3 | Network and environments (C-45, C-47, C-48, C-55) | No NAT gateway (VPC endpoints); local development plus one test account created when needed; admin portal as its own service behind a shared load balancer; single-zone database until 25 clubs | Full four-account copies, which would need a higher cost ceiling |
+| 4 | Breached-password check (C-50) | Check in the app against a k-anonymity service at launch | Cognito Plus tier, about £20 to £25 a month |
+| 5 | Quorum denominator when members leave (C-51) | Eligible list fixed at opening; non-voting leavers drop out of the denominator | Keep leavers in the denominator |
+
+The other items (C-49, C-52, C-53, C-54, C-56 to C-58) need no founder decision. The product owner and architect apply them in v0.7 and HLD v2.2.
+
+## 5. Proposed requirement changes (for the product owner's v0.7)
+
+- **FR-043:** add the eligible-list and quorum-denominator rule (C-51).
+- **NFR-002:** add the phone and 4G test condition (C-54).
+- **NFR-036:** change the environment list to local development, a non-production test account, production and the audit archive (C-47).
+- **INF-07 and INF-12:** add text extraction after the malware scan, and PostgreSQL full-text search under the row rules (C-53).
+- **INF-11:** add the vector store as embeddings in PostgreSQL under the row rules (C-44).
+- **INF-18:** move from Later to S2 (C-52).
+- **Decisions table:** add D15 Cognito (C-58), and D16 for the stack once it's decided.
+
+## 6. Diagram changes and what to draw next
+
+**HLD v2.2** (after the decisions):
+- Page 2: add the scheduler, event counters, and the vector store inside PostgreSQL.
+- Page 3: chatbot retrieval protected by the row rules.
+- Page 4: VPC endpoints with no NAT, the admin service on a shared load balancer, two Cognito user pools, and a single non-production account.
+
+**Next diagrams, in build order:**
+
+| Order | Diagram | File | Why now |
+| --- | --- | --- | --- |
+| 1 | **Journey J1: join a club and see my club's dashboard** (Tara invites Sam; Sam signs in; the dashboard shows Northgate only; failure paths: an expired invitation, and a Harbourside link opened by a Northgate member) | `user-journeys.drawio` | This is slice 1. It shows exactly where the club is decided and checked. |
+| 2 | **Data flow level 0** (all actors, stores and trust boundaries, with data classes on every flow) | `data-flows.drawio` | Security's review of v0.6 works from this. |
+| 3 | **Data flow DF-1: sign-in to dashboard** (Cognito token, then API sets the club on the database session, then row rules, then response; plus the denied cross-club request, which returns "not found" and raises an alert) | `data-flows.drawio` | This is the isolation path behind every later feature, and the Club A versus Club B tests are built from it. |
+| 4 | J2 record a trade, J3 propose and vote; DF-2 trades and audit, DF-3 votes and scheduled close | both | These come in slice 2, after slice 1 is built. |
+
+## 7. Assumptions and open items
+
+- The cost figures are list-price estimates (see section 2) and need checking in the AWS Pricing Calculator.
+- Bedrock model availability in London is still unchecked (C-57).
+- Q7 legal advice and NFR-008 retention are still open.
+- DQ-10 in the security table still lists Q8 as open. Security closes it in its review.
+
+**Next role:** the founder decides the five items in section 4, then **secure design** reviews v0.6 together with these challenges (C-44, C-45, C-47, C-48 and C-50 each ask security to confirm).

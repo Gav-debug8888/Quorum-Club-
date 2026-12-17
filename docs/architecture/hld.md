@@ -1,9 +1,27 @@
-# Quorum Club high-level design (HLD) v2.1, 14 Dec 2026
+# Quorum Club high-level design (HLD) v2.3, 14 Dec 2026
 
 Quorum Club is a hypothetical company made up for Project Build Room. Its clubs, customers and data are fictional.
 
 Diagram file: `quorum-club-hld.drawio` (four pages; open in draw.io or diagrams.net).
-Sources: Confluence space QUORUM (Company story, Requirements v0.4, Decisions log). Jira: SCRUM-15.
+Sources: `docs/requirements/requirements.md` v0.8, decisions D1 to D20 and DQ-12 to DQ-15, `docs/security-review.md` section 16, `docs/architecture/architecture-review.md` (round 3), Confluence Decisions log. Jira: SCRUM-15.
+
+Related diagrams: `user-journeys.drawio` (J1) and `data-flows.drawio` (level 0, DF-1).
+
+## What changed in v2.3
+
+Applies security review round 2 (DQ-12 to DQ-15, accepted 14 Dec 2026):
+- **Page 1:** Members sign in on Cognito's own pages (managed login, Plus tier), so the app never handles passwords (DQ-14, replaces D19).
+- **Page 2:** The token carries identity only; the API looks up the caller's membership on every request (DQ-12). The admin portal has an IP allow-list (DQ-15). The scheduler starts an internal close-vote job, never a public route (SR-082). The prompt holds at most 5 rule extracts (SR-081).
+- **Page 3:** Layer 1 now shows an identity-only token, and layer 2 the membership lookup.
+- **Page 4:** One NAT gateway with HTTPS-only egress, plus the S3 gateway endpoint, replaces the VPC endpoints (DQ-13, reverses part of D18). The WAF has an admin-host IP allow-list. Production cost estimate £130 to £170 a month, within the new £170 share.
+
+## What changed in v2.2
+
+Applies architecture review round 3 (decisions D15 to D20, accepted 14 Dec 2026):
+- **Page 1:** Cognito shown with two user pools (D15). Q8 is answered (£250 a month).
+- **Page 2:** Chatbot retrieval moves into the API and reads rule extracts from the database under the row rules (D17), not from the file store. A managed scheduler closes votes once (C-49). Event counters start in slice 2 (C-52). The admin portal is its own service (D18). The file store adds malware scanning.
+- **Page 3:** Layer 5 (chatbot retrieval) is now protected by the database row rules. References corrected (NFR-015, NFR-033, FR-039).
+- **Page 4:** No NAT gateway, with VPC endpoints instead (D18). One shared load balancer routing by host name. Single-zone database until 25 clubs, with pgvector. Bedrock is called by the API with no knowledge-base store (D17). EventBridge Scheduler is added. Local development plus one test account created when needed (D18). Production cost estimate of £100 to £140 a month.
 
 ## What changed in v2.1
 
@@ -28,14 +46,16 @@ Sources: Confluence space QUORUM (Company story, Requirements v0.4, Decisions lo
 
 ## Assumptions
 
-- Amazon Cognito for identity is decided. The other AWS service names on page 4 are proposals that implement decisions already taken (D7 one application on managed AWS; buy email; club-filtered retrieval).
-- Bedrock model availability in London is assumed and needs checking.
+- AWS service names on page 4 implement decisions D6, D15, D17 and D18.
+- Bedrock model availability in London still needs checking (C-57).
 - Prices are shared reference data, not club data.
+- Cost figures are list-price estimates; check them in the AWS Pricing Calculator.
 
 ## Open questions and decisions needed
 
 | Item | Recommendation | Who decides |
 | --- | --- | --- |
-| Q8 cost ceiling | Set one before slice 4 (chatbot); it changes model and sizing choices | Founder |
+| Bedrock model and region (C-57) | Prefer a model hosted in London; otherwise an EU inference profile recorded in the privacy notice | Founder, at slice 4 |
 | Network restriction on the admin portal on top of passkeys | Not needed at launch; revisit after the security review of slice 3 | AI Security Engineer |
 | Q7 regulated-activity advice | Get qualified advice before any real launch | Founder |
+| Q19 one-off pre-launch budget | Set before slice 4 | Founder |
