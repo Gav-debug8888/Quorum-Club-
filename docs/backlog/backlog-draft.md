@@ -1,4 +1,4 @@
-# Jira backlog (v0.2, approved and created 14 Dec 2026; v0.3 change set waiting for approval, section 8)
+# Jira backlog (v0.2, approved and created 14 Dec 2026; v0.3 change set approved and applied 18 Dec 2026, section 8)
 
 *Fictional company for training purposes. Fake data only. Redrafted by the product owner skill on 14 Dec 2026 from requirements v0.8, the architecture review round 3 (D15 to D20) and the security review v0.3 (SR-001 to SR-086, DQ-12 to DQ-15). **Approved by the owner on 14 Dec 2026 and created in Jira the same day (section 7).** Draft v0.1 (6 Dec 2026) is replaced by this version.*
 
@@ -517,13 +517,15 @@ Project SCRUM. Stories are created as Tasks labelled `story` (the project has no
 | B-073 | SCRUM-15 | B-074 | SCRUM-16 | B-075 | SCRUM-40 |
 | B-076 | SCRUM-41 | B-077 | SCRUM-42 | B-078 | SCRUM-61 |
 | B-079 | SCRUM-62 | B-080 | SCRUM-75 | B-081 | SCRUM-84 |
-| B-082 | SCRUM-85 |  |  |  |  |
+| B-082 | SCRUM-85 | B-083 | SCRUM-100 |  |  |
 
 Counts: 13 epics and 70 items created (SCRUM-17 to SCRUM-99), 11 items updated (SCRUM-6 to SCRUM-16), SCRUM-5 kept as the umbrella, nothing deleted.
 
-## 8. Backlog v0.3 change set (18 Dec 2026, waiting for your approval)
+v0.3 (18 Dec 2026): B-083 created as SCRUM-100 under E05 (SCRUM-21); 20 items changed (section 8); nothing deleted.
 
-*Fictional company for training purposes. Nothing below has been sent to Jira. The CSV holds the proposed new text for each item, marked "Change (v0.3, pending approval)".*
+## 8. Backlog v0.3 change set (approved and applied 18 Dec 2026)
+
+*Fictional company for training purposes. Approved by the owner on 18 Dec 2026 and applied in Jira the same day: the 20 descriptions were extended (nothing removed), `security-req` added to SCRUM-72, and B-083 created as SCRUM-100. Checked by JQL. The CSV marks each item "Changed (v0.3, applied 18 Dec 2026)".*
 
 **Why:** architecture review round 4 (C-59 to C-72), requirements v0.10, security review round 3 (SC-35 to SC-41, SR-087 to SR-094) and your decisions D21 to D24, DQ-16 and DQ-17.
 
@@ -559,8 +561,8 @@ Counts: 13 epics and 70 items created (SCRUM-17 to SCRUM-99), 11 items updated (
 | B-066 | SCRUM-73 | **Detection rules and drills.** Alerts go by email and phone notification. | none |
 | B-073 | SCRUM-15 | **Keep the HLD current and draw journeys J2 to J6 and data flows DF-2 to DF-6.** Round 4 (C-70, C-72): HLD v2.4 (deadline check, per-club audit chain, deletion ledger, admin distribution, backup retention); J2, J3, DF-2 (with the per-club chain and the ledger) and DF-3 (with the deadline check) before the slice 2 brief; and docs/architecture/roadmap.md with a founder launch checklist (SES production access, Bedrock model access, service quotas, branch protection, secret scanning, domain). | SR-089, SR-090, SR-092 |
 | B-077 | SCRUM-42 | **Cost monitoring and budget alerts by environment.** Unit-cost targets against the £15 placeholder starter price (D24): subscriptions cover running costs from about 20 paying clubs; running cost per club under £1.50 by 200 clubs. | D24 |
-| **B-083 (add)** | new, under E05 (SCRUM-21) | **Deletion ledger in the audit account, applied on every restore** (S2, High) | NFR-006, NFR-008, SR-089, D21 |
+| **B-083 (add)** | SCRUM-100, under E05 (SCRUM-21) | **Deletion ledger in the audit account, applied on every restore** (S2, High) | NFR-006, NFR-008, SR-089, D21 |
 
-**How it would be applied after your yes:** edit the 20 existing issues (append the v0.3 text and acceptance criteria to the description, update the "Traces to" line, add `security-req` where missing), create B-083 as a Task under SCRUM-21 with labels `security-req` and `slice-2`, then check by JQL and record the new key in section 7. Nothing is deleted.
+**How it was applied:** edit the 20 existing issues (append the v0.3 text and acceptance criteria to the description, update the "Traces to" line, add `security-req` where missing), create B-083 as a Task under SCRUM-21 with labels `security-req` and `slice-2`, then check by JQL and record the new key in section 7. Nothing is deleted.
 
 **Not in this change set:** Q20 (PostgreSQL version) stays open and is named in B-006 as a decision before the first migration. The Confluence Decisions log, Business model and Requirements pages wait for your go.

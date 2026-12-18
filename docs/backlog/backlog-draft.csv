@@ -18,24 +18,24 @@ Acceptance criteria: Given a Treasurer without multi-factor set up, when they tr
 
 Traces to: FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015, SR-078, INF-01
 
-Changed v0.3 (pending approval): Sign-in rules come from requirements v0.10 and security round 3. The password rules (12 characters, breached-password check, no forced change) are set in the Cognito members pool; the app has no password screens and resets happen on Cognito's own pages (FR-004, SR-012, SR-013, SR-015). Every Treasurer action checks on the server that the caller has MFA set up (cached at most 5 minutes), and Cognito's ""remember this device"" is off (DQ-16, SR-087). The app keeps its own server-side session with SR-014's lifetimes; Cognito access and ID tokens last 15 minutes with refresh-token revocation on (SR-094). Record in this ticket what Cognito's tokens actually contain (R-15).
-Acceptance criteria added v0.3: Given Tara is a Northgate Treasurer without MFA set up, when she opens a proposal, then she is refused and sent to set up MFA, but can still view the dashboard. Given Tara's role is changed mid-session, when her next request arrives, then she must sign in again. Must NOT: a remembered device skips MFA; the app receives, logs or stores a password; a revoked refresh token gets a new access token.",Highest,slice-1 security-req,"FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015, SR-078, INF-01, SR-087, SR-094, DQ-16",SCRUM-7,"Change (v0.3, pending approval); Updated 14 Dec 2026",S1
+Changed v0.3 (applied 18 Dec 2026): Sign-in rules come from requirements v0.10 and security round 3. The password rules (12 characters, breached-password check, no forced change) are set in the Cognito members pool; the app has no password screens and resets happen on Cognito's own pages (FR-004, SR-012, SR-013, SR-015). Every Treasurer action checks on the server that the caller has MFA set up (cached at most 5 minutes), and Cognito's ""remember this device"" is off (DQ-16, SR-087). The app keeps its own server-side session with SR-014's lifetimes; Cognito access and ID tokens last 15 minutes with refresh-token revocation on (SR-094). Record in this ticket what Cognito's tokens actually contain (R-15).
+Acceptance criteria added v0.3: Given Tara is a Northgate Treasurer without MFA set up, when she opens a proposal, then she is refused and sent to set up MFA, but can still view the dashboard. Given Tara's role is changed mid-session, when her next request arrives, then she must sign in again. Must NOT: a remembered device skips MFA; the app receives, logs or stores a password; a revoked refresh token gets a new access token.",Highest,slice-1 security-req,"FR-002, FR-004, SR-010, SR-011, SR-012, SR-013, SR-014, SR-015, SR-078, INF-01, SR-087, SR-094, DQ-16",SCRUM-7,"Changed (v0.3, applied 18 Dec 2026); Updated 14 Dec 2026",S1
 B-002,Story,E01,Invite a person to the club and join it,"As a Treasurer I invite members by email so that only the right people join. Single-use token for one club, one role and one email, 72 hours, email verified, pending invites visible and revocable. The invitation token is stored only as a hash and compared in constant time; 5 failed attempts revoke the invitation (SR-076).
 
 Acceptance criteria: Given an invitation to ana@example.test, when someone else uses the link, or it is reused or expired, then no account is created. Must NOT: an email already in another club gets any message that reveals that club. Must NOT: the database holds a usable invitation token; a sixth attempt works; any response reveals the email, the club or whether an invitation exists.
 
 Traces to: FR-001, FR-051, SR-018, SR-013, SR-076, INF-09
 
-Changed v0.3 (pending approval): Until a domain is chosen (D23), the email service stays in its sandbox and sends invitations only to verified fake test addresses (INF-09, SC-40).
-Acceptance criteria added v0.3: Must NOT: an invitation is sent to an address that is not a verified fake test address while the email service is in its sandbox.",Highest,slice-1 security-req,"FR-001, FR-051, SR-018, SR-013, SR-076, INF-09, D23",SCRUM-30,"Change (v0.3, pending approval); Created 14 Dec 2026",S1
+Changed v0.3 (applied 18 Dec 2026): Until a domain is chosen (D23), the email service stays in its sandbox and sends invitations only to verified fake test addresses (INF-09, SC-40).
+Acceptance criteria added v0.3: Must NOT: an invitation is sent to an address that is not a verified fake test address while the email service is in its sandbox.",Highest,slice-1 security-req,"FR-001, FR-051, SR-018, SR-013, SR-076, INF-09, D23",SCRUM-30,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S1
 B-003,Story,E01,"Manage membership: remove a member, hand over the Treasurer role, leave a club","As a Treasurer I remove a member or hand over my role. As a member I can leave. Changes apply on the next request, a club always keeps one Treasurer, past votes show ""former member"". Removal takes effect on the next request because the club and role are looked up from the membership on every request, not kept in the token (DQ-12).
 
 Acceptance criteria: Given a member removed mid-session, when they make the next request, then it is refused. Must NOT: the last Treasurer can be removed; removed members' past votes vanish. Given Sam is removed from Northgate while signed in, when Sam's next request arrives with a still-valid token, then it returns 404 with no Northgate data.
 
 Traces to: FR-003, FR-005, FR-051, SR-016, SR-017, SR-075
 
-Changed v0.3 (pending approval): A person has at most one active membership at a time and none after leaving or removal; past memberships are kept (FR-003). A member who becomes Treasurer must set up MFA before any Treasurer action works, and a hand-over completes only once they have (FR-005, SR-087).
-Acceptance criteria added v0.3: Given Tara hands the Treasurer role to Sam, who has no MFA, when Sam tries to record a trade, then he is sent to set up MFA and Tara stays Treasurer until he has. Must NOT: Northgate is left with no Treasurer able to act.",High,slice-1 security-req,"FR-003, FR-005, FR-051, SR-016, SR-017, SR-075, SR-087",SCRUM-31,"Change (v0.3, pending approval); Created 14 Dec 2026",S1
+Changed v0.3 (applied 18 Dec 2026): A person has at most one active membership at a time and none after leaving or removal; past memberships are kept (FR-003). A member who becomes Treasurer must set up MFA before any Treasurer action works, and a hand-over completes only once they have (FR-005, SR-087).
+Acceptance criteria added v0.3: Given Tara hands the Treasurer role to Sam, who has no MFA, when Sam tries to record a trade, then he is sent to set up MFA and Tara stays Treasurer until he has. Must NOT: Northgate is left with no Treasurer able to act.",High,slice-1 security-req,"FR-003, FR-005, FR-051, SR-016, SR-017, SR-075, SR-087",SCRUM-31,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S1
 B-004,Story,E01,Admin creates a club and the first Treasurer completes setup,"As an Admin I create a club and invite its first Treasurer, who completes a setup checklist (voting settings, rules, opening holdings).
 
 Acceptance criteria: Given a new club, when the first Treasurer finishes the checklist, then voting settings, rules and opening holdings are recorded and audit logged. Must NOT: a club can open a proposal before its voting settings exist.
@@ -52,8 +52,8 @@ Acceptance criteria: Done when the pipeline fails on any club table without a fo
 
 Traces to: NFR-019, SR-001, SR-002, SR-004, SR-006, INF-04
 
-Changed v0.3 (pending approval): Two database roles: a migration role that creates the schema and is used only by migrations, and the app role that owns no tables, is not a superuser and has no BYPASSRLS (SR-088). Fixes finding F-01 on pull request #5 before the first club table. Uses one PostgreSQL version with pgvector locally, in CI and in the managed database (Q20, decided before the first migration).
-Acceptance criteria added v0.3: Must NOT: the app or test connection string uses the superuser or the migration role.",Highest,slice-1 security-req,"NFR-019, SR-001, SR-002, SR-004, SR-006, INF-04, SR-088, Q20",SCRUM-10,"Change (v0.3, pending approval); Updated 14 Dec 2026",S1
+Changed v0.3 (applied 18 Dec 2026): Two database roles: a migration role that creates the schema and is used only by migrations, and the app role that owns no tables, is not a superuser and has no BYPASSRLS (SR-088). Fixes finding F-01 on pull request #5 before the first club table. Uses one PostgreSQL version with pgvector locally, in CI and in the managed database (Q20, decided before the first migration).
+Acceptance criteria added v0.3: Must NOT: the app or test connection string uses the superuser or the migration role.",Highest,slice-1 security-req,"NFR-019, SR-001, SR-002, SR-004, SR-006, INF-04, SR-088, Q20",SCRUM-10,"Changed (v0.3, applied 18 Dec 2026); Updated 14 Dec 2026",S1
 B-007,Task,E02,"Club and role looked up from membership on every request, set per transaction","Club comes only from the verified session, set per transaction, cleared after. No API trusts a client club ID. Missing context returns nothing and alerts. The token carries identity only. On every request the API calls a narrow database function that returns only the caller's own active membership (club and role), then runs SET LOCAL for that club in the same transaction (DQ-12). No club or role claims and no pre-token function.
 
 Acceptance criteria: Done when 1,000 interleaved requests from two clubs over a small pool show zero cross reads. Must NOT: a foreign club ID in path, body or header changes what is read. Test: T-03. Must NOT: the membership function returns another user's row; a club or role claim in a token is trusted. Test: DF-1 steps 4 and 5.
@@ -75,8 +75,8 @@ Acceptance criteria: Done when the build fails if an endpoint has no test and Cl
 
 Traces to: NFR-015, NFR-019, SR-005, SR-075, SR-077, NFR-014
 
-Changed v0.3 (pending approval): The suite connects as the app database role, never as the superuser or the migration role. Its first test fails if that role is a superuser, has BYPASSRLS, owns a table or can change a row rule (NFR-019, SR-088, F-01).
-Acceptance criteria added v0.3: Given the suite is run with the superuser's connection string, when it starts, then the first test fails. Must NOT: any Northgate versus Harbourside test runs as a role that ignores row rules.",Highest,slice-1 security-req,"NFR-015, NFR-019, SR-005, SR-075, SR-077, NFR-014, SR-088",SCRUM-14,"Change (v0.3, pending approval); Updated 14 Dec 2026",S1
+Changed v0.3 (applied 18 Dec 2026): The suite connects as the app database role, never as the superuser or the migration role. Its first test fails if that role is a superuser, has BYPASSRLS, owns a table or can change a row rule (NFR-019, SR-088, F-01).
+Acceptance criteria added v0.3: Given the suite is run with the superuser's connection string, when it starts, then the first test fails. Must NOT: any Northgate versus Harbourside test runs as a role that ignores row rules.",Highest,slice-1 security-req,"NFR-015, NFR-019, SR-005, SR-075, SR-077, NFR-014, SR-088",SCRUM-14,"Changed (v0.3, applied 18 Dec 2026); Updated 14 Dec 2026",S1
 B-011,Task,E02,No shared caching of club data,"Responses with club data are marked not to be cached by shared caches or the content network and are never keyed across users.
 
 Acceptance criteria: Done when header and cache tests pass. Must NOT: one user's response is served to another.
@@ -133,16 +133,16 @@ Acceptance criteria: Given an open vote, when I change my vote, then my latest v
 
 Traces to: FR-015, SR-028, SR-029
 
-Changed v0.3 (pending approval): Casting or changing a vote is refused by the database once the deadline has passed, whatever the close job has done (FR-016, SR-092). The vote's audit entry holds the vote row ID, member ID and proposal ID only, never the choice or a hash of it (DQ-17, SR-093).
-Acceptance criteria added v0.3: Given the deadline passed one second ago and the close job has not run, when Sam votes, then the vote is refused. Must NOT: the audit table holds anything from which yes, no or abstain can be worked out while the vote is open.",Highest,slice-2 security-req,"FR-015, SR-028, SR-029, FR-016, SR-092, SR-093",SCRUM-50,"Change (v0.3, pending approval); Created 14 Dec 2026",S2
+Changed v0.3 (applied 18 Dec 2026): Casting or changing a vote is refused by the database once the deadline has passed, whatever the close job has done (FR-016, SR-092). The vote's audit entry holds the vote row ID, member ID and proposal ID only, never the choice or a hash of it (DQ-17, SR-093).
+Acceptance criteria added v0.3: Given the deadline passed one second ago and the close job has not run, when Sam votes, then the vote is refused. Must NOT: the audit table holds anything from which yes, no or abstain can be worked out while the vote is open.",Highest,slice-2 security-req,"FR-015, SR-028, SR-029, FR-016, SR-092, SR-093",SCRUM-50,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S2
 B-022,Story,E04,Votes close automatically and safely,"As a Member I know a vote closes at its deadline or early when everyone has voted, with notice. Closing is safe if the job is late or runs twice and works across both clock changes. The voter list is fixed when the proposal opens; members who leave without voting drop out of the quorum count (D20, FR-043). The close runs as an internal job (B-079).
 
 Acceptance criteria: Given the job runs twice, when a vote closes, then there is one result. Must NOT: an early close happens before every eligible member has voted. Given a member leaves before voting, when the vote closes, then quorum is computed without them. Must NOT: the close can be triggered from a public route.
 
 Traces to: FR-016, NFR-013, SR-028, SR-030, FR-043, SR-082
 
-Changed v0.3 (pending approval): The close job only records the result; it is never what stops late votes (SR-092). The result entry at close carries the counts (SR-093).
-Acceptance criteria added v0.3: Given the close job is paused past the deadline, when a member votes, then the vote is refused and the result is unchanged when the job runs.",High,slice-2 security-req,"FR-016, NFR-013, SR-028, SR-030, FR-043, SR-082, SR-092, SR-093",SCRUM-51,"Change (v0.3, pending approval); Created 14 Dec 2026",S2
+Changed v0.3 (applied 18 Dec 2026): The close job only records the result; it is never what stops late votes (SR-092). The result entry at close carries the counts (SR-093).
+Acceptance criteria added v0.3: Given the close job is paused past the deadline, when a member votes, then the vote is refused and the result is unchanged when the job runs.",High,slice-2 security-req,"FR-016, NFR-013, SR-028, SR-030, FR-043, SR-082, SR-092, SR-093",SCRUM-51,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S2
 B-023,Story,E04,"See the result, and individual votes after close","As a Member I see the result and counts once closed. Individual votes become visible to the club only after close. A closed vote cannot be altered.
 
 Acceptance criteria: Given a closed vote, when I view it, then I see counts and individual votes. Must NOT: a closed vote can be edited by any role.
@@ -164,24 +164,24 @@ Acceptance criteria: Done when deleting a locked object fails and tampering with
 
 Traces to: NFR-024, SR-025, INF-06
 
-Changed v0.3 (pending approval): The hash chain runs per club; each night a platform record of every club's latest hash goes to the locked archive. Checking one club never reads another club's entries (NFR-024, SR-090, C-66).
-Acceptance criteria added v0.3: Given a Northgate entry is changed in a test copy, when the nightly check runs, then Northgate's check fails and Harbourside's passes, without reading Northgate rows for Harbourside.",Highest,slice-2 security-req,"NFR-024, SR-025, INF-06, SR-090",SCRUM-54,"Change (v0.3, pending approval); Created 14 Dec 2026",S2
+Changed v0.3 (applied 18 Dec 2026): The hash chain runs per club; each night a platform record of every club's latest hash goes to the locked archive. Checking one club never reads another club's entries (NFR-024, SR-090, C-66).
+Acceptance criteria added v0.3: Given a Northgate entry is changed in a test copy, when the nightly check runs, then Northgate's check fails and Harbourside's passes, without reading Northgate rows for Harbourside.",Highest,slice-2 security-req,"NFR-024, SR-025, INF-06, SR-090",SCRUM-54,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S2
 B-027,Task,E05,Personal details held apart; audit holds IDs and hashes only,"Member name and email in a separate record. Audit and vote entries hold member ID, event, time, club ID and content hashes only.
 
 Acceptance criteria: Done when deleting a seeded member leaves the audit chain valid and votes show ""former member"". Must NOT: free text or personal details appear in audit entries.
 
 Traces to: NFR-020, NFR-029, FR-042
 
-Changed v0.3 (pending approval): Audit entries never hold a vote choice or a hash of one. Any other value a person could guess (such as an email) is left out or stored as a keyed hash, with the key in Secrets Manager (NFR-029, DQ-17, SR-093).
-Acceptance criteria added v0.3: Must NOT: a plain hash of yes, no, abstain or a member's email matches any audit column.",High,slice-2 security-req,"NFR-020, NFR-029, FR-042, SR-093, DQ-17",SCRUM-55,"Change (v0.3, pending approval); Created 14 Dec 2026",S2
+Changed v0.3 (applied 18 Dec 2026): Audit entries never hold a vote choice or a hash of one. Any other value a person could guess (such as an email) is left out or stored as a keyed hash, with the key in Secrets Manager (NFR-029, DQ-17, SR-093).
+Acceptance criteria added v0.3: Must NOT: a plain hash of yes, no, abstain or a member's email matches any audit column.",High,slice-2 security-req,"NFR-020, NFR-029, FR-042, SR-093, DQ-17",SCRUM-55,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S2
 B-028,Task,E05,Retention and deletion job with its own role,"Scheduled job for closed clubs past retention only, approved dry run first, alert on every run, cannot touch audit entries in retention.
 
 Acceptance criteria: Done when it cannot delete an open club or protected audit entries. Test: T-07.
 
 Traces to: NFR-008, NFR-004, SR-027
 
-Changed v0.3 (pending approval): Every deletion the job makes writes an entry to the deletion ledger (B-083, SR-089).
-Acceptance criteria added v0.3: Given the job deletes a closed club's content, then a ledger entry with type, ID and date (no content) is in the locked archive.",High,launch security-req,"NFR-008, NFR-004, SR-027, SR-089",SCRUM-86,"Change (v0.3, pending approval); Created 14 Dec 2026",Launch
+Changed v0.3 (applied 18 Dec 2026): Every deletion the job makes writes an entry to the deletion ledger (B-083, SR-089).
+Acceptance criteria added v0.3: Given the job deletes a closed club's content, then a ledger entry with type, ID and date (no content) is in the locked archive.",High,launch security-req,"NFR-008, NFR-004, SR-027, SR-089",SCRUM-86,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",Launch
 B-029,Task,E06,"Private file store with scoped credentials, safe links and uploads","Per-club scoped credentials, five-minute single-object links from a separate domain, content-checked and malware-scanned uploads, isolated text extraction worker.
 
 Acceptance criteria: Done when Club A's credentials are denied on Club B's keys and an EICAR test file is rejected. Test: T-05.
@@ -208,8 +208,8 @@ Acceptance criteria: Given a staff token, when used on the member site, then it 
 
 Traces to: NFR-023, SR-010, SR-011, SR-021, INF-03, INF-21
 
-Changed v0.3 (pending approval): With no custom domain (D23), the admin portal has its own content delivery distribution and default address, with its own WAF rules and IP allow-list (about £5 a month, INF-21). Each staff account has two registered passkeys, one kept offline. The recovery identity can restore staff sign-in and edit the allow-list only (D22, SR-091).
-Acceptance criteria added v0.3: Must NOT: the member site and the admin portal share a cookie; the staff recovery identity can read the database or the file store.",Highest,slice-3 security-req,"NFR-023, SR-010, SR-011, SR-021, INF-03, INF-21, SR-091, D22, D23",SCRUM-8,"Change (v0.3, pending approval); Updated 14 Dec 2026",S3
+Changed v0.3 (applied 18 Dec 2026): With no custom domain (D23), the admin portal has its own content delivery distribution and default address, with its own WAF rules and IP allow-list (about £5 a month, INF-21). Each staff account has two registered passkeys, one kept offline. The recovery identity can restore staff sign-in and edit the allow-list only (D22, SR-091).
+Acceptance criteria added v0.3: Must NOT: the member site and the admin portal share a cookie; the staff recovery identity can read the database or the file store.",Highest,slice-3 security-req,"NFR-023, SR-010, SR-011, SR-021, INF-03, INF-21, SR-091, D22, D23",SCRUM-8,"Changed (v0.3, applied 18 Dec 2026); Updated 14 Dec 2026",S3
 B-034,Story,E07,"Admin creates, suspends and closes clubs and manages accounts","As an Admin I manage clubs and accounts but cannot edit or delete trades, votes, minutes or audit entries.
 
 Acceptance criteria: Given a suspended club, when its users sign in, then access is refused. Must NOT: an Admin can alter a trade.
@@ -226,8 +226,8 @@ Acceptance criteria: Done when a drill shows alert within 5 minutes and no other
 
 Traces to: NFR-032, NFR-038, SR-007, SR-008
 
-Changed v0.3 (pending approval): Every restore applies the deletion ledger (B-083) before the restored copy is used, and logs that it did (SR-089).
-Acceptance criteria added v0.3: Given a restore to a point before a seeded deletion, when the copy opens, then the deleted rows are absent.",Highest,slice-2 security-req,"NFR-032, NFR-038, SR-007, SR-008, SR-089",SCRUM-56,"Change (v0.3, pending approval); Created 14 Dec 2026",S2
+Changed v0.3 (applied 18 Dec 2026): Every restore applies the deletion ledger (B-083) before the restored copy is used, and logs that it did (SR-089).
+Acceptance criteria added v0.3: Given a restore to a point before a seeded deletion, when the copy opens, then the deleted rows are absent.",Highest,slice-2 security-req,"NFR-032, NFR-038, SR-007, SR-008, SR-089",SCRUM-56,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S2
 B-037,Story,E07,Admin maintains the asset list,"As an Admin I keep the list of assets that prices may be sent for. Shared data, not club data.
 
 Acceptance criteria: Given an unlisted asset, when a price arrives, then it is rejected and counted. Must NOT: a price is accepted for an unlisted asset.
@@ -299,7 +299,7 @@ Acceptance criteria: Given a vote opens, when email goes out, then it holds no c
 
 Traces to: FR-039, SR-072
 
-Changed v0.3 (pending approval): SR-072 (authenticated sender with SPF, DKIM and DMARC) moves to the launch gate and needs a domain (D23). Until then the email service stays in its sandbox.",Medium,later security-req,"FR-039, SR-072, D23",SCRUM-95,"Change (v0.3, pending approval); Created 14 Dec 2026",Later
+Changed v0.3 (applied 18 Dec 2026): SR-072 (authenticated sender with SPF, DKIM and DMARC) moves to the launch gate and needs a domain (D23). Until then the email service stays in its sandbox.",Medium,later security-req,"FR-039, SR-072, D23",SCRUM-95,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",Later
 B-051,Story,E10,Treasurer exports club records,"As a Treasurer I export holdings, trades, votes and minutes through a short-lived link.
 
 Acceptance criteria: Given an export, when opened after 15 minutes, then it fails. Must NOT: a cell starting with = stays a formula.
@@ -316,8 +316,8 @@ Acceptance criteria: Given a deleted member, when votes are read, then ""former 
 
 Traces to: FR-042, SR-070
 
-Changed v0.3 (pending approval): Each erasure writes an entry to the deletion ledger (B-083, SR-089), so a later restore cannot bring the person back.
-Acceptance criteria added v0.3: Given a deleted member and a restore to before the deletion, when the copy opens, then the member's details are absent.",High,launch security-req,"FR-042, SR-070, SR-089",SCRUM-87,"Change (v0.3, pending approval); Created 14 Dec 2026",Launch
+Changed v0.3 (applied 18 Dec 2026): Each erasure writes an entry to the deletion ledger (B-083, SR-089), so a later restore cannot bring the person back.
+Acceptance criteria added v0.3: Given a deleted member and a restore to before the deletion, when the copy opens, then the member's details are absent.",High,launch security-req,"FR-042, SR-070, SR-089",SCRUM-87,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",Launch
 B-054,Story,E11,Monthly goal summary from counters,"As an Admin I see the monthly figures for goals G-01, G-03, G-04 and G-05 from counters, with no access to club content. Reads the counters written from slice 2 by B-078.
 
 Acceptance criteria: Given a month, when I open the summary, then figures show and no club content is readable. Must NOT: the summary query bypasses the row rules.
@@ -334,7 +334,7 @@ Acceptance criteria: Done when the account structure and infrastructure scan pas
 
 Traces to: NFR-025, NFR-036, SR-063, SR-068, SR-086, INF-16
 
-Changed v0.3 (pending approval): Correction: the account structure is local development, a test account created only when needed, production and the audit archive (SR-086). The earlier four-account wording (SR-063) is superseded.",High,slice-1 security-req,"NFR-025, NFR-036, SR-068, SR-086, INF-16",SCRUM-36,"Change (v0.3, pending approval); Created 14 Dec 2026",S1
+Changed v0.3 (applied 18 Dec 2026): Correction: the account structure is local development, a test account created only when needed, production and the audit archive (SR-086). The earlier four-account wording (SR-063) is superseded.",High,slice-1 security-req,"NFR-025, NFR-036, SR-068, SR-086, INF-16",SCRUM-36,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S1
 B-057,Task,E12,"Secrets, protected branch, scanning, SBOM and fix times","Secrets store, push scanning, required checks, locked dependencies, SBOM per release, short-lived pipeline credentials, fix targets.
 
 Acceptance criteria: Done when a seeded secret is caught and a critical vulnerable package blocks the build. Test: T-10.
@@ -371,24 +371,24 @@ Acceptance criteria: Done when the runbooks exist and the incident owner is name
 
 Traces to: NFR-028
 
-Changed v0.3 (pending approval): Staff access recovery runbook (D22, SR-091): a named cloud administrator identity with its own hardware key (never root, never email-only) restores staff sign-in or edits the admin allow-list, never club access; each use is copied to the locked archive and alerts by phone. Rehearsed once before slice 3 ships. Re-review the no-VPN decision at more than 3 staff or quarterly external auditors.
-Acceptance criteria added v0.3: Done when the runbook is written and a rehearsal record exists before slice 3. Must NOT: recovery grants access to any club's data.",Medium,"slice-3,security-req","NFR-028, SR-091, D22",SCRUM-72,"Change (v0.3, pending approval); Created 14 Dec 2026",S3
+Changed v0.3 (applied 18 Dec 2026): Staff access recovery runbook (D22, SR-091): a named cloud administrator identity with its own hardware key (never root, never email-only) restores staff sign-in or edits the admin allow-list, never club access; each use is copied to the locked archive and alerts by phone. Rehearsed once before slice 3 ships. Re-review the no-VPN decision at more than 3 staff or quarterly external auditors.
+Acceptance criteria added v0.3: Done when the runbook is written and a rehearsal record exists before slice 3. Must NOT: recovery grants access to any club's data.",Medium,"slice-3,security-req","NFR-028, SR-091, D22",SCRUM-72,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S3
 B-065,Task,E12,Backups and point-in-time recovery with a quarterly restore test,"Daily backups and point-in-time recovery to 15 minutes. Restore drill every quarter.
 
 Acceptance criteria: Done when a drill restores to within 15 minutes of a chosen time. Test: T-14.
 
 Traces to: NFR-006, NFR-021, SR-008, INF-15
 
-Changed v0.3 (pending approval): Point-in-time recovery and daily snapshots are kept 35 days, no longer (D21). The quarterly drill restores to a point before a seeded deletion and proves the deletion ledger is applied (SR-089).
-Acceptance criteria added v0.3: Must NOT: any backup older than 35 days exists; a restored copy is used before the ledger is applied.",High,slice-2 security-req,"NFR-006, NFR-021, SR-008, INF-15, SR-089, D21",SCRUM-60,"Change (v0.3, pending approval); Created 14 Dec 2026",S2
+Changed v0.3 (applied 18 Dec 2026): Point-in-time recovery and daily snapshots are kept 35 days, no longer (D21). The quarterly drill restores to a point before a seeded deletion and proves the deletion ledger is applied (SR-089).
+Acceptance criteria added v0.3: Must NOT: any backup older than 35 days exists; a restored copy is used before the ledger is applied.",High,slice-2 security-req,"NFR-006, NFR-021, SR-008, INF-15, SR-089, D21",SCRUM-60,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S2
 B-066,Task,E13,Detection rules and drills,"Alerts within 5 minutes for cross-club denials, grants, break-glass, audit chain breaks, retention runs, sign-in spikes, feed failures, held prices, chatbot caps, archive and admin changes.
 
 Acceptance criteria: Done when each rule fires in a drill within 5 minutes. Test: T-15.
 
 Traces to: NFR-034, SR-060
 
-Changed v0.3 (pending approval): Alerts go by email and phone notification. Cross-club denials, audit chain breaks, break-glass use and staff access recovery notify out of hours (NFR-034, C-71). One drill runs out of hours.
-Acceptance criteria added v0.3: Given a cross-club denial at 02:00, then a phone notification reaches the incident owner within 5 minutes.",High,slice-3 security-req,"NFR-034, SR-060",SCRUM-73,"Change (v0.3, pending approval); Created 14 Dec 2026",S3
+Changed v0.3 (applied 18 Dec 2026): Alerts go by email and phone notification. Cross-club denials, audit chain breaks, break-glass use and staff access recovery notify out of hours (NFR-034, C-71). One drill runs out of hours.
+Acceptance criteria added v0.3: Given a cross-club denial at 02:00, then a phone notification reaches the incident owner within 5 minutes.",High,slice-3 security-req,"NFR-034, SR-060",SCRUM-73,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S3
 B-067,Task,E13,Kill switches,"Read-only mode, per-club suspend, chatbot, exports and each partner key, each usable in under 5 minutes.
 
 Acceptance criteria: Done when each switch is tested and the test is repeated quarterly.
@@ -425,8 +425,8 @@ Acceptance criteria: Done when the diagram is checked against the security requi
 
 Traces to: NFR-018, NFR-019, NFR-025
 
-Changed v0.3 (pending approval): Round 4 (C-70, C-72): HLD v2.4 (deadline check, per-club audit chain, deletion ledger, admin distribution, backup retention); J2, J3, DF-2 (with the per-club chain and the ledger) and DF-3 (with the deadline check) before the slice 2 brief; and docs/architecture/roadmap.md with a founder launch checklist (SES production access, Bedrock model access, service quotas, branch protection, secret scanning, domain).
-Acceptance criteria added v0.3: Done when roadmap.md and the founder checklist exist, and DF-2 and DF-3 show SR-089, SR-090 and SR-092.",High,"slice-1,security-req","NFR-018, NFR-019, NFR-025, SR-089, SR-090, SR-092",SCRUM-15,"Change (v0.3, pending approval); Updated 14 Dec 2026",S1
+Changed v0.3 (applied 18 Dec 2026): Round 4 (C-70, C-72): HLD v2.4 (deadline check, per-club audit chain, deletion ledger, admin distribution, backup retention); J2, J3, DF-2 (with the per-club chain and the ledger) and DF-3 (with the deadline check) before the slice 2 brief; and docs/architecture/roadmap.md with a founder launch checklist (SES production access, Bedrock model access, service quotas, branch protection, secret scanning, domain).
+Acceptance criteria added v0.3: Done when roadmap.md and the founder checklist exist, and DF-2 and DF-3 show SR-089, SR-090 and SR-092.",High,"slice-1,security-req","NFR-018, NFR-019, NFR-025, SR-089, SR-090, SR-092",SCRUM-15,"Changed (v0.3, applied 18 Dec 2026); Updated 14 Dec 2026",S1
 B-074,Task,E13,Company pages in Confluence and publish requirements v0.8,"Keep the company pages current on the owner's go. Publish requirements v0.8 and the security review v0.3 to Confluence once pull request #4 is merged.
 
 Acceptance criteria: Done when the Requirements page matches v0.5. Done when the Requirements page matches v0.8.
@@ -448,8 +448,8 @@ Acceptance criteria: Done when the budgets exist and a test alert reaches the ow
 
 Traces to: NFR-017, INF-19
 
-Changed v0.3 (pending approval): Unit-cost targets against the £15 placeholder starter price (D24): subscriptions cover running costs from about 20 paying clubs; running cost per club under £1.50 by 200 clubs. Re-cost production before the first deploy and at the end of each slice; check cost per club at the 25-club review and each quarter after (NFR-017).
-Acceptance criteria added v0.3: Done when the cost report shows cost per club. Must NOT: a slice ships without a re-cost.",High,slice-1,"NFR-017, INF-19, D24",SCRUM-42,"Change (v0.3, pending approval); Created 14 Dec 2026",S1
+Changed v0.3 (applied 18 Dec 2026): Unit-cost targets against the £15 placeholder starter price (D24): subscriptions cover running costs from about 20 paying clubs; running cost per club under £1.50 by 200 clubs. Re-cost production before the first deploy and at the end of each slice; check cost per club at the 25-club review and each quarter after (NFR-017).
+Acceptance criteria added v0.3: Done when the cost report shows cost per club. Must NOT: a slice ships without a re-cost.",High,slice-1,"NFR-017, INF-19, D24",SCRUM-42,"Changed (v0.3, applied 18 Dec 2026); Created 14 Dec 2026",S1
 B-078,Task,E05,"Event counters with a fixed, counts-only schema","Counters written when events happen from slice 2 (club ID, event type, date, count) so goals G-01, G-03 and G-04 can be measured from the first club without staff reading club content.
 
 Acceptance criteria: Done when trades, votes and opening holdings increment counters. Must NOT: a counter row holds free text, amounts, asset names or person IDs (schema test fails the build).
@@ -459,7 +459,7 @@ B-083,Task,E05,"Deletion ledger in the audit account, applied on every restore",
 
 Acceptance criteria: Done when the quarterly restore drill restores to a point before a seeded deletion and the deleted rows are absent before the copy opens. Must NOT: the ledger holds names, emails or club content; the day-to-day role can change or delete ledger entries; a restored copy opens before the ledger is applied. Test: T-14.
 
-Traces to: NFR-006, NFR-008, SR-089, D21",High,"security-req,slice-2","NFR-006, NFR-008, SR-089, D21",,"Add (v0.3, pending approval)",S2
+Traces to: NFR-006, NFR-008, SR-089, D21",High,"security-req,slice-2","NFR-006, NFR-008, SR-089, D21",SCRUM-100,"Created (v0.3, 18 Dec 2026)",S2
 B-079,Task,E04,Scheduled jobs run as internal tasks under the row rules,"The managed scheduler starts an internal task carrying an object ID (never a public route). The job gets the club from that object through a narrow function, sets it with SET LOCAL and works under the row rules. Idempotent. Used for vote close, retention and price freshness.
 
 Acceptance criteria: Given the close job for a Northgate vote runs twice, then there is one result and no Harbourside row is read or written. Must NOT: the job target is reachable from the internet; the job role bypasses row rules.
