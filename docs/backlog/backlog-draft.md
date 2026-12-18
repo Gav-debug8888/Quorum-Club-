@@ -1,4 +1,4 @@
-# Jira backlog (v0.2, approved and created 14 Dec 2026)
+# Jira backlog (v0.2, approved and created 14 Dec 2026; v0.3 change set waiting for approval, section 8)
 
 *Fictional company for training purposes. Fake data only. Redrafted by the product owner skill on 14 Dec 2026 from requirements v0.8, the architecture review round 3 (D15 to D20) and the security review v0.3 (SR-001 to SR-086, DQ-12 to DQ-15). **Approved by the owner on 14 Dec 2026 and created in Jira the same day (section 7).** Draft v0.1 (6 Dec 2026) is replaced by this version.*
 
@@ -243,7 +243,7 @@ Columns follow the product owner skill, plus the slice. Priority: Highest (secur
 
 ## 5. Traceability: requirement to backlog item
 
-Generated from the linked IDs on each item (draft v0.2). Every FR, NFR, SR and INF ID has at least one item.
+Generated from the linked IDs on each item (draft v0.3, 18 Dec 2026, from requirements v0.10 and security review round 3). Every FR, NFR, SR and INF ID has at least one item. SR-063 is superseded by SR-086.
 
 ### Functional requirements
 
@@ -264,7 +264,7 @@ Generated from the linked IDs on each item (draft v0.2). Every FR, NFR, SR and I
 | FR-013 | B-014 |
 | FR-014 | B-020 |
 | FR-015 | B-021 |
-| FR-016 | B-022, B-079 |
+| FR-016 | B-021, B-022, B-079 |
 | FR-017 | B-023 |
 | FR-018 | B-023, B-025 |
 | FR-019 | B-020 |
@@ -312,9 +312,9 @@ Generated from the linked IDs on each item (draft v0.2). Every FR, NFR, SR and I
 | NFR-003 | B-061 |
 | NFR-004 | B-025, B-028 |
 | NFR-005 | B-025 |
-| NFR-006 | B-065 |
+| NFR-006 | B-065, B-083 |
 | NFR-007 | B-047 |
-| NFR-008 | B-028, B-052, B-081 |
+| NFR-008 | B-028, B-052, B-083, B-081 |
 | NFR-009 | B-018, B-042 |
 | NFR-010 | B-060 |
 | NFR-011 | B-060 |
@@ -413,7 +413,7 @@ Generated from the linked IDs on each item (draft v0.2). Every FR, NFR, SR and I
 | SR-060 | B-066, B-075 |
 | SR-061 | B-068 |
 | SR-062 | B-067 |
-| SR-063 | B-056 |
+| SR-063 | superseded by SR-086 |
 | SR-064 | B-057 |
 | SR-065 | B-057 |
 | SR-066 | B-057 |
@@ -437,6 +437,14 @@ Generated from the linked IDs on each item (draft v0.2). Every FR, NFR, SR and I
 | SR-084 | B-048 |
 | SR-085 | B-078 |
 | SR-086 | B-056 |
+| SR-087 | B-001, B-003 |
+| SR-088 | B-006, B-010 |
+| SR-089 | B-028, B-036, B-053, B-065, B-073, B-083 |
+| SR-090 | B-026, B-073 |
+| SR-091 | B-033, B-063 |
+| SR-092 | B-021, B-022, B-073 |
+| SR-093 | B-021, B-022, B-027 |
+| SR-094 | B-001 |
 
 ### Infrastructure needs
 
@@ -512,3 +520,47 @@ Project SCRUM. Stories are created as Tasks labelled `story` (the project has no
 | B-082 | SCRUM-85 |  |  |  |  |
 
 Counts: 13 epics and 70 items created (SCRUM-17 to SCRUM-99), 11 items updated (SCRUM-6 to SCRUM-16), SCRUM-5 kept as the umbrella, nothing deleted.
+
+## 8. Backlog v0.3 change set (18 Dec 2026, waiting for your approval)
+
+*Fictional company for training purposes. Nothing below has been sent to Jira. The CSV holds the proposed new text for each item, marked "Change (v0.3, pending approval)".*
+
+**Why:** architecture review round 4 (C-59 to C-72), requirements v0.10, security review round 3 (SC-35 to SC-41, SR-087 to SR-094) and your decisions D21 to D24, DQ-16 and DQ-17.
+
+**Summary:** 20 items change (new text and acceptance criteria added to the description, linked IDs updated), 1 item is added, 0 are retired, the other 61 items are kept. Traceability (section 5) has no gaps.
+
+**Highest-risk changes:**
+- B-006 (SCRUM-10) and B-010 (SCRUM-14): the isolation suite runs as the app database role, never the superuser (SR-088, finding F-01 on pull request #5). Without this, every Northgate versus Harbourside test passes even with a broken row rule.
+- B-001 (SCRUM-7) and B-003 (SCRUM-31): Treasurer actions need MFA set up, "remember this device" off, sessions revoked on role change (SR-087, SR-094).
+- B-021 and B-027 (SCRUM-50, SCRUM-55): no vote choice or reversible hash in audit entries while a vote is open (SR-093).
+- B-083 (new): the deletion ledger, so a restore never brings deleted data back (SR-089).
+
+**Slice 1 items affected:** B-001, B-002, B-003, B-006, B-010, B-056, B-073, B-077.
+
+| Draft ID | Jira | Change | Linked IDs added |
+| --- | --- | --- | --- |
+| B-001 | SCRUM-7 | **Sign in and out, with multi-factor sign-in for Treasurers.** Password rules set in Cognito, no app password screens; Treasurer actions check MFA is set up with "remember this device" off; server-side session and 15-minute tokens with revocation; record what Cognito's tokens contain. | SR-087, SR-094, DQ-16 |
+| B-002 | SCRUM-30 | **Invite a person to the club and join it.** Until a domain is chosen (D23), the email service stays in its sandbox and sends invitations only to verified fake test addresses (INF-09, SC-40). | D23 |
+| B-003 | SCRUM-31 | **Manage membership: remove a member, hand over the Treasurer role, leave a club.** A person has at most one active membership at a time and none after leaving or removal; past memberships are kept (FR-003). | SR-087 |
+| B-006 | SCRUM-10 | **Database design with forced row rules and a non-owner app role.** Two database roles: a migration role that creates the schema and is used only by migrations, and the app role that owns no tables, is not a superuser and has no BYPASSRLS (SR-088). | SR-088, Q20 |
+| B-010 | SCRUM-14 | **Cross-club test suite in the pipeline.** The suite connects as the app database role, never as the superuser or the migration role. | SR-088 |
+| B-021 | SCRUM-50 | **Cast and change a vote while it is open.** Casting or changing a vote is refused by the database once the deadline has passed, whatever the close job has done (FR-016, SR-092). | FR-016, SR-092, SR-093 |
+| B-022 | SCRUM-51 | **Votes close automatically and safely.** The close job only records the result; it is never what stops late votes (SR-092). | SR-092, SR-093 |
+| B-026 | SCRUM-54 | **Hash chain and locked archive in a separate cloud account.** The hash chain runs per club; each night a platform record of every club's latest hash goes to the locked archive. | SR-090 |
+| B-027 | SCRUM-55 | **Personal details held apart; audit holds IDs and hashes only.** Audit entries never hold a vote choice or a hash of one. | SR-093, DQ-17 |
+| B-028 | SCRUM-86 | **Retention and deletion job with its own role.** Every deletion the job makes writes an entry to the deletion ledger (B-083, SR-089). | SR-089 |
+| B-033 | SCRUM-8 | **Separate staff sign-in and admin portal.** With no custom domain (D23), the admin portal has its own content delivery distribution and default address, with its own WAF rules and IP allow-list (about £5 a month, INF-21). | SR-091, D22, D23 |
+| B-036 | SCRUM-56 | **Break-glass access, locked recovery environment and per-club restore.** Every restore applies the deletion ledger (B-083) before the restored copy is used, and logs that it did (SR-089). | SR-089 |
+| B-050 | SCRUM-95 | **Email notifications.** SR-072 (authenticated sender with SPF, DKIM and DMARC) moves to the launch gate and needs a domain (D23). | D23 |
+| B-053 | SCRUM-87 | **Member data correction and deletion requests.** Each erasure writes an entry to the deletion ledger (B-083, SR-089), so a later restore cannot bring the person back. | SR-089 |
+| B-056 | SCRUM-36 | **Cloud accounts, hardware-key MFA, infrastructure as code and hardened managed services.** Correction: the account structure is local development, a test account created only when needed, production and the audit archive (SR-086). |  (removed SR-063) |
+| B-063 | SCRUM-72 | **Operating model: support hours, incident owner, status page, runbooks.** Staff access recovery runbook (D22, SR-091): a named cloud administrator identity with its own hardware key (never root, never email-only) restores staff sign-in or edits the admin allow-list, never club access; each use is copied to the locked archive and alerts by phone. | SR-091, D22 |
+| B-065 | SCRUM-60 | **Backups and point-in-time recovery with a quarterly restore test.** Point-in-time recovery and daily snapshots are kept 35 days, no longer (D21). | SR-089, D21 |
+| B-066 | SCRUM-73 | **Detection rules and drills.** Alerts go by email and phone notification. | none |
+| B-073 | SCRUM-15 | **Keep the HLD current and draw journeys J2 to J6 and data flows DF-2 to DF-6.** Round 4 (C-70, C-72): HLD v2.4 (deadline check, per-club audit chain, deletion ledger, admin distribution, backup retention); J2, J3, DF-2 (with the per-club chain and the ledger) and DF-3 (with the deadline check) before the slice 2 brief; and docs/architecture/roadmap.md with a founder launch checklist (SES production access, Bedrock model access, service quotas, branch protection, secret scanning, domain). | SR-089, SR-090, SR-092 |
+| B-077 | SCRUM-42 | **Cost monitoring and budget alerts by environment.** Unit-cost targets against the £15 placeholder starter price (D24): subscriptions cover running costs from about 20 paying clubs; running cost per club under £1.50 by 200 clubs. | D24 |
+| **B-083 (add)** | new, under E05 (SCRUM-21) | **Deletion ledger in the audit account, applied on every restore** (S2, High) | NFR-006, NFR-008, SR-089, D21 |
+
+**How it would be applied after your yes:** edit the 20 existing issues (append the v0.3 text and acceptance criteria to the description, update the "Traces to" line, add `security-req` where missing), create B-083 as a Task under SCRUM-21 with labels `security-req` and `slice-2`, then check by JQL and record the new key in section 7. Nothing is deleted.
+
+**Not in this change set:** Q20 (PostgreSQL version) stays open and is named in B-006 as a decision before the first migration. The Confluence Decisions log, Business model and Requirements pages wait for your go.
