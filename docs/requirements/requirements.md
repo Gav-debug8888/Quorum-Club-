@@ -313,12 +313,12 @@ The owner accepted the recommended option for each (`docs/architecture/architect
 
 ## Round 4 decisions (17 Dec 2026)
 
-From architecture review round 4 (`docs/architecture/architecture-review.md`, C-59 to C-72). D21 and D22 still need security to confirm.
+From architecture review round 4 (`docs/architecture/architecture-review.md`, C-59 to C-72). Security confirmed D21 and D22 in round 3 (`docs/security-review.md` 17.1) on 17 Dec 2026.
 
 | ID | Decision | Answer | Status | From |
 | --- | --- | --- | --- | --- |
-| D21 | Backup retention | Point-in-time recovery and daily snapshots kept 35 days; restores re-apply later deletions. Subject to Q7 advice. | Confirmed by owner; security to confirm | C-64 |
-| D22 | Staff lock-out recovery | Two passkeys per staff account (one offline) and a console recovery runbook. No VPN or access service at launch; re-review at more than 3 staff or quarterly external auditors. | Confirmed by owner; security to confirm | C-67 |
+| D21 | Backup retention | Point-in-time recovery and daily snapshots kept 35 days; restores re-apply later deletions. Subject to Q7 advice. | Confirmed by owner 17 Dec 2026; confirmed by security round 3, with the deletion ledger added (SR-089) | C-64 |
+| D22 | Staff lock-out recovery | Two passkeys per staff account (one offline) and a console recovery runbook. No VPN or access service at launch; re-review at more than 3 staff or quarterly external auditors. | Confirmed by owner 17 Dec 2026; confirmed by security round 3, on condition of the recovery runbook (SR-091) | C-67 |
 | D23 | Domain name | AWS default addresses for now (content delivery default address, identity service prefix domain, email sandbox). Revisit before any real launch. | Confirmed | C-69 |
 | D24 | Placeholder starter price | £15 per club a month, a made-up figure for this fictional company, used to check cost per club (NFR-017). Business model page to be updated. | Confirmed | C-68 |
 
@@ -343,6 +343,8 @@ The owner accepted the recommended option for each. Detail is in `docs/security-
 | DQ-13 | Production egress | One NAT gateway, S3 gateway endpoint, no interface endpoints. £30 moves from development and test to production. | Confirmed 14 Dec 2026 | SC-25 |
 | DQ-14 | Breached-password check | Cognito managed login, Plus tier, on the members pool. Staff pool on passkeys. The app never handles passwords. | Confirmed 14 Dec 2026 | SC-27, SR-078 |
 | DQ-15 | Admin portal network restriction | WAF IP allow-list on the admin host from slice 3, with a recorded change procedure. | Confirmed 14 Dec 2026 | SC-28, SR-021 |
+| DQ-16 | How the server knows a Treasurer used multi-factor sign-in | Every Treasurer action checks on the server that the caller has MFA enrolled (cached at most 5 minutes), with "remember this device" off in the members pool. No cost. Revisit a token claim after the SCRUM-7 spike. | Confirmed 17 Dec 2026 | SC-35, SR-087 |
+| DQ-17 | What audit entries may hold about votes and people | No vote choice, and no hash of one, in audit entries. Other guessable values are left out or stored as keyed hashes, with the key in Secrets Manager (under £1 a month). | Confirmed 17 Dec 2026 | SC-36, SR-093 |
 
 ## Suggested order of delivery
 
@@ -360,7 +362,7 @@ Release one is steps 1 to 5 (Q18).
 
 | Version | Change | Reason |
 | --- | --- | --- |
-| v0.10 | Architecture review round 4 (C-59 to C-72). Changed FR-002, FR-003, FR-004, FR-005, FR-016, NFR-006, NFR-008, NFR-017, NFR-019, NFR-024, NFR-028, NFR-034, INF-09, INF-21 and their tests. Added D21 to D24 and Q20. Security round 3 confirmed C-61, C-63, C-64, C-66, C-67; owner accepted DQ-16 and DQ-17 (FR-002, FR-005, NFR-006, NFR-008, NFR-029 updated; no Draft rows left). The owner confirmed the C-68 targets and C-71 alert channel. | Owner decisions 17 Dec 2026, architect review round 4 |
+| v0.10 | Architecture review round 4 (C-59 to C-72). Changed FR-002, FR-003, FR-004, FR-005, FR-016, NFR-006, NFR-008, NFR-017, NFR-019, NFR-024, NFR-028, NFR-034, INF-09, INF-21 and their tests. Added D21 to D24 and Q20. Security round 3 confirmed C-61, C-63, C-64, C-66, C-67; owner accepted DQ-16 and DQ-17 (FR-002, FR-005, NFR-006, NFR-008, NFR-029 updated; no Draft rows left). The owner confirmed the C-68 targets and C-71 alert channel. 18 Dec 2026: decisions tables brought up to date (D21 and D22 marked confirmed by security; DQ-16 and DQ-17 rows added). No requirement changed. | Owner decisions 17 Dec 2026, architect review round 4 |
 | v0.9 | Accepted a test for each of the 31 NFRs that had none (tests table now covers NFR-001 to NFR-039). Changed NFR-015 (environments follow D18 and NFR-036) and NFR-018 (SR-001 to SR-086). Added `requirements-tables.md`, generated from this file. | Owner decision, 14 Dec 2026, product owner check |
 | v0.8 | Security review round 2 accepted (DQ-12 to DQ-15). Changed NFR-017 split, INF-01, 07, 08, 11, 21. D18 network part and D19 superseded. DQ-10 Q8 item closed. SR-075 to SR-086 join the build brief. | Owner decision, 14 Dec 2026, security review SC-25 to SC-34 |
 | v0.7 | Architecture review round 3 accepted (D15 to D20). Changed FR-043, NFR-002, NFR-036, INF-01, 07, 08, 11, 12, 16, 18 (moved to S2). Added INF-21 and Q19. Q17 now points to D15. | Owner decision, 14 Dec 2026, architect review C-44 to C-58 |

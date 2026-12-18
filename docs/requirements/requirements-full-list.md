@@ -323,8 +323,8 @@ Agreed decisions that every build must respect. The Confluence Decisions log (sp
 | D18 | Network and environments | ~~No NAT gateway (VPC endpoints).~~ Network part superseded by DQ-13 (one NAT gateway). Local development plus one non-production test account created when needed. Production and audit accounts separate. Admin portal as its own service behind the shared load balancer. Single-zone database until 25 clubs. | Confirmed |
 | D19 | Breached-password check | ~~In the app against a k-anonymity service at launch.~~ Superseded by DQ-14: Cognito managed login on the Plus tier. | Superseded 14 Dec 2026 |
 | D20 | Quorum when members leave mid-vote | Eligible list fixed at opening. Members who left without voting drop out of the quorum count; votes already cast stand. | Confirmed |
-| D21 | Backup retention | Point-in-time recovery and daily snapshots kept 35 days; restores re-apply later deletions. Subject to Q7 advice. | Confirmed by owner 17 Dec 2026; confirmed by security round 3 (17.1) |
-| D22 | Staff lock-out recovery | Two passkeys per staff account (one offline) and a console recovery runbook. No VPN or access service at launch; re-review at more than 3 staff or quarterly external auditors. | Confirmed by owner 17 Dec 2026; confirmed by security round 3 (17.1) |
+| D21 | Backup retention | Point-in-time recovery and daily snapshots kept 35 days; restores re-apply later deletions. Subject to Q7 advice. | Confirmed by owner 17 Dec 2026; confirmed by security round 3, with the deletion ledger added (SR-089) |
+| D22 | Staff lock-out recovery | Two passkeys per staff account (one offline) and a console recovery runbook. No VPN or access service at launch; re-review at more than 3 staff or quarterly external auditors. | Confirmed by owner 17 Dec 2026; confirmed by security round 3, on condition of the recovery runbook (SR-091) |
 | D23 | Domain name | AWS default addresses for now (content delivery default address, identity service prefix domain, email sandbox). Revisit before any real launch. | Confirmed |
 | D24 | Placeholder starter price | £15 per club a month, a made-up figure for this fictional company, used to check cost per club (NFR-017). Business model page to be updated. | Confirmed |
 
@@ -347,8 +347,8 @@ Agreed decisions that every build must respect. The Confluence Decisions log (sp
 | DQ-13 | Production egress | One NAT gateway, S3 gateway endpoint, no interface endpoints. £30 moves from development and test to production. | Confirmed 14 Dec 2026 |
 | DQ-14 | Breached-password check | Cognito managed login, Plus tier, on the members pool. Staff pool on passkeys. The app never handles passwords. | Confirmed 14 Dec 2026 |
 | DQ-15 | Admin portal network restriction | WAF IP allow-list on the admin host from slice 3, with a recorded change procedure. | Confirmed 14 Dec 2026 |
-| DQ-16 | How the server knows a Treasurer used MFA (SC-35) | A: check MFA enrolment server-side with device remembering off (no cost; one Cognito read, cached 5 minutes). | Accepted by the owner 17 Dec 2026 |
-| DQ-17 | What the audit chain may hold about votes and people (SC-36) | A: no vote choice at all in audit entries while open; keyed hashes (key in Secrets Manager, under £1 a month) for other guessable values. | Accepted by the owner 17 Dec 2026 |
+| DQ-16 | How the server knows a Treasurer used multi-factor sign-in | Every Treasurer action checks on the server that the caller has MFA enrolled (cached at most 5 minutes), with "remember this device" off in the members pool. No cost. Revisit a token claim after the SCRUM-7 spike. | Confirmed 17 Dec 2026 |
+| DQ-17 | What audit entries may hold about votes and people | No vote choice, and no hash of one, in audit entries. Other guessable values are left out or stored as keyed hashes, with the key in Secrets Manager (under £1 a month). | Confirmed 17 Dec 2026 |
 
 ## 9. Assumptions and questions
 
@@ -478,9 +478,7 @@ Computed from each backlog item's linked IDs. FR: 53, NFR: 39, INF: 21, SR: 94 (
 
 ## 12. Differences found while combining
 
-These were found while combining the files. None changes a requirement. The source files still need updating to match, which needs the founder's go.
+Still open outside the repo. None changes a requirement. (The two gaps found in `requirements.md`, D21 and D22 status and the missing DQ-16 and DQ-17 rows, were fixed on 18 Dec 2026.)
 
-- `requirements.md` marks D21 and D22 "security to confirm". Security confirmed them in round 3 (`security-review.md` 17.1). This file shows them confirmed.
-- `requirements.md` has no rows for DQ-16 and DQ-17, which the owner accepted on 17 Dec 2026 (`security-review.md` 17.6). They are shown in section 8 above.
 - The Confluence Requirements page (3571714) still shows v0.9, and the Decisions log lacks D21 to D24, DQ-16 and DQ-17. On hold until the founder says go.
 - Q20 (PostgreSQL version) is open and must be decided before the first migration in SCRUM-10.
