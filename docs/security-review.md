@@ -1,10 +1,12 @@
-# Security review of the requirements (draft v0.3)
+# Security review of the requirements (draft v0.4)
 
 *Fictional company. Fake data only. Written by the AI security engineer skill on 5 Dec 2026 as a review of `docs/requirements.md` v0.4 (53 functional and 33 non-functional requirements), the architect review (C-01 to C-43), the decisions log (D1 to D14) and the Risk appetite page. These are challenges and proposals, not decisions. Nothing in the requirements, Jira or Confluence has been changed. The founder decides what risk to accept.*
 
 **Status (6 Dec 2026):** the owner accepted DQ-01 to DQ-11 as recommended (section 9). Requirements v0.5 applies section 12. The 74 security requirements below are now the security part of the build brief, but residual risks (section 10) are not yet accepted, Q7, Q8 and C-09 are open, and the Jira backlog (section 13) waits for approval. The challenges and requirements text is unchanged from draft v0.1.
 
 **Round 2 (14 Dec 2026):** section 16 reviews requirements v0.7, decisions D15 to D20, HLD v2.2, journey J1 and data flows level 0 and DF-1. It adds SC-25 to SC-34, SR-075 to SR-086, AB-15 to AB-18, DQ-12 to DQ-15 and R-12 to R-14, and closes the Q8 part of DQ-10. Sections 1 to 15 are unchanged except DQ-10.
+
+**Round 3 (17 Dec 2026):** section 17 reviews every requirement SR-001 to SR-086 against requirements v0.10, architecture round 4 (C-59 to C-72) and pull request #5. It adds SC-35 to SC-41, SR-087 to SR-094, AB-19 to AB-21, DQ-16 and DQ-17 (accepted 17 Dec 2026), R-15 to R-17 and findings F-01 and F-02, rewords SR-012, SR-013, SR-015, SR-021 and SR-072, and marks SR-063 superseded by SR-086.
 
 **Mode:** 1 (design review and threat model), 2 (security requirements and backlog, for approval) and 5 (AI review of the chatbot). **Stage:** requirements. No code, infrastructure or pipeline exists yet, so there are no findings (F-xx) and nothing here says the product "is secure". It says what was checked, what is missing and what must be true before each slice ships.
 
@@ -406,7 +408,7 @@ For the architect: please mark TB1 to TB12 on the diagrams and the data classes 
 
 ## 15. Findings register
 
-Empty. No code, configuration, infrastructure or pipeline was available to review (modes 3 and 4 not run).
+Round 1 and 2: empty (no code existed). From round 3: F-01 and F-02 on pull request #5, in section 17.5.
 
 ## 16. Round 2 review (14 Dec 2026): requirements v0.7, decisions D15 to D20, HLD v2.2, J1, level 0 and DF-1
 
@@ -539,3 +541,123 @@ Empty. No code, configuration, infrastructure or pipeline was available to revie
 - Fold SR-075 to SR-086 into the backlog redraft, with "must NOT happen" cases.
 
 **Next role:** the founder decides DQ-12 to DQ-15. Then the product owner issues v0.8 and redrafts the backlog for one approval.
+
+## 17. Round 3 review (17 Dec 2026): all security requirements against requirements v0.10, architecture round 4 and pull request #5
+
+*Fictional company for training purposes. Fake data only. Written by the AI security engineer skill (generic, with the Quorum Club secure design layer).* **Status: on 17 Dec 2026 the owner accepted DQ-16 and DQ-17 as recommended (option A for both). Requirements v0.10 applies them. Residual risks R-01 to R-17 are still not accepted.**
+
+**Mode:** 1 (design review), 2 (requirements), 3 (pull request review of #5) and 6 (test plan). **Methods:** STRIDE per changed flow, LINDDUN for the audit and backup paths, abuse cases, OWASP ASVS 4 (V2 authentication, V3 sessions, V4 access control, V7 logging), NIST SSDF for the pipeline.
+
+### 17.1 What changed since round 2, and what I checked
+
+**What changed:**
+- Requirements v0.10 (architecture round 4, C-59 to C-72): owner decisions D21 (35-day backups), D22 (staff lock-out recovery, no VPN), D23 (AWS default addresses, no custom domain) and D24 (£15 placeholder price).
+- Five rows wait for security: FR-002 and FR-005 (C-61), NFR-019 (C-63), NFR-024 (C-66), NFR-028 (C-67). NFR-006 and NFR-008 (C-64) are agreed by the owner but asked for my confirmation.
+- The first code exists: pull request #5 (SCRUM-37), a Fastify skeleton with CI. Not merged on 17 Dec 2026.
+
+**Checked:** every requirement SR-001 to SR-086 against the decisions made since it was written (DQ-12 to DQ-15, D21 to D24), the architect's hand-overs, and the code and pipeline in pull request #5. For every changed path: where the club is decided, what stops a cross-club read, and which Northgate versus Harbourside test proves it. Nothing in v0.10 moves, holds or asks for money.
+
+**Not checked:** any AWS account, Cognito pool or deployed resource (none exist yet); Cognito's exact token contents (see SC-35); provider terms for Bedrock (C-57 still open).
+
+**Confirmation of the architect's items:**
+
+| Item | Verdict |
+| --- | --- |
+| C-61 (Treasurer actions need an MFA sign-in) | **Confirmed with a change** (SC-35, DQ-16): check MFA enrolment on the server, and switch off Cognito's "remember this device", rather than relying on a token claim that may not exist |
+| C-62 (deadline checked when a vote is cast) | **Confirmed** (SR-092) |
+| C-63 (isolation suite as the app role) | **Confirmed**, and raised as finding F-01 on pull request #5 (SR-088) |
+| C-64 (35-day backups, restores re-apply deletions) | **Confirmed with a change** (SC-37): re-applying deletions needs a deletion ledger that survives the restore (SR-089) |
+| C-66 (one audit chain per club) | **Confirmed** (SR-090), with SC-36 on what the chain may hold |
+| C-67 (two passkeys, console recovery runbook, no VPN) | **Confirmed with conditions** (SC-38, SR-091) |
+| C-68 (cost targets) | No security effect; the only new cost (a second WAF web ACL for the admin distribution, about £5 a month) is inside D23 |
+| C-69 / D23 (AWS default addresses) | **Confirmed.** `cloudfront.net` is on the public suffix list, so the member site and the admin portal on two distributions cannot share cookies (SR-010 holds). Download links on the S3 domain are a separate domain (SR-033 holds). Email: see SC-40 |
+
+### 17.2 Challenges (SC-35 to SC-41)
+
+| ID | Affects | What could go wrong (who could see or do what) | Severity | Reference | Separation | Proposed change | Condition to accept |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SC-35 | FR-002, FR-005, SR-011, C-61 | **The MFA check may rest on a claim Cognito does not give.** C-61 says to read "the token's authentication method". Whether Cognito user-pool tokens reliably state that MFA was used must be checked; if not, the check passes for everyone or fails for everyone. Separately, Cognito's "remember this device" lets a remembered device skip MFA, so a stolen laptop session would act as Treasurer without a second factor. | Medium | ASVS V2.8, V4.3 | Not a separation path; an identity path (AB-04) | Check on the server, on every Treasurer action, that the caller has MFA enrolled in the members pool (read from Cognito, cached for at most 5 minutes). With MFA optional per user and device remembering **off**, every sign-in of an enrolled user is challenged, so "enrolled" means "used MFA". Verify Cognito's token contents in the SCRUM-7 spike and record the result. (DQ-16, SR-087) | Device remembering is off in the pool configuration, and a test shows an unenrolled Treasurer can view but not act |
+| SC-36 | NFR-024, NFR-029, SR-025, SR-029, C-66 | **Hashes of short values can be reversed.** "IDs and hashes only" is safe for random IDs, but a hash of a vote choice (yes, no, abstain) or an email address can be undone by trying every value. An Auditor or a staff grant reading the audit chain while a vote is open could then see how each member voted, breaking SR-029. | Medium | LINDDUN (identifiability), ASVS V7.1, UK GDPR (pseudonymised data is still personal data) | Stays inside one club, but breaks hidden votes | Vote audit entries hold the vote row ID, member ID and proposal ID only, never the choice or a hash of it; the result entry at close carries the counts. Any other hashed value that a person could guess (email, name) uses a keyed hash with the key in Secrets Manager, or is left out. (DQ-17, SR-093) | A test computes the plain hash of every choice for a seeded open vote and finds no match in the audit table |
+| SC-37 | NFR-006, NFR-008, SR-008, C-64 | **"A restore re-applies deletions" needs a record of the deletions that the restore cannot wipe.** If the list of deletions lives in the same database, restoring to an earlier point removes the list too, and erased members or closed clubs come back (AB-20). | Medium | ISO 27701, UK GDPR Art. 17 | The restore role works across clubs; the ledger holds IDs only | Keep a deletion ledger (object type, ID, date; no content) written to the audit account's locked storage at each deletion. A restore runs the ledger against the restored copy before anyone can use it, and logs that it did. (SR-089) | The quarterly restore drill restores to a point before a seeded deletion and shows the deleted rows absent before the copy opens |
+| SC-38 | NFR-028, SR-007, SR-019, C-67, D22 | **The recovery path is itself a way in.** A runbook that resets a staff user or changes the allow-list is exactly what a phisher of the founder wants (AB-21). If recovery also brings data access, it bypasses grants. | Medium | ASVS V2.5, CIS 5, NIST SP 800-63B (recovery) | Recovery must not touch club data | Recovery uses a named cloud administrator identity with its own hardware key (never the root user, never email-only reset); it can only restore staff sign-in and edit the allow-list, never grant club access; each use alerts by phone out of hours (NFR-034) and is written to the locked archive. Rehearse it once before slice 3. (SR-091) | Rehearsal record exists; a test shows the recovery role has no database or file-store rights |
+| SC-39 | SR-014, SR-016, DQ-14 | **Session lifetimes in SR-014 were written for app-managed sign-in.** With Cognito managed login, revoking "all sessions on password change, role change, removal or MFA reset" needs both the app's session and Cognito's tokens revoked. A Cognito access token cannot be revoked and lives until it expires. | Low | ASVS V3.3 | Removal is already safe: DQ-12 looks up membership on every request, so a removed member's next call returns not found | Keep an opaque server-side app session cookie with SR-014's idle and absolute limits; set Cognito access and ID tokens to 15 minutes and enable refresh-token revocation; on role change, removal or MFA reset, end the app session and revoke the refresh token. (SR-094) | Test: change a member's role mid-session; the old session ends on its next request |
+| SC-40 | SR-072, INF-09, D23 | **No domain means no SPF, DKIM or DMARC of our own,** so SR-072 cannot be met in slice 3 as written. With the email service in its sandbox it can only reach verified fake addresses, so nothing reaches a real person. | Low | ASVS V2 (out-of-band), M3AAWG | Not a separation path | Move SR-072 to the launch gate and tie it to the domain decision. While in the sandbox, invitations go only to verified fake addresses. | SR-072 marked "Launch" and the sandbox state checked in the slice 3 gate |
+| SC-41 | SR-012, SR-013, SR-015, SR-063 | **Four requirements still describe the old design,** so a builder could build the wrong thing: SR-012 (password rules in the app), SR-013 (sign-in rate limits in the app), SR-015 (app-issued reset tokens) and SR-063 (four accounts, already replaced by SR-086). | Low | Hygiene | None | Reword as in 17.3 and mark SR-063 superseded. | Done in this round |
+
+### 17.3 Security requirements: new (SR-087 to SR-094) and reworded
+
+| ID | Requirement | Protects | Priority | Slice | Test that proves it |
+| --- | --- | --- | --- | --- | --- |
+| SR-087 | Every Treasurer action checks on the server that the caller has MFA enrolled in the members pool (cached for at most 5 minutes). "Remember this device" is off in the pool. A user without MFA can view but not act as Treasurer; a new Treasurer is sent to enrol first. | FR-002, FR-005, SR-011, AB-04 | Must | S1 | Unenrolled Treasurer: view works, create proposal returns 403 with an enrol prompt. Pool configuration check: device remembering off |
+| SR-088 | The isolation suite connects as the application's database role. Its first test fails if that role is a superuser, has BYPASSRLS, owns any table or can change a row rule. Schema changes run as a separate migration role used only by migrations. | NFR-019, SR-002, F-01 | Must | S1 (before the first club table) | The suite itself; a deliberate run as the superuser fails the first test |
+| SR-089 | Backups (point-in-time recovery and snapshots) are kept 35 days, no longer. Each deletion and erasure writes an entry (type, ID, date; no content) to a deletion ledger in the audit account's locked storage. Every restore applies the ledger before the restored copy is used, and logs it. | NFR-006, NFR-008, D21, SR-008, AB-20 | Must | S2 | Configuration check of retention; restore drill to before a seeded deletion shows the rows absent |
+| SR-090 | The audit hash chain runs per club. Each night a platform record of every club's latest hash is written to the audit account's locked storage. Verifying one club never needs another club's entries. | NFR-024, SR-025, C-66 | Must | S2 | Change one Northgate entry in a test copy: the Northgate check fails, Harbourside's passes, without reading Northgate rows |
+| SR-091 | Staff access recovery uses a named cloud administrator identity with a hardware key (never root, never email-only). It can only restore staff sign-in and edit the admin allow-list, never grant club access. Each use alerts the incident owner by phone and is copied to the locked archive. Each staff account has two registered passkeys, one kept offline. Rehearsed before slice 3 ships. | NFR-028, SR-007, SR-019, D22, AB-21 | Must | S3 | Rehearsal record; the recovery role has no database or file-store rights; alert arrives within 5 minutes |
+| SR-092 | Casting or changing a vote is refused by the database once the deadline has passed (`now() < deadline` in the same statement), whatever the close job has done. | FR-016, SR-028, C-62 | Must | S2 | Cast one second after the deadline with the close job paused: refused, and the result is unchanged |
+| SR-093 | Audit entries hold no vote choice and no hash of one. Any other guessable value (email, name) is either left out or stored as a keyed hash with the key in Secrets Manager. | NFR-029, SR-029, SC-36, AB-19 | Must | S2 | Brute-force test over yes, no and abstain finds no match; schema review of every audit column |
+| SR-094 | The app keeps an opaque server-side session with SR-014's lifetimes. Cognito access and ID tokens last 15 minutes and refresh-token revocation is on. A role change, removal or MFA reset ends the app session and revokes the refresh token. | SR-014, SR-016, DQ-14 | Must | S1 | Change role mid-session: next request needs a fresh sign-in; revoked refresh token cannot get a new access token |
+
+**Reworded (the original rows in 8.1 stand, read with these):**
+- **SR-012:** the password rules (at least 12 characters, breached-password check, no forced change, no composition rules) are **set in the Cognito members pool** under DQ-14 and SR-078; the app has no password code. Test: pool configuration check.
+- **SR-013:** sign-in and reset are rate limited by Cognito's managed login; the app rate limits invitation and acceptance endpoints and keeps responses identical for known and unknown emails.
+- **SR-015:** password reset codes are Cognito's. A Treasurer's MFA reset still needs a recorded identity check by an Admin, and staff MFA recovery follows SR-091. Notices on every reset and MFA change stay.
+- **SR-063:** ~~four accounts~~ **superseded by SR-086** (local development, a test account created when needed, production and audit accounts).
+- **SR-072:** moves from slice 3 to the **launch gate**, tied to choosing a domain (D23). Until then the email service stays in its sandbox and sends only to verified fake addresses.
+- **SR-021:** settled by DQ-15 and D22: WAF IP allow-list on the admin distribution, recovery under SR-091, VPN reconsidered at more than 3 staff or quarterly external auditors.
+- **SR-008:** read with SR-089 (retention and the deletion ledger).
+
+**Checked and still right as written:** SR-001 to SR-006, SR-009 to SR-011, SR-016 to SR-020, SR-022 to SR-062, SR-064 to SR-071, SR-073 to SR-086. Pull request #5 already meets parts of SR-059 (logs hold method, route pattern and status only; request IDs from the server, never a client header), SR-064 (gitleaks over full history, pinned image digest, fails when no commits are scanned, findings redacted), SR-065 (actions pinned to commit hashes, `permissions: {}` by default, `npm ci --ignore-scripts`, audit at high and critical, signature check, CycloneDX SBOM) and SR-067 (no production values in `.env.example`).
+
+### 17.4 Abuse cases (AB-19 to AB-21)
+
+| ID | Actor | What they try | What they gain | Controls |
+| --- | --- | --- | --- | --- |
+| AB-19 | Auditor or a staff grant holder | Reads the audit chain while a vote is open and hashes yes, no and abstain to match entries | How each member voted before the close | SR-093, SR-029 |
+| AB-20 | Anyone running a restore (or a bad restore script) | Restores to a point before an erasure | A deleted member's details, or a closed club's content, back in use | SR-089 |
+| AB-21 | Phisher of the founder | Triggers "staff recovery" to register their own passkey or add their IP address to the allow-list | Admin portal access | SR-091, SR-010, SR-019 |
+
+### 17.5 Findings on pull request #5 (SCRUM-37)
+
+| ID | Location | What is wrong | Impact scenario | Severity and why | Reference | Fix | Test | Status |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| F-01 | `.github/workflows/ci.yml` (isolation job) and `.env.example` (`DATABASE_URL`) | The isolation suite connects as `POSTGRES_USER`, which the PostgreSQL image creates as a superuser. | Once club tables exist, every Northgate versus Harbourside test would pass even with a broken row rule, because superusers ignore row-level security. | Medium: nothing is exposed today (no club tables yet), but it would silently void the main control from SCRUM-10 on | CWE-1390 area (weak control verification), ASVS V4.1 | In SCRUM-10, create a migration role and an app role; the suite connects as the app role (SR-088) | SR-088's first test | Open; fix in SCRUM-10, not a blocker for #5 |
+| F-02 | `src/app.ts` | No security headers yet on `/` (SR-054). | None today (static page, no data); would matter once pages carry club data. | Low: expected in a later slice 1 ticket | ASVS V14.4 | Add the header set with the first real page | Header scanner in CI (SR-054) | Open; tracked by SR-054 |
+
+**Merge recommendation for #5:** no High finding, so security does not block the merge. F-01 must be fixed before the first club table is created (SCRUM-10), and SR-088 joins the slice 1 gate.
+
+### 17.6 Decisions needed (my recommendation first)
+
+| ID | Question | Options and cost | Recommendation | Supersedes |
+| --- | --- | --- | --- | --- |
+| DQ-16 | How the server knows a Treasurer used MFA (SC-35) | **A: check MFA enrolment server-side with device remembering off (no cost; one Cognito read, cached 5 minutes).** B: rely on a token claim, if the SCRUM-7 spike shows Cognito provides one reliably. C: make MFA required for everyone in the members pool (simplest, but adds friction for Members, against DQ-02) | A, then revisit B after the spike. **Accepted by the owner, 17 Dec 2026** | Refines DQ-02 and C-61 |
+| DQ-17 | What the audit chain may hold about votes and people (SC-36) | **A: no vote choice at all in audit entries while open; keyed hashes (key in Secrets Manager, under £1 a month) for other guessable values.** B: plain hashes, as today's wording allows (breaks hidden votes) | A. **Accepted by the owner, 17 Dec 2026** | Refines NFR-029 and SR-025 |
+
+### 17.7 Residual risk (additions to section 10)
+
+| ID | Risk | Likelihood | Impact | Controls | Residual | Within tolerance? | Accepted by | Review |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R-15 | Cognito's MFA signals turn out weaker than assumed until the spike checks them | Medium | Medium | SR-087, DQ-16 option A | Low once A is built | Inside after the SCRUM-7 spike | Not yet accepted | SCRUM-7 |
+| R-16 | The founder is locked out of the admin portal despite two passkeys | Low | Medium | SR-091, D22 | Low | Inside (admin outage, no data exposure) | Not yet accepted | 5 Mar 2027 |
+| R-17 | A restore skips the deletion ledger and erased data reappears | Low | High | SR-089, restore drill | Low | Inside only if the drill proves it each quarter | Not yet accepted | Each restore drill |
+
+R-01 to R-14 are unchanged and still not accepted.
+
+### 17.8 Release gate additions
+
+- **Slice 1:** SR-087 (Treasurer MFA check), SR-088 (isolation suite as the app role, F-01 fixed), SR-094 (session revocation); the SCRUM-7 spike records what Cognito's tokens contain.
+- **Slice 2:** SR-089 (retention and deletion ledger, proved in the first restore drill), SR-090 (per-club chain), SR-092 (deadline at cast), SR-093 (no vote choices in audit).
+- **Slice 3:** SR-091 (recovery rehearsed); email sandbox confirmed (SC-40).
+- **Launch:** SR-072 with a domain.
+
+### 17.9 Hand-offs
+
+**To the product owner (requirements v0.10):**
+- FR-002 and FR-005 can move to Agreed once DQ-16 is decided; reword "read from the verified token" to "checked on the server" (SR-087).
+- NFR-019, NFR-024 and NFR-028 can move to Agreed: C-63, C-66 and C-67 are confirmed (with SR-088, SR-090, SR-091).
+- NFR-006 and NFR-008: add the deletion ledger (SR-089).
+- NFR-029: add "no vote choice, and no plain hash of a guessable value" once DQ-17 is decided.
+- Fold SR-087 to SR-094 into the backlog redraft, with "must NOT happen" cases: SCRUM-7 (SR-087, SR-094), SCRUM-10 and SCRUM-14 (SR-088), the voting items (SR-092, SR-093), the audit item SCRUM-9 (SR-090, SR-093), backup and recovery (SR-089), admin hardening (SR-091).
+
+**To the architect:** show the deletion ledger on DF-2 or a backup page of HLD v2.4, the per-club chain and nightly anchor on DF-2, and the deadline check on DF-3.
+
+**Next role:** DQ-16 and DQ-17 accepted on 17 Dec 2026; the product owner has applied them in v0.10. Next, the product owner redrafts the backlog for one approval.
