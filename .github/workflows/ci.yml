@@ -1,0 +1,144 @@
+# Quorum Club pipeline (SCRUM-37, B-057): NFR-015, NFR-036, SR-064, SR-065, SR-066.
+# Runs on every push and pull request. It builds and tests only: it never
+# deploys and holds no cloud credentials. Only the founder deploys.
+
+name: CI
+
+on:
+  push:
+  pull_request:
+
+# Least privilege: no token permissions by default; each job asks for read only.
+permissions: {}
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: '22'
+  GITLEAKS_IMAGE: ghcr.io/gitleaks/gitleaks:v8.30.1@sha256:c00b6bd0aeb3071cbcb79009cb16a60dd9e0a7c60e2be9ab65d25e6bc8abbb7f
+
+jobs:
+  lint-typecheck-unit:
+    name: Lint, typecheck and unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci --ignore-scripts
+      - name: Lint
+        run: npm run lint
+      - name: Typecheck
+        run: npm run typecheck
+      - name: Unit tests
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  isolation:
+    name: Isolation suite (Northgate versus Harbourside)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci --ignore-scripts
+      - name: Start PostgreSQL in Docker with a throwaway password
+        # The password is made fresh for this run, masked in the log, and
+        # thrown away with the runner. Nothing is stored in the repository.
+        run: |
+          pw="$(openssl rand -hex 24)"
+          echo "::add-mask::${pw}"
+          {
+            echo "POSTGRES_USER=quorum"
+            echo "POSTGRES_DB=quorum"
+            echo "POSTGRES_PORT=55432"
+            echo "POSTGRES_PASSWORD=${pw}"
+            echo "DATABASE_URL=postgres://quorum:${pw}@127.0.0.1:55432/quorum"
+          } >> "$GITHUB_ENV"
+      - name: Wait for the database
+        run: docker compose up -d --wait
+      - name: Isolation suite
+        run: npm run test:isolation
+      - name: Stop the database
+        if: always()
+        run: docker compose down -v
+
+  secret-scan:
+    name: Secret scan (gitleaks, full history)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Scan every commit for secrets
+        # Fails closed: a scan that read no commits fails. Findings are redacted.
+        run: scripts/scan-secrets.sh "${GITHUB_WORKSPACE}"
+
+  dependency-audit:
+    name: Dependency audit (fails on high and critical)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci --ignore-scripts
+      - name: Known vulnerabilities
+        run: npm audit --audit-level=high
+      - name: Registry signatures and provenance
+        run: npm audit signatures
+
+  sbom:
+    name: SBOM (CycloneDX)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+      - name: Install from the lockfile
+        run: npm ci --ignore-scripts
+      - name: Generate the SBOM for runtime dependencies
+        run: npm run sbom
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: sbom-cyclonedx-${{ github.sha }}
+          path: sbom.cdx.json
+          if-no-files-found: error
+          retention-days: 90

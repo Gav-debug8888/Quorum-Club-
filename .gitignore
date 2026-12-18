@@ -42,3 +42,18 @@ terraform.rc
 # Optional: ignore plan files saved before destroying Terraform configuration
 # Uncomment the line below if you want to ignore planout files.
 # planout
+
+# Node and build output
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+sbom.cdx.json
+
+# Local secrets and environment files: never commit these (CLAUDE.md rule 9)
+.env
+.env.*
+!.env.example
+
+# OS files
+.DS_Store
