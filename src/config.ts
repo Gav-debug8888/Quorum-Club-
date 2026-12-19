@@ -1,7 +1,11 @@
 // Reads the app's settings from the environment. Secrets never come from here
 // in the cloud: they come from AWS Secrets Manager (CLAUDE.md rule 9).
 
-export const APP_ENVS = ['local', 'development', 'test', 'production'] as const;
+// Deployment profiles (D25, SR-095). Profiles differ only in sizes, retention,
+// teardown, allow-list values, budgets and tags, set in infrastructure code.
+// Security never depends on this value: only src/environment-guards.ts may
+// decide anything from it (tests/unit/environment-parity.test.ts checks this).
+export const APP_ENVS = ['local', 'development', 'test', 'demo', 'production'] as const;
 export type AppEnv = (typeof APP_ENVS)[number];
 
 export const LOG_LEVELS = ['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent'] as const;
