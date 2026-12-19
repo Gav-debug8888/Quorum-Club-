@@ -44,7 +44,7 @@ The failure that would end the company is **one club seeing another club's holdi
 
 ## Architecture
 
-One application on AWS in London. Red dashed outlines are trust boundaries. Full design: [HLD](docs/architecture/hld.md) and [decision records](docs/architecture/decisions/).
+One application on AWS in London. Red dashed outlines are trust boundaries. Full design: [HLD v3.0](docs/architecture/v3/hld.md) and [decision records](docs/architecture/decisions/).
 
 ```mermaid
 %%{init: {"theme": "base", "flowchart": {"nodeSpacing": 30, "rankSpacing": 45, "wrappingWidth": 400}, "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "fontSize": "14px", "primaryColor": "#f1f5f9", "primaryTextColor": "#0f172a", "primaryBorderColor": "#334155", "lineColor": "#64748b", "clusterBkg": "transparent", "clusterBorder": "#dc2626", "titleColor": "#dc2626", "edgeLabelBackground": "#f1f5f9"}}}%%
@@ -120,7 +120,7 @@ One platform per kind of workload, each with a decision record.
 | Data | RDS PostgreSQL 16 with forced row-level security and pgvector | Club separation enforced by the database | [ADR-007](docs/architecture/decisions/ADR-007-relational-database-postgresql-rls.md) |
 | Files | S3 with per-club prefixes and short-lived signed links | Minutes and rules stay inside their club | HLD |
 | Identity | Amazon Cognito: managed login for members, passkeys for staff | The application never handles passwords | HLD (D15, DQ-14) |
-| AI assistant | Amazon Bedrock with Bedrock Guardrails | Answers from the member's own club rules only | [ADR-008](docs/architecture/decisions/ADR-008-ai-chatbot-bedrock-guardrails.md) |
+| AI assistant | Amazon Bedrock with Bedrock Guardrails, called only by a separate internal chat service through a private endpoint | Answers from the member's own club rules only | [ADR-008](docs/architecture/decisions/ADR-008-ai-chatbot-bedrock-guardrails.md), [ADR-009](docs/architecture/decisions/ADR-009-chat-service-separate-internal-service.md), [ADR-012](docs/architecture/decisions/ADR-012-network-tiers-and-bedrock-endpoint.md) |
 | Edge | CloudFront and AWS WAF, two distributions | Member site and admin portal separated; admin restricted by IP | HLD (D23) |
 | Infrastructure as code | AWS CDK in TypeScript | Same language as the application; one set of constructs for every profile | [ADR-001](docs/architecture/decisions/ADR-001-design-for-production-deploy-on-demand.md) |
 | Delivery | GitHub Actions: lint, typecheck, Vitest, isolation suite on PostgreSQL in Docker, gitleaks, dependency audit, CycloneDX SBOM | Every change proves the clubs stay apart | `.github/workflows/ci.yml` |
@@ -220,7 +220,7 @@ sequenceDiagram
     API-->>Tara: Holdings updated for every member
 ```
 
-Journeys and data flows: [user journeys](docs/architecture/user-journeys.md) and [data flows](docs/architecture/data-flows.md).
+Journeys, data flows and catalogues: [HLD v3.0 set](docs/architecture/v3/hld.md) (user journeys, data flows, data entities, boundary crossings, traceability). Earlier versions are kept in `docs/architecture/`.
 
 ## Environments
 

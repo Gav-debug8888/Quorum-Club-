@@ -22,7 +22,7 @@ Quorum Club is **designed for production, built by me, deployed on demand for de
 | Showcase | A static page and a recorded walkthrough video; no sign-in, no API, no club data | Always on | Nothing to sign in to |
 | Local | The laptop: the app plus PostgreSQL in Docker | Whenever I work | Identical controls; test sign-in service allowed only here and in tests |
 
-What demo may change, and the risk accepted, are listed in the Deployment profiles table in `docs/architecture/hld.md` (v2.5, SCRUM-101) and in `docs/security-review.md` section 18 (R-18). Nothing in this plan switches a security control off.
+What demo may change, and the risk accepted, are listed in the Deployment profiles table in `docs/architecture/v3/hld.md` (HLD v3.0, SCRUM-110) and in `docs/security-review.md` section 18 (R-18). Nothing in this plan switches a security control off.
 
 ## 2. Timeline
 
