@@ -1,6 +1,46 @@
 # Quorum Club architecture review
 
-*Fictional company for training purposes. Fake data only. Written by the enterprise architect skill.* Each round continues the challenge numbering. Round 4 is first; round 3 follows unchanged. Rounds 1 and 2 (C-01 to C-43) are recorded in the requirements change log and the Confluence Decisions log.
+*Fictional company for training purposes. Fake data only. Written by the enterprise architect skill.* Each round continues the challenge numbering. Round 5 is first, then round 4; round 3 follows unchanged. Rounds 1 and 2 (C-01 to C-43) are recorded in the requirements change log and the Confluence Decisions log.
+
+---
+
+# Round 5 (design for production, varied stack, AI chatbot), 19 Dec 2026
+
+**Status: accepted by the founder on 19 Dec 2026 (D25 to D31; D29 to D31 added after the v3.0 plan).** C-57 (model and region) stays open, proposed in ADR-011.
+
+**Reviewed:** the founder's rule "design for production, deploy on demand", the request for one justified platform per kind of workload, and the request to show the AI chatbot fully in the design; against HLD v2.4 (PR #10), requirements v0.11 (PR #12) and security round 4 (PR #11).
+
+## R5.1 Challenges
+
+| ID | Affects | Challenge | Severity | Proposed change | Who decides |
+| --- | --- | --- | --- | --- | --- |
+| C-73 | Every diagram, NFR-017, NFR-036, INF-16 | **The design did not say which parts are production and which are a demo,** so a reader could not tell what is running, and a demo could drift into a separate, weaker design. | Medium | One production design; profiles differ only by configuration; security identical in every profile (ADR-001). | Founder: **accepted as D25** |
+| C-74 | INF-07, INF-09, FR-036, SR-083 | **Asynchronous work has no home.** Scan, extraction, embeddings, email and held prices would run inside requests or in ad hoc background code, with no retry record. | Medium | SQS queues with dead-letter queues, messages carrying IDs only, consumers taking the club from the object (ADR-004). Under £1 a month. | Founder: **accepted as D26** |
+| C-75 | INF-11, FR-028, NFR-016 | **The chatbot design names no guardrail service,** so prompt attacks and investment-advice answers rely on the prompt and our own code alone. | Medium | Bedrock Guardrails on the prompt and the answer, plus read-only tools through the user's own session, output escaped and never run, no prompt or answer text stored (ADR-008). | Founder: **accepted as D27** |
+
+| C-76 | INF-11, NFR-035, SR-038 | **The chatbot ran inside the API task,** so every API route held permission to call Bedrock and the AI zone was not a real boundary. | Medium | A separate internal chat service with its own role, no public route, scaled to zero as the kill switch (ADR-009). About £8 to £16 a month. | Founder: **accepted as D29** |
+| C-77 | FR-015 to FR-017 | **A live-update service was asked for** in the v3.0 brief, but no requirement needs one, and a push path is a new way to reach the wrong club. | Low | Not adopted; pages refresh (ADR-010). | Founder: **accepted as D30** |
+| C-78 | DQ-13, NFR-007, INF-11 | **Model calls left through the NAT gateway,** and the database shared subnets with a route out. | Medium | Three tiers with the database isolated; one Bedrock runtime interface endpoint for the chat service only (ADR-012). About £6 to £14 a month. Security to confirm the DQ-13 change. | Founder: **accepted as D31** |
+
+**Checked and kept:** ECS Fargate for long-running services, with EKS rejected (ADR-002); one Lambda function for price intake (ADR-003); EventBridge Scheduler (ADR-006); PostgreSQL with forced row-level security (ADR-007). No stream: no requirement needs one (ADR-005).
+
+## R5.2 Decisions
+
+| ID | Decision | Answer | Status | From |
+| --- | --- | --- | --- | --- |
+| D25 | Design for production, deploy on demand | One production design; four profiles differing only by configuration; security identical; only the founder deploys or tears down | Accepted 19 Dec 2026 | C-73, ADR-001 |
+| D26 | Asynchronous work | Amazon SQS with dead-letter queues | Accepted 19 Dec 2026 | C-74, ADR-004 |
+| D27 | Chatbot guardrails | Bedrock Guardrails on prompts and answers | Accepted 19 Dec 2026 | C-75, ADR-008 |
+| D28 | When the chatbot is built | Designed now, built in slice 4 | Accepted 19 Dec 2026 | ADR-008 |
+| D29 | Chat orchestration | A separate internal chat service; only it may call Bedrock. Revised 19 Dec 2026: the API retrieves the rule extracts, so the chat service holds no database credentials (SR-038, SR-079) | Accepted 19 Dec 2026; revised the same day | C-76, ADR-009 |
+| D30 | Live updates | Not adopted; pages refresh | Accepted 19 Dec 2026 | C-77, ADR-010 |
+| D31 | Network tiers and model traffic | Public, private and isolated tiers; one Bedrock runtime endpoint; otherwise DQ-13 unchanged | Accepted 19 Dec 2026; security to confirm | C-78, ADR-012 |
+
+## R5.3 Hand-offs
+
+- **To security (SCRUM-109):** threat model the AI path first (OWASP LLM Top 10, MITRE ATLAS), the new queues, and the trust boundary crossings; new requirements start at SR-097.
+- **To the product owner:** INF-07, INF-09 and INF-11 can name the queue and guardrail needs in the next requirements version.
+- **Next for the architect (SCRUM-101):** HLD v3.0 with the profiles table, service register, the AI zone, DF-5 and J5, after PR #10 is merged; planned with the founder first.
 
 ---
 
