@@ -8,6 +8,14 @@ Claude Code reads this file at the start of every session in this repository.
 
 One application where members of a small workplace investment club can see their club's holdings, the Treasurer can record trades with an audit trail, and members can vote on trade proposals and read minutes and club rules. **The app records trades. It never holds, moves or asks for money.** Staff use a separate admin portal. A read-only chatbot on AWS Bedrock answers questions from the member's own club rules.
 
+**Designed for production, built by me, deployed on demand for demonstration.** One architecture and one codebase describe the full production system. Profiles differ only by configuration, using the same infrastructure code:
+- **production:** fully designed, documented and checked in CI; not run
+- **demo:** the same code with small sizes, in the test account plus the audit account; created before a demonstration and destroyed after
+- **showcase:** a static page and a recorded walkthrough; always on, no sign-in, no club data
+- **local:** the laptop
+
+Security never differs between profiles. Only `src/environment-guards.ts` may decide anything from `APP_ENV`, and `tests/unit/environment-parity.test.ts` enforces it (SR-095). Never write "if demo, skip a control" code. You write and check infrastructure code; **you never deploy, change or delete cloud resources.** The founder does that, deciding each run separately (`docs/demo/demo-plan.md`).
+
 The specification:
 - `docs/requirements/requirements.md`: requirements v0.9.
 - `docs/security-review.md`: security requirements SR-001 to SR-086, which are part of every build brief.
