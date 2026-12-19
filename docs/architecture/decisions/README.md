@@ -1,0 +1,16 @@
+# Architecture decision records
+
+*Fictional company for training purposes. Fake data only. Written by the enterprise architect skill for SCRUM-101 on 19 Dec 2026.*
+
+Each record gives the context, the options considered, the decision, its consequences and the requirements it serves. A replaced record is marked "Superseded by ADR-nnn" and kept.
+
+| ADR | Decision | Status |
+| --- | --- | --- |
+| [ADR-001](ADR-001-design-for-production-deploy-on-demand.md) | Design for production, deploy on demand | Accepted by the founder, 19 Dec 2026 (D25) |
+| [ADR-002](ADR-002-container-platform-ecs-fargate.md) | Container platform for the API and pages: ECS Fargate | Accepted (records D15 to D18 and NFR-025; EKS rejected 19 Dec 2026) |
+| [ADR-003](ADR-003-event-driven-price-intake-lambda.md) | Event-driven price intake: AWS Lambda behind API Gateway | Accepted (records C-68 and INF-10) |
+| [ADR-004](ADR-004-asynchronous-work-sqs.md) | Asynchronous work: Amazon SQS with dead-letter queues | Accepted by the founder, 19 Dec 2026 (D26, C-74) |
+| [ADR-005](ADR-005-streaming-not-adopted.md) | Streaming ingestion: not adopted | Accepted by the founder, 19 Dec 2026 |
+| [ADR-006](ADR-006-scheduled-jobs-eventbridge-scheduler.md) | Scheduled jobs: EventBridge Scheduler starting internal tasks | Accepted (records INF-08 and SR-082) |
+| [ADR-007](ADR-007-relational-database-postgresql-rls.md) | Relational database: RDS PostgreSQL with forced row-level security | Accepted (records D1, D17, DQ-12 and C-65) |
+| [ADR-008](ADR-008-ai-chatbot-bedrock-guardrails.md) | AI chatbot: Bedrock, a pgvector knowledge base and Bedrock Guardrails | Accepted by the founder, 19 Dec 2026 (D27 guardrails, D28 build in slice 4, C-75); model and region still open (C-57) |
