@@ -10,8 +10,8 @@ Source pages: HLD p2 and p3, data flows L0, L1 and DF-5, journey J5, `trust-boun
 
 | Element | Type | Boundary | Notes |
 | --- | --- | --- | --- |
-| Website and API | Process | Private tier | Decides the club; checks limits (FR-029); calls the chat service |
-| Chat service | Process | AI zone | Guardrails, retrieval, model call (ADR-009) |
+| Website and API | Process | Private tier | Decides the club; checks limits (FR-029); retrieves at most 5 rule extracts (SR-079); calls the chat service |
+| Chat service | Process | AI zone | Guardrails and model call; no database or file credentials (ADR-009, SR-038) |
 | Rule extracts and embeddings | Store | Isolated tier | Club-owned, forced row rules (SR-079) |
 | Bedrock runtime endpoint | Interface | AI zone | Policy: chat role and chosen models (ADR-012) |
 | Bedrock model and Guardrails | Outside service | AI zone | Model and region not chosen (C-57, ADR-011) |
@@ -23,7 +23,7 @@ Source pages: HLD p2 and p3, data flows L0, L1 and DF-5, journey J5, `trust-boun
 
 | Ref | Question | Architect's recommendation |
 | --- | --- | --- |
-| G-1 | ADR-009 gives the chat service its own database role; SR-038 says it holds no database credentials, and SR-079 says retrieval runs in the request's own transaction. | The API retrieves the extracts in its request transaction and passes them to the chat service, which holds no database credentials. ADR-009 and the diagrams change if accepted. |
+| G-1 | Chat service database access. | **Decided by the founder, 19 Dec 2026:** the API retrieves the extracts; the chat service holds no database credentials. ADR-009 and the diagrams are updated. Security to confirm the tests in SR-038 and SR-079 still fit. |
 | G-2 | Only the chat service's role may call Bedrock (ADR-009), but embeddings are made at upload in a queue consumer. | A chat service task started from the queue makes the embeddings. |
 | G-3 | SR-046 asks for per-club and global kill switches; ADR-009 gives scale to zero only. | A per-club flag checked by the API, plus scale to zero as the global switch. |
 | G-4 | The chat service trusts the club ID sent by the API. | Security group from the API only, plus a signed, short-lived internal token naming club and user, checked by the chat service. |
@@ -38,7 +38,7 @@ Starting list only, mapped to the method the threat model will use.
 | --- | --- | --- | --- |
 | Question into the chat service | Tampering, elevation | LLM01 | A question tells the model to ignore its rules or name another club |
 | Rules upload into extracts | Tampering | LLM01, LLM04 | A Treasurer's rules document carries hidden instructions that later answers follow |
-| Retrieval | Information disclosure | LLM02, LLM08 | Harbourside extracts returned to a Northgate question (G-1 decides the control) |
+| Retrieval in the API | Information disclosure | LLM02, LLM08 | Harbourside extracts returned to a Northgate question, for example through a retrieval query that ignores the session club |
 | API to chat service | Spoofing, tampering | Not applicable | Another task in the private tier calls the chat service with a forged club ID (G-4) |
 | Answer to the browser | Tampering | LLM05 | Answer contains markup or a link that runs in the page |
 | Model call | Denial of service | LLM10 | Many questions or long prompts exhaust the £50 chatbot budget (NFR-016) |
@@ -54,6 +54,6 @@ In order: club separation on every other path (HLD p3; BX-03 to BX-07, BX-14), t
 
 ## 5. What the threat model should hand back to the architect
 
-- Decisions on G-1 to G-5, so ADR-009 and the diagrams can be updated in one change.
+- Decisions on G-2 to G-5, so ADR-009 and the diagrams can be updated in one change.
 - Any new boundary crossing or control to draw on HLD p2, p3 or DF-5.
 - The test for each control, to fill the test column in `trust-boundaries.md`.

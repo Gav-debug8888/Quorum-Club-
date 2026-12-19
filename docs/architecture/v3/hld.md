@@ -29,7 +29,7 @@ Quorum Club is designed for production, built by me, and deployed on demand for 
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 3.0 | 19 Dec 2026 | New folder `v3/`. Runtime drawn as public, private and isolated tiers (ADR-012). The chat service is its own internal service in an AI zone with its own trust boundary (ADR-009). One Bedrock runtime endpoint (ADR-012). Live updates not adopted (ADR-010). Model region proposed, not decided (ADR-011). Deployment profiles drawn (ADR-001). New level 1 data flow, DF-5 (AI assistant, mapped to the OWASP Top 10 for LLM applications) and J5. New catalogues: data entities, boundary crossings, traceability, threat-model handover. |
+| 3.0 | 19 Dec 2026 | New folder `v3/`. Runtime drawn as public, private and isolated tiers (ADR-012). The chat service is its own internal service in an AI zone with its own trust boundary and no database credentials; the API retrieves the rule extracts (ADR-009, revised). One Bedrock runtime endpoint (ADR-012). Live updates not adopted (ADR-010). Model region proposed, not decided (ADR-011). Deployment profiles drawn (ADR-001). New level 1 data flow, DF-5 (AI assistant, mapped to the OWASP Top 10 for LLM applications) and J5. New catalogues: data entities, boundary crossings, traceability, threat-model handover. |
 | 2.4.1 | 19 Dec 2026 | Presentation standard (SCRUM-108). See `../hld.md`. |
 
 ## Runtime design
@@ -40,20 +40,20 @@ One application on AWS in London (eu-west-2), in one VPC across two zones.
 | --- | --- | --- |
 | Edge (outside the VPC) | CloudFront and AWS WAF for the website; a second distribution and WAF for the admin portal, with an IP allow-list from slice 3 (DQ-15); API Gateway for partners | Not applicable |
 | Public tier | Application Load Balancer (routes by host name); one NAT gateway | Internet |
-| Private tier | ECS Fargate services: website and API, admin portal, chat service, internal jobs and queue consumers; the price intake Lambda | NAT gateway, HTTPS only (DQ-13); S3 gateway endpoint; Bedrock runtime endpoint (chat service only) |
+| Private tier | ECS Fargate services: website and API, admin portal, chat service, internal jobs and queue consumers; the price intake Lambda | NAT gateway, HTTPS only (DQ-13); S3 gateway endpoint; Bedrock runtime endpoint (chat service only). The chat service has no route to the database. |
 | Isolated tier | RDS PostgreSQL with forced row-level security and pgvector | None |
 | AI zone | Chat service and the Bedrock runtime endpoint inside the VPC; Bedrock model and Guardrails outside it | Only through the endpoint |
 | Audit account | S3 Object Lock audit copy, per-club chain hashes, deletion ledger; organisation CloudTrail | Not applicable |
 
-**Where the club is decided:** in the website and API service, on every request, from the caller's one active membership (DQ-12, SR-075). Every other service receives the club from it (chat service) or from the object it acts on (jobs and consumers, ADR-004, SR-082). No service takes a club from a URL, a body, a header the client sets, a token claim, a question or model output.
+**Where the club is decided:** in the website and API service, on every request, from the caller's one active membership (DQ-12, SR-075). Every other service receives the club from it (the chat service gets the club, the question and at most 5 rule extracts the API has already read under row rules) or from the object it acts on (jobs and consumers, ADR-004, SR-082). No service takes a club from a URL, a body, a header the client sets, a token claim, a question or model output.
 
 ## Component catalogue
 
 | Component | Runs on | Tier | Purpose | Requirements | Decision |
 | --- | --- | --- | --- | --- | --- |
-| Website and API | ECS Fargate | Private | Member and Treasurer pages and API; decides the club; role checks | FR-001 to FR-029, FR-039 to FR-044, FR-050 to FR-053, NFR-019, NFR-024 | ADR-002, D16 |
+| Website and API | ECS Fargate | Private | Member and Treasurer pages and API; decides the club; role checks; retrieves rule extracts for the chat service | FR-001 to FR-029, FR-039 to FR-044, FR-050 to FR-053, NFR-019, NFR-024 | ADR-002, D16 |
 | Admin portal | ECS Fargate, own host name | Private | Club and account management, Admin prices, grant-based staff reads | FR-030 to FR-034, FR-038, FR-045, FR-046, FR-049, NFR-023, NFR-030 | ADR-002, D6, D23 |
-| Chat service | ECS Fargate, no public route | Private, AI zone | Guardrails, rule retrieval, model call; read-only | FR-025 to FR-029, NFR-016, NFR-022, NFR-026 | ADR-009 |
+| Chat service | ECS Fargate, no public route | Private, AI zone | Guardrails and model call; read-only; no database or file credentials (SR-038) | FR-025 to FR-029, NFR-016, NFR-022, NFR-026 | ADR-009 |
 | Bedrock runtime endpoint | VPC interface endpoint | Private, AI zone | Private path to the model; policy limited to the chat role and chosen models | NFR-007, INF-11 | ADR-012 |
 | Bedrock model and Guardrails | AWS managed | AI zone | Answers from rule extracts; checks question and answer | FR-025, FR-028, NFR-007 | ADR-008, ADR-011, D27 |
 | Internal jobs and queue consumers | ECS Fargate tasks | Private | Vote close, file scan and extraction, email, held prices, audit copy | FR-016, FR-023, FR-039, NFR-013 | ADR-004, ADR-006 |
@@ -91,8 +91,8 @@ A profile may change only sizes, counts, retention, removal on teardown, allow-l
 | File and page | Shows |
 | --- | --- |
 | HLD 1. System context | Four roles, the platform, partner feed, Cognito, SES, the club's broker (not connected) and the AI zone as its own boundary. |
-| HLD 2. Runtime tiers | Internet, edge, the three tiers, the AI zone inside the private tier, Bedrock outside it, outside services and the audit account. The dashed line from the chat service is rule retrieval under row rules. |
-| HLD 3. Club data separation | Seven layers, each enforcing the club wall on its own; layer 5 is the chat service. Proven by the isolation suite (SCRUM-14). |
+| HLD 2. Runtime tiers | Internet, edge, the three tiers, the AI zone inside the private tier, Bedrock outside it, outside services and the audit account. The chat service has no line to the database. |
+| HLD 3. Club data separation | Seven layers, each enforcing the club wall on its own; rule extracts are read at layer 3, and layer 5 is the chat service. Proven by the isolation suite (SCRUM-14). |
 | HLD 4. AWS accounts and deployment | GitHub and CI, the founder as the only deployer, production (designed, not run), demo and the audit account; showcase and local outside AWS. |
 | HLD 5. Deployment profiles | The table above, with the security row highlighted. |
 | Data flows, level 0 | One process, every outside entity, data class on each flow; the model behind its own boundary. |
@@ -106,7 +106,7 @@ A profile may change only sizes, counts, retention, removal on teardown, allow-l
 
 | Item | What is missing | Recommendation | Who decides |
 | --- | --- | --- | --- |
-| G-1. Chat service database access | ADR-009 gives the chat service its own database role. SR-038 says the chatbot service holds no database or file credentials, and SR-079 says retrieval runs in the same club-scoped transaction as the request. They do not agree. | The API retrieves the extracts in its own request transaction and passes the question and extracts to the chat service, which then holds no database credentials. This meets SR-038, SR-039 and SR-079 as written. ADR-009 and the diagrams change if accepted. | Security (SCRUM-109), then the founder |
+| G-1. Chat service database access | **Decided by the founder, 19 Dec 2026.** The first ADR-009 gave the chat service a database role, against SR-038 and SR-079. | The API retrieves the extracts in the member's own request and passes them on; the chat service holds no database credentials. ADR-009 revised in PR #16; diagrams updated. | Done |
 | G-2. Who creates embeddings | At upload, rule text is embedded (SR-080). ADR-009 says only the chat service's role may call Bedrock, but extraction runs in a queue consumer. | Embeddings are created by a chat service task started from the queue, so the Bedrock permission stays on one role. | Architect, with security |
 | G-3. Per-club kill switch | SR-046 asks for a per-club and a global switch. ADR-009 describes scaling to zero, which is global only. | A per-club flag checked by the API before calling the chat service, plus scale to zero as the global switch. | Security (SCRUM-109) |
 | G-4. API to chat service trust | The chat service trusts the club ID the API sends. The control between the two services is not yet written. | Security group allows only the API's tasks; the call carries a signed, short-lived internal token naming club and user; the chat service checks it. | Security (SCRUM-109) |
