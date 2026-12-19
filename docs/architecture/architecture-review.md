@@ -32,7 +32,7 @@
 | D26 | Asynchronous work | Amazon SQS with dead-letter queues | Accepted 19 Dec 2026 | C-74, ADR-004 |
 | D27 | Chatbot guardrails | Bedrock Guardrails on prompts and answers | Accepted 19 Dec 2026 | C-75, ADR-008 |
 | D28 | When the chatbot is built | Designed now, built in slice 4 | Accepted 19 Dec 2026 | ADR-008 |
-| D29 | Chat orchestration | A separate internal chat service; only it may call Bedrock | Accepted 19 Dec 2026 | C-76, ADR-009 |
+| D29 | Chat orchestration | A separate internal chat service; only it may call Bedrock. Revised 19 Dec 2026: the API retrieves the rule extracts, so the chat service holds no database credentials (SR-038, SR-079) | Accepted 19 Dec 2026; revised the same day | C-76, ADR-009 |
 | D30 | Live updates | Not adopted; pages refresh | Accepted 19 Dec 2026 | C-77, ADR-010 |
 | D31 | Network tiers and model traffic | Public, private and isolated tiers; one Bedrock runtime endpoint; otherwise DQ-13 unchanged | Accepted 19 Dec 2026; security to confirm | C-78, ADR-012 |
 

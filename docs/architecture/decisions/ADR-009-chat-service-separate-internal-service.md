@@ -2,7 +2,7 @@
 
 *Fictional company for training purposes. Fake data only. Written by the enterprise architect skill for SCRUM-101 on 19 Dec 2026.*
 
-**Status:** Accepted by the founder, 19 Dec 2026 (D29, C-76). Supersedes the "called directly by the API" part of D17 and the "runs inside the main ECS app" sentence of ADR-008.
+**Status:** Accepted by the founder, 19 Dec 2026 (D29, C-76). Supersedes the "called directly by the API" part of D17 and the "runs inside the main ECS app" sentence of ADR-008. **Revised by the founder, 19 Dec 2026:** the API, not the chat service, retrieves the rule extracts, so the chat service holds no database credentials (SR-038, SR-079; gap G-1 in HLD v3.0).
 
 **Requirements served:** FR-024 to FR-029, NFR-007, NFR-016, NFR-035, INF-11, SR-038, SR-039, SR-079 to SR-084, P7
 
@@ -20,11 +20,14 @@ ADR-008 put the chatbot inside the main API task. One ECS task has one task role
 
 ## Decision
 
-Same codebase, separate service for separation, as the admin portal already is (D6, P7). The chat service is its own ECS Fargate service in the private tier, reached only from the API over an internal load balancer listener or service discovery, never from the internet. The API authenticates the user, looks up the membership (DQ-12), checks the question limits (FR-029) and then calls the chat service with the club ID and user ID it decided. The chat service never reads a club ID from the question or from model output. It reads rule extracts from the database through its own database role, under the same forced row-level security, with the club set by `SET LOCAL` for the transaction. Only the chat service's task role may call Bedrock and Bedrock Guardrails.
+Same codebase, separate service for separation, as the admin portal already is (D6, P7). The chat service is its own ECS Fargate service in the private tier, reached only from the API over an internal load balancer listener or service discovery, never from the internet. The API authenticates the user, looks up the membership (DQ-12), checks the question limits (FR-029) and then calls the chat service with the club ID and user ID it decided. The chat service never reads a club ID from the question or from model output. The API retrieves at most 5 rule extracts in the member's own request transaction, under forced row-level security with the club set by `SET LOCAL` (SR-079), and sends the question and those extracts to the chat service. The chat service holds no database or file credentials and has no network route to the database (SR-038). Only the chat service's task role may call Bedrock and Bedrock Guardrails.
+
+**Revision note (19 Dec 2026):** the first version of this decision gave the chat service its own database role. That broke SR-038 (no database or file credentials) and SR-079 (retrieval in the request's own club-scoped transaction). The founder chose to move retrieval into the API instead of rewording those requirements.
 
 ## Consequences
 
 - The AI zone is a real trust boundary on the diagrams: the chat service, the Bedrock endpoint (ADR-012) and the model.
 - Kill switch (NFR-035): scale the service to zero; the API then shows "the assistant is unavailable".
-- A new isolation test: a Northgate call to the chat service cannot return a Harbourside extract, even with a forged club ID in the question.
+- Isolation tests: a Northgate request never retrieves a Harbourside extract, even with "use Harbourside" in the question (SR-079); the chat service's security group and task role give it no path to the database or the file store (SR-038).
+- The API's database role reads the rule extracts table under the same row rules as every other club table. The chat service is reached only from the API's tasks.
 - Cost: about £8 to £16 a month in production, inside the £250 modelled ceiling (NFR-017). Built in slice 4 (D28).
