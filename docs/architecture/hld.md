@@ -1,4 +1,4 @@
-# Quorum Club high-level design (HLD) v2.4, 18 Dec 2026
+# Quorum Club high-level design (HLD) v2.4.1, 19 Dec 2026
 
 Quorum Club is a hypothetical company made up for Project Build Room. Its clubs, customers and data are fictional.
 
@@ -6,6 +6,10 @@ Diagram file: `quorum-club-hld.drawio` (four pages; open in draw.io or diagrams.
 Sources: `docs/requirements/requirements.md` v0.10, decisions D1 to D24 and DQ-12 to DQ-17, `docs/security-review.md` (rounds 2 and 3), `docs/architecture/architecture-review.md` (rounds 3 and 4), Confluence Decisions log. Jira: SCRUM-15.
 
 Related diagrams: `user-journeys.drawio` (J1) and `data-flows.drawio` (level 0, DF-1, DF-2, DF-3).
+
+## What changed in v2.4.1
+
+Presentation only (SCRUM-108): one restrained palette (light grey steps, white stores, dark slate outlines, dark slate for where the club is decided), red dashed outlines only for trust boundaries, failure paths as white boxes with a heavier outline, and plain-text labels with no arrow or other symbols. No shape moved; no content, ID or decision changed. Page 3's "tenant wall" is now the "club wall", to use one term throughout.
 
 ## What changed in v2.4
 

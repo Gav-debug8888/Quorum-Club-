@@ -1,4 +1,4 @@
-# Demo plan (v0.1)
+# Demo plan (v0.2)
 
 *Fictional company for training purposes. Fake data only. Written for SCRUM-105 (B-088) on 19 Dec 2026.*
 
@@ -11,6 +11,7 @@ Quorum Club is **designed for production, built by me, deployed on demand for de
 | Version | Date | Change |
 | --- | --- | --- |
 | v0.1 | 19 Dec 2026 | First version (SCRUM-105), for the rule "design for production, deploy on demand" |
+| v0.2 | 19 Dec 2026 | Pre-flight checks as a table with the evidence for each (SCRUM-108, presentation only) |
 
 ## 1. The four profiles
 
@@ -34,13 +35,15 @@ What demo may change, and the risk accepted, are listed in the Deployment profil
 
 ## 3. Pre-flight checks (the day before)
 
-- [ ] The pipeline is green on the commit to be shown: lint, typecheck, unit tests, the isolation suite, secret scan, dependency audit and SBOM.
-- [ ] The production and demo templates both synthesise and pass their checks (SR-095).
-- [ ] The parity test passes: no code changes behaviour by environment (`tests/unit/environment-parity.test.ts`).
-- [ ] The £50 AWS Budget and its 80% and 100% alerts exist, and nothing is left from the last demo (NFR-017, NFR-040).
-- [ ] The cost estimate for the day is written down (about £6 to £8 a day for the demo profile, to be confirmed when the CDK code exists).
-- [ ] The fallback video plays from the showcase page, and the showcase page loads.
-- [ ] The fictional demo users exist only as `@example.test` addresses. Their sign-in details are kept in my password manager, never in the repository, this plan or a chat.
+| Check | Evidence |
+| --- | --- |
+| The pipeline is green on the commit to be shown: lint, typecheck, unit tests, the isolation suite, secret scan, dependency audit and SBOM. | The CI run for that commit |
+| The production and demo templates both synthesise and pass their checks (SR-095). | The template check step in CI |
+| The parity test passes: no code changes behaviour by environment (`tests/unit/environment-parity.test.ts`). | `tests/unit/environment-parity.test.ts` in the CI run |
+| The £50 AWS Budget and its 80% and 100% alerts exist, and nothing is left from the last demo (NFR-017, NFR-040). | The Budgets page; the leftover-resource check output |
+| The cost estimate for the day is written down (about £6 to £8 a day for the demo profile, to be confirmed when the CDK code exists). | The estimate recorded in the demo notes |
+| The fallback video plays from the showcase page, and the showcase page loads. | Played once from the showcase page |
+| The fictional demo users exist only as `@example.test` addresses. Their sign-in details are kept in my password manager, never in the repository, this plan or a chat. | The user list in the demo user pool |
 
 ## 4. Deploy (founder only)
 
