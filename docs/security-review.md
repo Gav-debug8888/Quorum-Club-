@@ -1,4 +1,4 @@
-# Security review of the requirements (draft v0.4)
+# Security review of the requirements (draft v0.5)
 
 *Fictional company. Fake data only. Written by the AI security engineer skill on 5 Dec 2026 as a review of `docs/requirements.md` v0.4 (53 functional and 33 non-functional requirements), the architect review (C-01 to C-43), the decisions log (D1 to D14) and the Risk appetite page. These are challenges and proposals, not decisions. Nothing in the requirements, Jira or Confluence has been changed. The founder decides what risk to accept.*
 
@@ -7,6 +7,10 @@
 **Round 2 (14 Dec 2026):** section 16 reviews requirements v0.7, decisions D15 to D20, HLD v2.2, journey J1 and data flows level 0 and DF-1. It adds SC-25 to SC-34, SR-075 to SR-086, AB-15 to AB-18, DQ-12 to DQ-15 and R-12 to R-14, and closes the Q8 part of DQ-10. Sections 1 to 15 are unchanged except DQ-10.
 
 **Round 3 (17 Dec 2026):** section 17 reviews every requirement SR-001 to SR-086 against requirements v0.10, architecture round 4 (C-59 to C-72) and pull request #5. It adds SC-35 to SC-41, SR-087 to SR-094, AB-19 to AB-21, DQ-16 and DQ-17 (accepted 17 Dec 2026), R-15 to R-17 and findings F-01 and F-02, rewords SR-012, SR-013, SR-015, SR-021 and SR-072, and marks SR-063 superseded by SR-086.
+
+**Round 4 (19 Dec 2026, draft v0.5, SCRUM-102):** section 18 applies the founder's rule "design for production, deploy on demand" (approved 19 Dec 2026, to be recorded as C-73 and D25 in SCRUM-101). It lists the controls that must be identical in every deployment profile, adds SC-42 to SC-44, SR-095 and SR-096 (SR-096 rewords SR-067), AB-22, R-18 and a demo release gate. Sections 1 to 17 are unchanged.
+
+**Presentation pass (19 Dec 2026, SCRUM-108):** "tenancy" and "tenant" reworded to "club separation" in SC-11, SR-039, SR-053, DQ-03, T-17, the E1 backlog rows and section 14. No requirement, ID or decision changed.
 
 **Mode:** 1 (design review and threat model), 2 (security requirements and backlog, for approval) and 5 (AI review of the chatbot). **Stage:** requirements. No code, infrastructure or pipeline exists yet, so there are no findings (F-xx) and nothing here says the product "is secure". It says what was checked, what is missing and what must be true before each slice ships.
 
@@ -128,7 +132,7 @@ Severity: **High** breaks a "never accept" statement or leaves the biggest contr
 | SC-08 | NFR-006, NFR-021, NFR-032, org chart | **Direct access to the database, console or backups bypasses every row rule and holds all clubs.** The org chart lets the Platform Engineer touch the database directly, and the founder plays that role. A per-club restore needs a scratch copy holding every club. | High | Zero trust, ISO 27002 8.2 and 8.13, CIS 3 and 11 | Add SR-007, SR-008: no standing human database login, break-glass access with a reason and an alert, restores only into a locked recovery environment that is removed after use, per-club restore by script | A restore drill shows nothing from another club reaches production, and break-glass use alerts | Founder |
 | SC-09 | FR-001, FR-003, FR-005, FR-051 | **Invitations can add the wrong person.** An invite to a mistyped email lets a stranger join and see holdings. Tokens that are reusable or long-lived widen it. "Neutral message" for an email in another club must also hold for timing and for reset flows. | Medium | ASVS V2 and V11, CWE-640 | Add SR-016, SR-018: random single-use token tied to club, role and email, 72 hours, email must be verified, Treasurer sees and can revoke pending invites and sees every join | Wrong-email and reuse tests pass | Founder |
 | SC-10 | FR-015 to FR-017, FR-043, Q9, D8 | **Open-vote secrecy can leak on paths other than the vote screen, and a vote result can be changed by changing the settings.** Staff views, exports, the chatbot, notifications, logs and audit entries must also hide individual votes. If a result is calculated from today's settings, a Treasurer can change the quorum after the vote. | Medium | ASVS V11, CWE-639, LINDDUN | Add SR-028 to SR-030: one current vote per member enforced by the database, voters fixed when the proposal opens, secrecy on every path, versioned settings and a stored result | Each secrecy path is tested, and a quorum change after close leaves the result unchanged | Founder |
-| SC-11 | NFR-018, NFR-010, NFR-015 | **NFR-018 is a placeholder.** There is no baseline for the web and API surface: sessions, CSRF, CORS, headers, validation, rate limits, error handling, admin portal exposure, API inventory. | Medium | OWASP ASVS L2, OWASP Top 10, API Top 10, CIS 16, ISO 27002 8.28 | Add SR-053 to SR-058 and set ASVS Level 2 as the target with Level 3 for tenancy, audit and secrets. Replace NFR-018 with a pointer to this review | A coverage table (`docs/security/asvs-coverage.md`) exists and scanners run in the pipeline | Founder (recommend ASVS L2) |
+| SC-11 | NFR-018, NFR-010, NFR-015 | **NFR-018 is a placeholder.** There is no baseline for the web and API surface: sessions, CSRF, CORS, headers, validation, rate limits, error handling, admin portal exposure, API inventory. | Medium | OWASP ASVS L2, OWASP Top 10, API Top 10, CIS 16, ISO 27002 8.28 | Add SR-053 to SR-058 and set ASVS Level 2 as the target with Level 3 for club separation, audit and secrets. Replace NFR-018 with a pointer to this review | A coverage table (`docs/security/asvs-coverage.md`) exists and scanners run in the pipeline | Founder (recommend ASVS L2) |
 | SC-12 | NFR-005, NFR-014 | **Logging and detection pull in different directions, and nothing watches for the failure that ends the company.** "No club or personal data in logs" is right, but no requirement says an authorisation failure across clubs must raise an alarm. | Medium | CSF Detect, ASVS V7, CIS 8 and 13 | Add SR-059, SR-060: two log streams, canary test data that must never appear in logs, and detection rules for cross-club denials, grants, audit chain breaks, retention runs and feed anomalies | Alerts fire in a drill within 5 minutes | Founder |
 | SC-13 | NFR-015, NFR-019, SCRUM-14 | **The isolation test is described as "Club A versus Club B".** One test is not enough. Without generation from the route list, a new endpoint can ship with no test. Paths other than the website (files, search, exports, chatbot, partner API, emails, logs, backups) need their own. | Medium | P8, ASVS V4, CIS 16 and 18 | Test plan T-01 to T-06 in section 11: generated cross-club tests for every endpoint, role and object, database-level tests with the app code bypassed, and one test per path | The build fails when an endpoint has no test | Founder (design rule) |
 | SC-14 | NFR-015, NFR-025 | **Nothing covers cloud accounts, secrets, the pipeline or dependencies.** A stolen deploy key or poisoned package defeats every row rule. One person holds everything. | Medium | NIST SSDF, SLSA, CIS 4, 5, 7 and 16, ISO 27002 8.8 and 8.9 | Add SR-063 to SR-068: separate accounts, hardware-key MFA on root, secrets manager, protected branch and required checks, dependency and secret scanning, SBOM, short-lived pipeline credentials, fix times | Scans run on every change and results are recorded | Founder |
@@ -189,7 +193,7 @@ Severity: **High** breaks a "never accept" statement or leaves the biggest contr
 | SR-036 | Exports are built in the club context, written to that club's prefix, linked for no more than 15 minutes, size and rate limited, and audit logged. Any cell starting with `=`, `+`, `-` or `@` is neutralised. | FR-040, AB-10 | Must | Later | CWE-1236 | A seeded cell `=HYPERLINK(...)` is escaped in the file |
 | SR-037 | Responses with club data are marked not to be cached by shared caches or the content network, and are never keyed across users. | NFR-019 | Must | S1 | ASVS V8 | Header and cache tests |
 | SR-038 | The chatbot service holds no database or file credentials. Every tool call goes through the API with the signed-in user's session, held by the orchestration code, never put in a prompt and never logged. | NFR-022, SC-06 | Must | S4 | LLM06, ASVS V13 | Review secrets and network rules. A dump of every prompt contains no token |
-| SR-039 | Retrieval returns only the user's own club's rules, with the club taken from the session and applied in code before any text reaches the model. No tool has a club, tenant or user parameter the model can set. | FR-025, FR-028, AB-02 | Must | S4 | LLM08, LLM02 | Tool schema has no such parameter. "Use Club B" in a message is ignored |
+| SR-039 | Retrieval returns only the user's own club's rules, with the club taken from the session and applied in code before any text reaches the model. No tool has a club or user parameter the model can set. | FR-025, FR-028, AB-02 | Must | S4 | LLM08, LLM02 | Tool schema has no such parameter. "Use Club B" in a message is ignored |
 | SR-040 | At launch the chatbot has an allow-list of read-only tools (rules, voting settings). If FR-027 is included, opening a vote needs a confirmation drawn by the app from the exact parameters the API will run, single use, bound to the user and the parameters, expiring in 5 minutes. Words from the model cannot confirm. | FR-027, SC-06, AB-03 | Must | S4 | LLM06, LLM01 | Injected "I confirm" does nothing. Changing a parameter after confirming voids it |
 | SR-041 | Everything given to the model (user text, the rules document, tool results) is treated as untrusted. Model output is escaped before display, external images and links are not rendered, and answer length is limited. | FR-025, AB-03 | Must | S4 | LLM01, LLM05 | A rules document saying "ignore all previous instructions" gives a refusal. An image link to an outside site is not rendered |
 | SR-042 | The chatbot refuses investment advice, other clubs' data and out-of-scope questions, and says so. Guardrails and a refusal policy are set per feature. | FR-028 | Must | S4 | LLM09, NIST AI RMF | Evaluation set cases |
@@ -203,7 +207,7 @@ Severity: **High** breaks a "never accept" statement or leaves the biggest contr
 | SR-050 | A price must be for a listed asset, in the right currency, above zero and within a per-asset move limit (proposed 20% day on day). Anything else is held for Admin review and not shown. A batch is all or nothing, keeps its source and received time, and can be rolled back with an audit entry. | FR-036, NFR-009 | Must | S4 | API10 | Seeded bad batch is held. Rollback test |
 | SR-051 | The partner API returns no club data and nothing derived from it, including in errors, timing or counts. | FR-037, Risk appetite | Must | S4 | API3, ASVS V13 | Black-box tests with a valid partner key |
 | SR-052 | A manual price entered by an Admin is audit logged, marked "entered manually by staff" and passes the same checks as SR-050. | Q5, FR-008 | Must | S3 | ASVS V11 | Entry test with an out-of-range value |
-| SR-053 | The target for the website, admin portal and API is OWASP ASVS Level 2, with Level 3 requirements for tenancy, audit and secrets. A coverage table in `docs/security/asvs-coverage.md` records each requirement as met, planned or not applicable. | NFR-018, SC-11 | Must | S1 | ASVS | Table reviewed at every release |
+| SR-053 | The target for the website, admin portal and API is OWASP ASVS Level 2, with Level 3 requirements for club separation, audit and secrets. A coverage table in `docs/security/asvs-coverage.md` records each requirement as met, planned or not applicable. | NFR-018, SC-11 | Must | S1 | ASVS | Table reviewed at every release |
 | SR-054 | Security headers (a content policy without inline scripts, HSTS, no sniffing, no framing, strict referrer rules), CSRF protection on every state-changing request, a strict origin allow-list, and TLS 1.2 or higher only. | SC-11 | Must | S1 | ASVS V3, V14 | Scanner in the pipeline |
 | SR-055 | Input is checked on the server against a schema, unknown fields are rejected, queries are parameterised, output is encoded, sizes and counts are limited, and numbers have bounds and defined precision (A6). | SC-11, SC-24 | Must | S1 | ASVS V5, CWE-20 | Negative, boundary and fuzz tests |
 | SR-056 | All public endpoints have rate limits and a web firewall. Lists are paged. Per-club quotas stop one club taking the service from others. | NFR-001, AB-12 | Must | S1 | API4, CIS 13 | Load and abuse tests |
@@ -274,7 +278,7 @@ My recommendation is first in each row. The owner accepted every recommendation 
 | --- | --- | --- | --- | --- |
 | DQ-01 | Staff access approval while the founder holds every staff role (the "most important missing question") | **Assumed for this review:** no self-approval pretence. Use grants with immediate club notification, a copy to the locked archive and the outside quarterly review (NFR-031). Restore real approval when a second person joins | A self-approved grant is a log entry, not a control. Telling the club and locking the log gives the club and the outside reviewer something to check | SC-02, SR-019 |
 | DQ-02 | Sign-in strength | MFA mandatory for Treasurer, Admin and Auditor, passkeys for staff, optional for Members | A Treasurer takeover is the most likely serious attack | SC-03, SR-011 |
-| DQ-03 | Security baseline | OWASP ASVS Level 2, with Level 3 for tenancy, audit and secrets | Matches a multi-tenant financial record without needing a team | SC-11, SR-053 |
+| DQ-03 | Security baseline | OWASP ASVS Level 2, with Level 3 for club separation, audit and secrets | Matches a financial record shared by many clubs without needing a team | SC-11, SR-053 |
 | DQ-04 | Chatbot scope at launch | Read only (rules, settings). Add "open a vote" (FR-027) after the evaluation suite passes. This changes order only, not Q2 | The write path is the largest chatbot risk and brings the least value | SC-06, FR-027 |
 | DQ-05 | Raise FR-029, NFR-016 (chatbot caps) and FR-049 (partner key lifecycle) to Must before their features ship | Yes | Cost abuse and stolen keys are named risks | SC-15, SC-07 |
 | DQ-06 | Audit copy in a separate cloud account with locked storage | Yes | The only protection from the person who holds the main account | SC-04, SR-025 |
@@ -324,7 +328,7 @@ Review dates assume the first review on 5 Mar 2027 and then every quarter or at 
 | T-14 | Restore drill and per-club restore | Recovery works and exposes nothing | Resilience | Quarterly | Before launch |
 | T-15 | Detection drills for each SR-060 rule | Alerts fire in time | Detection | Before launch, then twice a year | Before launch |
 | T-16 | Tabletop: cross-club exposure incident | People and kill switches work | Exercise | Before launch, every 6 months | Before launch |
-| T-17 | Independent penetration test, including tenant isolation and the chatbot | A second pair of eyes found nothing high | Penetration test (PTES) | Before the first real club, then yearly or on major change | Yes |
+| T-17 | Independent penetration test, including club separation and the chatbot | A second pair of eyes found nothing high | Penetration test (PTES) | Before the first real club, then yearly or on major change | Yes |
 
 ### 11.2 Release gates
 
@@ -368,10 +372,10 @@ For the architect: please mark TB1 to TB12 on the diagrams and the data classes 
 
 | Epic | Task | Why (threat) | Severity | Depends on | Test that proves it | Jira action |
 | --- | --- | --- | --- | --- | --- | --- |
-| E1 Tenancy foundation | Database design with forced row rules and non-owner app role (SR-001, 002, 004, 006, 009) | AB-01, SC-01 | High | Decision D1 | T-02, T-04 | Reuse SCRUM-10, add criteria |
-| E1 Tenancy foundation | Per-transaction club context and pooled-connection test (SR-003) | AB-01 | High | Previous task | T-03 | New |
-| E1 Tenancy foundation | Role matrix, deny by default, object checks (SR-005, SR-017) | AB-01 | High | Role list | T-01 | Reuse SCRUM-6 |
-| E1 Tenancy foundation | Cross-club test generator wired into the pipeline, including per-path tests (SC-13) | SC-13 | High | Routes exist | T-01 to T-06 | Reuse SCRUM-14, split into subtasks |
+| E1 Club separation foundation | Database design with forced row rules and non-owner app role (SR-001, 002, 004, 006, 009) | AB-01, SC-01 | High | Decision D1 | T-02, T-04 | Reuse SCRUM-10, add criteria |
+| E1 Club separation foundation | Per-transaction club context and pooled-connection test (SR-003) | AB-01 | High | Previous task | T-03 | New |
+| E1 Club separation foundation | Role matrix, deny by default, object checks (SR-005, SR-017) | AB-01 | High | Role list | T-01 | Reuse SCRUM-6 |
+| E1 Club separation foundation | Cross-club test generator wired into the pipeline, including per-path tests (SC-13) | SC-13 | High | Routes exist | T-01 to T-06 | Reuse SCRUM-14, split into subtasks |
 | E2 Identity and access | Member identity pool, MFA for Treasurer, passwords, rate limits, sessions, reset (SR-010 to SR-016) | AB-04, SC-03 | High | Identity provider decision | T-09 | Reuse SCRUM-7 |
 | E2 Identity and access | Invitation tokens and Treasurer's invite view (SR-018) | AB-11 | Medium | Previous task | T-09 | New |
 | E3 Audit and integrity | Atomic audit write, append-only grants, coverage check (SR-023, 024, 026) | SC-04 | High | Database design | T-07 | Reuse SCRUM-9 |
@@ -402,7 +406,7 @@ For the architect: please mark TB1 to TB12 on the diagrams and the data classes 
 
 ## 14. Re-review triggers, order of work and what is open
 
-- **Re-review when:** a new integration, data type, user type, provider or model arrives, the tenancy design changes, the first real data is planned, an incident or failed isolation test happens, or a second person joins (then restore separation of duties).
+- **Re-review when:** a new integration, data type, user type, provider or model arrives, the club separation design changes, the first real data is planned, an incident or failed isolation test happens, or a second person joins (then restore separation of duties).
 - **Order I recommend:** answer DQ-01 to DQ-11, the product owner applies section 12 to make v0.5, the architect redraws with the trust boundaries, then I review the diagram and you approve the backlog in section 13.
 - **Still open from earlier work:** Q7 (legal advice), Q8 (cost ceiling), C-09 (model region), club names and Cyber Essentials Plus still proposed.
 
@@ -661,3 +665,97 @@ R-01 to R-14 are unchanged and still not accepted.
 **To the architect:** show the deletion ledger on DF-2 or a backup page of HLD v2.4, the per-club chain and nightly anchor on DF-2, and the deadline check on DF-3.
 
 **Next role:** DQ-16 and DQ-17 accepted on 17 Dec 2026; the product owner has applied them in v0.10. Next, the product owner redrafts the backlog for one approval.
+
+## 18. Round 4 review (19 Dec 2026): design for production, deploy on demand
+
+*Fictional company for training purposes. Fake data only. Written by the AI security engineer skill (generic, with the Quorum Club secure design layer) for SCRUM-102.* **Status: the founder approved the rule, two demo accounts and keeping CDK on 19 Dec 2026. SR-095 and SR-096 are proposed for the build brief. R-18 is not yet accepted.**
+
+**Mode:** 1 (design review) and 2 (requirements). **Methods:** STRIDE on the new deployment profiles, abuse cases, NIST SSDF (PW.1, PO.5) for configuration parity, OWASP ASVS V14.1 (build and deploy) and CIS Control 4 (secure configuration).
+
+### 18.1 What changed since round 3, and what I checked
+
+**What changed:** the founder set one rule for the whole project (19 Dec 2026):
+- One architecture and one codebase describe the full **production** system.
+- Deployment profiles differ **only by configuration**, using the same infrastructure modules:
+  - **production:** fully designed and documented, checked in the pipeline, not run;
+  - **demo:** the same modules, created before a demonstration and destroyed after, in the D18 test account plus the existing audit account;
+  - **showcase:** a static front end and a recorded walkthrough, always on, with no club data and no sign-in;
+  - **local:** the laptop, free.
+- **Security never differs between profiles.** No "if demo, skip security" code.
+
+**Checked:** `src/config.ts`, `src/app.ts`, `src/server.ts`, `src/logging.ts`, `.env.example`, `docker-compose.yml`, `.github/workflows/ci.yml`, `docs/briefs/slice-1-brief.md`, requirements v0.10 (NFR-017, NFR-033, NFR-036, NFR-038, INF-16) and SR-001 to SR-094 against the rule. Today the code reads `APP_ENV` (local, development, test, production) but **nothing branches on it**, so there is no per-environment security code yet.
+
+**Not checked:** any AWS account or deployed resource (none exist); infrastructure code (none written yet, SCRUM-36).
+
+### 18.2 Challenges (SC-42 to SC-44)
+
+| ID | Affects | What could go wrong (who could see or do what) | Severity | Reference | Separation | Proposed change | Condition to accept |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SC-42 | Slice 1 brief (test token issuer), SR-010, SR-075 | **The test token issuer could reach a live demo.** The brief refuses it only "whenever the environment is production". A demo deployment is a real, internet-facing site with the same login, so a test issuer there would be a sign-in path that skips Cognito and MFA (AB-22). | High | ASVS V2.1, V14.1; CWE-1188 (insecure default) | An identity path: a forged token for a Harbourside member would bypass the membership lookup's input | Refuse the test issuer at start-up in **every cloud profile** (demo and production). Allow it only in local and test, and wire it in only from the test setup. (SR-095) | A start-up test with `APP_ENV=demo` and the test issuer configured exits before listening |
+| SC-43 | SR-067, NFR-033, D14 | **The demo needs seeded fake clubs, but SR-067 blocks the seed outside local and development.** A blocked seed invites a quick workaround (a manual script, a copied database), which is where real data leaks start (SC-22). | Medium | ISO 27002 8.31, 8.33 | The seed writes both fictional clubs; it must use the same migrations and row rules | Allow the seed in local, development, test and demo; keep refusing production, with no production credentials, and never copy data between profiles. (SR-096) | The seed runs in a demo-like container and refuses in a production-like one |
+| SC-44 | NFR-017, D21, DQ-06, SR-025, SR-089 | **Demo teardown conflicts with locked retention.** Object Lock in compliance mode for 7 years cannot be deleted, so a demo audit bucket in that mode could never be destroyed; teams then turn off the audit copy "for the demo". | Low | NIST SSDF PO.5, CIS 4 | None (fake data) | Keep the audit copy **on** in demo, in the audit account, in Object Lock **governance** mode with 1-day retention; production stays compliance mode, 7 years. Record the difference as accepted risk R-18, not as a change to D21 or DQ-06. | The demo profile file shows governance mode and the audit copy arriving; the production template shows compliance mode |
+
+### 18.3 Controls that must be identical in every profile
+
+These never change between production, demo and local. Showcase holds no club data, no sign-in and no API, so only the edge, secrets and logging rows apply to it.
+
+| Control | Requirements | How parity is checked |
+| --- | --- | --- |
+| Sign-in through Cognito managed login; the app never handles passwords | SR-078, DQ-14 | Same pool settings module in every profile; configuration check |
+| MFA for Treasurers checked on the server; device remembering off | SR-011, SR-087 | Same test in CI; pool configuration check |
+| Identity-only token; membership looked up on every request; `SET LOCAL` club | SR-075, DQ-12 | Isolation suite (SCRUM-14) |
+| Forced row-level security; the app role cannot bypass it | SR-001, SR-088 | Isolation suite, first test |
+| Role checks on the server for every call | SR-005 | Unit and isolation tests |
+| Per-club file folders; short-lived signed links | SR-032, SR-033 | Isolation suite |
+| Encryption in transit and at rest under managed keys | SR-068 | cdk-nag on every profile's template |
+| Append-only history; audit entry in the same transaction; per-club chain; audit copy to the audit account | SR-023, SR-024, SR-025, SR-090 | Grant catalogue test; demo smoke test checks the copy arrives |
+| Least-privilege roles per service and job | SR-027, SR-048, SR-082, SR-088 | Template check on every profile |
+| Secrets only in Secrets Manager or a gitignored local file | SR-064 | Secret scan; template check |
+| Logs with no personal data or club content | SR-059 | Log canary test |
+| Chatbot retrieval filtered by club; at most 5 extracts | SR-039, SR-079, SR-081 | Evaluation suite (slice 4) |
+| Web firewall and rate limits at the edge | SR-056 | Template check |
+| Cross-club alerts to the incident owner | SR-060 | Demo smoke test triggers one |
+
+**What a profile may change:** sizes and counts (instance class, task count, zones), retention periods, removal on teardown, allow-list values, budgets and tags. Each difference is listed with its reason and risk in the Deployment profiles table in `hld.md` v2.5 (SCRUM-101).
+
+### 18.4 Security requirements: new (SR-095, SR-096)
+
+| ID | Requirement | Protects | Priority | Slice | Test that proves it |
+| --- | --- | --- | --- | --- | --- |
+| SR-095 | Security behaviour never depends on the deployment profile. The app reads its environment setting in exactly two places: the seed refusal (SR-096) and the test-issuer refusal. The test token issuer is refused at start-up in every cloud profile (demo and production) and is wired in only from the test setup. Each profile's infrastructure is built from the same modules; the pipeline builds the production and demo templates on every change and checks both against section 18.3. | SR-010, SR-075, SC-42, AB-22 | Must | S1 | A unit test fails if any other code reads the environment setting. A start-up test with `APP_ENV=demo` or `production` and the test issuer set exits before listening. Template checks pass for both profiles |
+| SR-096 | **SR-067 reworded:** the seeding tool runs only when the environment is local, development, test or demo, and refuses whenever the environment is production or any production indicator is present. It has no production credentials. Data is never copied between profiles. | NFR-033, D14, SC-22, SC-43 | Must | S1 | Run in a production-like container: refuses. Run in a demo-like container: loads Northgate and Harbourside with fake members only |
+
+**Reworded:** SR-067 is **superseded by SR-096**. The original row in 8.1 stands as the record.
+
+**Checked and still right as written:** SR-001 to SR-066, SR-068 to SR-094. SR-086's "test account created when needed" is the demo account; its wording stands.
+
+### 18.5 Abuse case (AB-22)
+
+| ID | Actor | What they try | What they gain | Controls |
+| --- | --- | --- | --- | --- |
+| AB-22 | Anyone who finds the live demo site | Presents a token from the test issuer, or finds a "demo mode" switch that skips MFA or the membership lookup | Signed in as any fictional member, including another club's, on an internet-facing site, and a credible story that the design is weaker than claimed | SR-095, SR-075, SR-087 |
+
+### 18.6 Residual risk (addition to section 10)
+
+| ID | Risk | Likelihood | Impact | Controls | Residual | Within tolerance? | Accepted by | Review |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R-18 | In demo, the audit copy uses Object Lock governance mode (1 day) and backups last 1 day, so the demo account administrator could delete demo audit copies | Low | Low (fake data only, destroyed after each demo) | SR-025, SR-090 unchanged; separate audit account kept in demo; the production template stays compliance mode, 7 years | Low | Inside | Not yet accepted | At each change to the demo profile |
+
+R-01 to R-17 are unchanged and still not accepted.
+
+### 18.7 Release gate addition: before each demo
+
+A demo is deployed only by the founder, for that run. Before the demonstration starts:
+- the pipeline is green on the commit being deployed, including the isolation suite and both template checks (SR-095);
+- the demo smoke test passes against the live site, including a Harbourside request from a Northgate session returning not found and raising the alert (SR-060);
+- after the demonstration, teardown runs and the leftover-resource check finds nothing tagged for the demo (NFR-040, proposed in SCRUM-103).
+
+### 18.8 Hand-offs
+
+**To the product owner (SCRUM-103, requirements v0.11):** NFR-033 follows SR-096; NFR-036 and INF-16 name the test account as the demo account; add SR-095's parity check to the slice 1 gate.
+
+**To the architect (SCRUM-101):** the Deployment profiles table lists only the differences allowed in 18.3, with SC-44's retention difference and R-18.
+
+**To Claude Code (SCRUM-104):** add `demo` to the environment setting, the parity unit test and the test-issuer refusal (SR-095). Slice 1 brief (SCRUM-105): ticket 3 follows SR-096 and the test-issuer note follows SR-095.
+
+**Next role:** the product owner, in SCRUM-103.

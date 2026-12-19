@@ -7,6 +7,14 @@ updates:
     schedule:
       interval: weekly
     open-pull-requests-limit: 5
+    # Major versions of these move only by a recorded decision (SCRUM-106):
+    # @types/node must match Node.js 22 in .nvmrc, and a TypeScript major
+    # needs its own ticket. Minor and patch updates still come through.
+    ignore:
+      - dependency-name: '@types/node'
+        update-types: ['version-update:semver-major']
+      - dependency-name: typescript
+        update-types: ['version-update:semver-major']
   - package-ecosystem: github-actions
     directory: /
     schedule:

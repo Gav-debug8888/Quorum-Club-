@@ -1,11 +1,34 @@
-# Quorum Club high-level design (HLD) v2.3, 14 Dec 2026
+# Quorum Club high-level design (HLD) v2.4.1, 19 Dec 2026
 
 Quorum Club is a hypothetical company made up for Project Build Room. Its clubs, customers and data are fictional.
 
 Diagram file: `quorum-club-hld.drawio` (four pages; open in draw.io or diagrams.net).
-Sources: `docs/requirements/requirements.md` v0.8, decisions D1 to D20 and DQ-12 to DQ-15, `docs/security-review.md` section 16, `docs/architecture/architecture-review.md` (round 3), Confluence Decisions log. Jira: SCRUM-15.
+Sources: `docs/requirements/requirements.md` v0.10, decisions D1 to D24 and DQ-12 to DQ-17, `docs/security-review.md` (rounds 2 and 3), `docs/architecture/architecture-review.md` (rounds 3 and 4), Confluence Decisions log. Jira: SCRUM-15.
 
-Related diagrams: `user-journeys.drawio` (J1) and `data-flows.drawio` (level 0, DF-1).
+Related diagrams: `user-journeys.drawio` (J1) and `data-flows.drawio` (level 0, DF-1, DF-2, DF-3).
+
+## What changed in v2.4.1
+
+Presentation only (SCRUM-108): one restrained palette (light grey steps, white stores, dark slate outlines, dark slate for where the club is decided), red dashed outlines only for trust boundaries, failure paths as white boxes with a heavier outline, and plain-text labels with no arrow or other symbols. No shape moved; no content, ID or decision changed. Page 3's "tenant wall" is now the "club wall", to use one term throughout.
+
+## What changed in v2.4
+
+Applies architecture review round 4 (D21 to D24, founder, 17 Dec 2026) and security review round 3 (SR-087 to SR-094, DQ-16 and DQ-17):
+- **Page 2:**
+  - The database refuses a vote cast after its deadline, in the same statement (`now() < deadline`, SR-092, C-62). The close job only records the result.
+  - The audit hash chain is per club (SR-090, C-66).
+  - The audit account holds a nightly record of each club's latest chain hash and the deletion ledger, which is applied on every restore (SR-089).
+  - Treasurer actions need MFA enrolled (DQ-16, SR-087).
+  - The admin portal has its own CloudFront address and WAF (D23), and staff register two passkeys each (D22).
+  - The chatbot's "question not stored" moved into its box.
+- **Page 4:**
+  - Two CloudFront distributions on AWS default addresses, no custom domain (D23). The Cognito prefix domain and the SES sandbox send to verified fake addresses only.
+  - Backups and point-in-time recovery are kept 35 days (D21). Every restore applies the deletion ledger first (SR-089).
+  - Price intake runs as a function (C-68).
+  - New box: staff access recovery by a named cloud administrator with a hardware key, alerted by phone (D22, SR-091).
+  - The cost note is re-costed against the £15 placeholder price (D24, NFR-017).
+- **Pages 1 and 3:** header only.
+- **Layout:** the API-to-event-counters and ECS-to-RDS lines no longer cross boxes.
 
 ## What changed in v2.3
 
@@ -56,6 +79,7 @@ Applies architecture review round 3 (decisions D15 to D20, accepted 14 Dec 2026)
 | Item | Recommendation | Who decides |
 | --- | --- | --- |
 | Bedrock model and region (C-57) | Prefer a model hosted in London; otherwise an EU inference profile recorded in the privacy notice | Founder, at slice 4 |
-| Network restriction on the admin portal on top of passkeys | Not needed at launch; revisit after the security review of slice 3 | AI Security Engineer |
+| Custom domain, certificates and SES production access | AWS defaults until a real launch is in view (D23); decide with Q7 | Founder |
+| PostgreSQL major version with pgvector (Q20) | Pick the newest version RDS supports with pgvector, before the first migration (SCRUM-10) | Architect, then founder |
 | Q7 regulated-activity advice | Get qualified advice before any real launch | Founder |
 | Q19 one-off pre-launch budget | Set before slice 4 | Founder |

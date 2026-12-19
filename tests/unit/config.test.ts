@@ -22,6 +22,10 @@ describe('loadConfig', () => {
     expect(config).toEqual({ appEnv: 'production', host: '0.0.0.0', port: 8080, logLevel: 'warn' });
   });
 
+  it('accepts the demo profile', () => {
+    expect(loadConfig({ APP_ENV: 'demo' }).appEnv).toBe('demo');
+  });
+
   it('rejects an unknown environment', () => {
     expect(() => loadConfig({ APP_ENV: 'prod' })).toThrow(ConfigError);
   });
