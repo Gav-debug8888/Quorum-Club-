@@ -2,7 +2,7 @@
 
 *Fictional company for training purposes. Fake data only. Written by the enterprise architect skill for SCRUM-101 on 19 Dec 2026.*
 
-**Status:** Accepted by the founder, 19 Dec 2026 (D27 guardrails, D28 build in slice 4, C-75); model and region still open (C-57)
+**Status:** Accepted by the founder, 19 Dec 2026 (D27 guardrails, D28 build in slice 4, C-75); model and region still open (C-57). **Partly superseded by ADR-009** (the chat service is a separate internal service, D29); model and region proposed in ADR-011
 
 **Requirements served:** FR-024, FR-027 to FR-029, NFR-007, NFR-016, NFR-026, INF-11, SR-038, SR-039, SR-079 to SR-084, D17, DQ-08
 
@@ -22,7 +22,7 @@ Members ask questions about their club's rules (FR-024, FR-028, FR-029). The cha
 
 ## Decision
 
-The chat service runs inside the main ECS app. For each question: the club comes from the server-side membership lookup (DQ-12); limits are checked before the model is called (FR-029); the prompt passes Bedrock Guardrails; at most 5 extracts are retrieved from the club's current rules under row-level security (SR-079, SR-081); the model is called; the answer passes Bedrock Guardrails and is escaped before display, never run. The chatbot is designed now and **built in slice 4**.
+The chat service runs inside the main ECS app (superseded by ADR-009: it is a separate internal ECS service). For each question: the club comes from the server-side membership lookup (DQ-12); limits are checked before the model is called (FR-029); the prompt passes Bedrock Guardrails; at most 5 extracts are retrieved from the club's current rules under row-level security (SR-079, SR-081); the model is called; the answer passes Bedrock Guardrails and is escaped before display, never run. The chatbot is designed now and **built in slice 4**.
 
 ## Consequences
 

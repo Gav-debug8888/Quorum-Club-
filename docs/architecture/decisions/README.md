@@ -13,4 +13,8 @@ Each record gives the context, the options considered, the decision, its consequ
 | [ADR-005](ADR-005-streaming-not-adopted.md) | Streaming ingestion: not adopted | Accepted by the founder, 19 Dec 2026 |
 | [ADR-006](ADR-006-scheduled-jobs-eventbridge-scheduler.md) | Scheduled jobs: EventBridge Scheduler starting internal tasks | Accepted (records INF-08 and SR-082) |
 | [ADR-007](ADR-007-relational-database-postgresql-rls.md) | Relational database: RDS PostgreSQL with forced row-level security | Accepted (records D1, D17, DQ-12 and C-65) |
-| [ADR-008](ADR-008-ai-chatbot-bedrock-guardrails.md) | AI chatbot: Bedrock, a pgvector knowledge base and Bedrock Guardrails | Accepted by the founder, 19 Dec 2026 (D27 guardrails, D28 build in slice 4, C-75); model and region still open (C-57) |
+| [ADR-008](ADR-008-ai-chatbot-bedrock-guardrails.md) | AI chatbot: Bedrock, a pgvector knowledge base and Bedrock Guardrails | Accepted by the founder, 19 Dec 2026 (D27 guardrails, D28 build in slice 4, C-75); model and region still open (C-57). Partly superseded by ADR-009 |
+| [ADR-009](ADR-009-chat-service-separate-internal-service.md) | Chat orchestration: a separate internal chat service | Accepted by the founder, 19 Dec 2026 (D29, C-76) |
+| [ADR-010](ADR-010-live-updates-not-adopted.md) | Live updates: not adopted | Accepted by the founder, 19 Dec 2026 (D30, C-77) |
+| [ADR-011](ADR-011-model-and-embeddings-region.md) | Model and embeddings region | Proposed; decided before slice 4 (C-57) |
+| [ADR-012](ADR-012-network-tiers-and-bedrock-endpoint.md) | Network tiers and a private Bedrock endpoint | Accepted by the founder, 19 Dec 2026 (D31, C-78); security to confirm the DQ-13 change |
