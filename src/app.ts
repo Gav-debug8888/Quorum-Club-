@@ -1,12 +1,29 @@
 import Fastify, { type FastifyInstance, type FastifyServerOptions } from 'fastify';
 
+import type { AppEnv } from './config.js';
+import { assertTestIssuerAllowed } from './environment-guards.js';
 import { renderPage } from './html.js';
+
+// Placeholder for the test token issuer that SCRUM-7 adds for integration
+// tests. Only the test setup may pass one (SR-095).
+export interface TestTokenIssuer {
+  readonly issuer: string;
+}
 
 export interface BuildAppOptions {
   readonly logger?: FastifyServerOptions['logger'];
+  // When missing, the test issuer is refused, so a caller that forgets it can
+  // never switch the test issuer on.
+  readonly appEnv?: AppEnv;
+  readonly testTokenIssuer?: TestTokenIssuer;
 }
 
 export function buildApp(options: BuildAppOptions = {}): FastifyInstance {
+  if (options.testTokenIssuer !== undefined) {
+    // Refused before anything listens (SC-42).
+    assertTestIssuerAllowed(options.appEnv);
+  }
+
   const app = Fastify({
     logger: options.logger ?? false,
     // Request IDs come from the server, never from a client header.

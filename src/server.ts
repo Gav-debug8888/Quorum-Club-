@@ -3,7 +3,8 @@ import { loadConfig } from './config.js';
 import { loggerOptions } from './logging.js';
 
 const config = loadConfig();
-const app = buildApp({ logger: loggerOptions(config.logLevel) });
+// Never passes a test token issuer: only the test setup may (SR-095).
+const app = buildApp({ logger: loggerOptions(config.logLevel), appEnv: config.appEnv });
 
 try {
   await app.listen({ host: config.host, port: config.port });
