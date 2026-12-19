@@ -1,4 +1,4 @@
-# Security review of the requirements (draft v0.4)
+# Security review of the requirements (draft v0.5)
 
 *Fictional company. Fake data only. Written by the AI security engineer skill on 5 Dec 2026 as a review of `docs/requirements.md` v0.4 (53 functional and 33 non-functional requirements), the architect review (C-01 to C-43), the decisions log (D1 to D14) and the Risk appetite page. These are challenges and proposals, not decisions. Nothing in the requirements, Jira or Confluence has been changed. The founder decides what risk to accept.*
 
@@ -7,6 +7,8 @@
 **Round 2 (14 Dec 2026):** section 16 reviews requirements v0.7, decisions D15 to D20, HLD v2.2, journey J1 and data flows level 0 and DF-1. It adds SC-25 to SC-34, SR-075 to SR-086, AB-15 to AB-18, DQ-12 to DQ-15 and R-12 to R-14, and closes the Q8 part of DQ-10. Sections 1 to 15 are unchanged except DQ-10.
 
 **Round 3 (17 Dec 2026):** section 17 reviews every requirement SR-001 to SR-086 against requirements v0.10, architecture round 4 (C-59 to C-72) and pull request #5. It adds SC-35 to SC-41, SR-087 to SR-094, AB-19 to AB-21, DQ-16 and DQ-17 (accepted 17 Dec 2026), R-15 to R-17 and findings F-01 and F-02, rewords SR-012, SR-013, SR-015, SR-021 and SR-072, and marks SR-063 superseded by SR-086.
+
+**Round 4 (19 Dec 2026, draft v0.5, SCRUM-102):** section 18 applies the founder's rule "design for production, deploy on demand" (approved 19 Dec 2026, to be recorded as C-73 and D25 in SCRUM-101). It lists the controls that must be identical in every deployment profile, adds SC-42 to SC-44, SR-095 and SR-096 (SR-096 rewords SR-067), AB-22, R-18 and a demo release gate. Sections 1 to 17 are unchanged.
 
 **Mode:** 1 (design review and threat model), 2 (security requirements and backlog, for approval) and 5 (AI review of the chatbot). **Stage:** requirements. No code, infrastructure or pipeline exists yet, so there are no findings (F-xx) and nothing here says the product "is secure". It says what was checked, what is missing and what must be true before each slice ships.
 
@@ -661,3 +663,97 @@ R-01 to R-14 are unchanged and still not accepted.
 **To the architect:** show the deletion ledger on DF-2 or a backup page of HLD v2.4, the per-club chain and nightly anchor on DF-2, and the deadline check on DF-3.
 
 **Next role:** DQ-16 and DQ-17 accepted on 17 Dec 2026; the product owner has applied them in v0.10. Next, the product owner redrafts the backlog for one approval.
+
+## 18. Round 4 review (19 Dec 2026): design for production, deploy on demand
+
+*Fictional company for training purposes. Fake data only. Written by the AI security engineer skill (generic, with the Quorum Club secure design layer) for SCRUM-102.* **Status: the founder approved the rule, two demo accounts and keeping CDK on 19 Dec 2026. SR-095 and SR-096 are proposed for the build brief. R-18 is not yet accepted.**
+
+**Mode:** 1 (design review) and 2 (requirements). **Methods:** STRIDE on the new deployment profiles, abuse cases, NIST SSDF (PW.1, PO.5) for configuration parity, OWASP ASVS V14.1 (build and deploy) and CIS Control 4 (secure configuration).
+
+### 18.1 What changed since round 3, and what I checked
+
+**What changed:** the founder set one rule for the whole project (19 Dec 2026):
+- One architecture and one codebase describe the full **production** system.
+- Deployment profiles differ **only by configuration**, using the same infrastructure modules:
+  - **production:** fully designed and documented, checked in the pipeline, not run;
+  - **demo:** the same modules, created before a demonstration and destroyed after, in the D18 test account plus the existing audit account;
+  - **showcase:** a static front end and a recorded walkthrough, always on, with no club data and no sign-in;
+  - **local:** the laptop, free.
+- **Security never differs between profiles.** No "if demo, skip security" code.
+
+**Checked:** `src/config.ts`, `src/app.ts`, `src/server.ts`, `src/logging.ts`, `.env.example`, `docker-compose.yml`, `.github/workflows/ci.yml`, `docs/briefs/slice-1-brief.md`, requirements v0.10 (NFR-017, NFR-033, NFR-036, NFR-038, INF-16) and SR-001 to SR-094 against the rule. Today the code reads `APP_ENV` (local, development, test, production) but **nothing branches on it**, so there is no per-environment security code yet.
+
+**Not checked:** any AWS account or deployed resource (none exist); infrastructure code (none written yet, SCRUM-36).
+
+### 18.2 Challenges (SC-42 to SC-44)
+
+| ID | Affects | What could go wrong (who could see or do what) | Severity | Reference | Separation | Proposed change | Condition to accept |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| SC-42 | Slice 1 brief (test token issuer), SR-010, SR-075 | **The test token issuer could reach a live demo.** The brief refuses it only "whenever the environment is production". A demo deployment is a real, internet-facing site with the same login, so a test issuer there would be a sign-in path that skips Cognito and MFA (AB-22). | High | ASVS V2.1, V14.1; CWE-1188 (insecure default) | An identity path: a forged token for a Harbourside member would bypass the membership lookup's input | Refuse the test issuer at start-up in **every cloud profile** (demo and production). Allow it only in local and test, and wire it in only from the test setup. (SR-095) | A start-up test with `APP_ENV=demo` and the test issuer configured exits before listening |
+| SC-43 | SR-067, NFR-033, D14 | **The demo needs seeded fake clubs, but SR-067 blocks the seed outside local and development.** A blocked seed invites a quick workaround (a manual script, a copied database), which is where real data leaks start (SC-22). | Medium | ISO 27002 8.31, 8.33 | The seed writes both fictional clubs; it must use the same migrations and row rules | Allow the seed in local, development, test and demo; keep refusing production, with no production credentials, and never copy data between profiles. (SR-096) | The seed runs in a demo-like container and refuses in a production-like one |
+| SC-44 | NFR-017, D21, DQ-06, SR-025, SR-089 | **Demo teardown conflicts with locked retention.** Object Lock in compliance mode for 7 years cannot be deleted, so a demo audit bucket in that mode could never be destroyed; teams then turn off the audit copy "for the demo". | Low | NIST SSDF PO.5, CIS 4 | None (fake data) | Keep the audit copy **on** in demo, in the audit account, in Object Lock **governance** mode with 1-day retention; production stays compliance mode, 7 years. Record the difference as accepted risk R-18, not as a change to D21 or DQ-06. | The demo profile file shows governance mode and the audit copy arriving; the production template shows compliance mode |
+
+### 18.3 Controls that must be identical in every profile
+
+These never change between production, demo and local. Showcase holds no club data, no sign-in and no API, so only the edge, secrets and logging rows apply to it.
+
+| Control | Requirements | How parity is checked |
+| --- | --- | --- |
+| Sign-in through Cognito managed login; the app never handles passwords | SR-078, DQ-14 | Same pool settings module in every profile; configuration check |
+| MFA for Treasurers checked on the server; device remembering off | SR-011, SR-087 | Same test in CI; pool configuration check |
+| Identity-only token; membership looked up on every request; `SET LOCAL` club | SR-075, DQ-12 | Isolation suite (SCRUM-14) |
+| Forced row-level security; the app role cannot bypass it | SR-001, SR-088 | Isolation suite, first test |
+| Role checks on the server for every call | SR-005 | Unit and isolation tests |
+| Per-club file folders; short-lived signed links | SR-032, SR-033 | Isolation suite |
+| Encryption in transit and at rest under managed keys | SR-068 | cdk-nag on every profile's template |
+| Append-only history; audit entry in the same transaction; per-club chain; audit copy to the audit account | SR-023, SR-024, SR-025, SR-090 | Grant catalogue test; demo smoke test checks the copy arrives |
+| Least-privilege roles per service and job | SR-027, SR-048, SR-082, SR-088 | Template check on every profile |
+| Secrets only in Secrets Manager or a gitignored local file | SR-064 | Secret scan; template check |
+| Logs with no personal data or club content | SR-059 | Log canary test |
+| Chatbot retrieval filtered by club; at most 5 extracts | SR-039, SR-079, SR-081 | Evaluation suite (slice 4) |
+| Web firewall and rate limits at the edge | SR-056 | Template check |
+| Cross-club alerts to the incident owner | SR-060 | Demo smoke test triggers one |
+
+**What a profile may change:** sizes and counts (instance class, task count, zones), retention periods, removal on teardown, allow-list values, budgets and tags. Each difference is listed with its reason and risk in the Deployment profiles table in `hld.md` v2.5 (SCRUM-101).
+
+### 18.4 Security requirements: new (SR-095, SR-096)
+
+| ID | Requirement | Protects | Priority | Slice | Test that proves it |
+| --- | --- | --- | --- | --- | --- |
+| SR-095 | Security behaviour never depends on the deployment profile. The app reads its environment setting in exactly two places: the seed refusal (SR-096) and the test-issuer refusal. The test token issuer is refused at start-up in every cloud profile (demo and production) and is wired in only from the test setup. Each profile's infrastructure is built from the same modules; the pipeline builds the production and demo templates on every change and checks both against section 18.3. | SR-010, SR-075, SC-42, AB-22 | Must | S1 | A unit test fails if any other code reads the environment setting. A start-up test with `APP_ENV=demo` or `production` and the test issuer set exits before listening. Template checks pass for both profiles |
+| SR-096 | **SR-067 reworded:** the seeding tool runs only when the environment is local, development, test or demo, and refuses whenever the environment is production or any production indicator is present. It has no production credentials. Data is never copied between profiles. | NFR-033, D14, SC-22, SC-43 | Must | S1 | Run in a production-like container: refuses. Run in a demo-like container: loads Northgate and Harbourside with fake members only |
+
+**Reworded:** SR-067 is **superseded by SR-096**. The original row in 8.1 stands as the record.
+
+**Checked and still right as written:** SR-001 to SR-066, SR-068 to SR-094. SR-086's "test account created when needed" is the demo account; its wording stands.
+
+### 18.5 Abuse case (AB-22)
+
+| ID | Actor | What they try | What they gain | Controls |
+| --- | --- | --- | --- | --- |
+| AB-22 | Anyone who finds the live demo site | Presents a token from the test issuer, or finds a "demo mode" switch that skips MFA or the membership lookup | Signed in as any fictional member, including another club's, on an internet-facing site, and a credible story that the design is weaker than claimed | SR-095, SR-075, SR-087 |
+
+### 18.6 Residual risk (addition to section 10)
+
+| ID | Risk | Likelihood | Impact | Controls | Residual | Within tolerance? | Accepted by | Review |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| R-18 | In demo, the audit copy uses Object Lock governance mode (1 day) and backups last 1 day, so the demo account administrator could delete demo audit copies | Low | Low (fake data only, destroyed after each demo) | SR-025, SR-090 unchanged; separate audit account kept in demo; the production template stays compliance mode, 7 years | Low | Inside | Not yet accepted | At each change to the demo profile |
+
+R-01 to R-17 are unchanged and still not accepted.
+
+### 18.7 Release gate addition: before each demo
+
+A demo is deployed only by the founder, for that run. Before the demonstration starts:
+- the pipeline is green on the commit being deployed, including the isolation suite and both template checks (SR-095);
+- the demo smoke test passes against the live site, including a Harbourside request from a Northgate session returning not found and raising the alert (SR-060);
+- after the demonstration, teardown runs and the leftover-resource check finds nothing tagged for the demo (NFR-040, proposed in SCRUM-103).
+
+### 18.8 Hand-offs
+
+**To the product owner (SCRUM-103, requirements v0.11):** NFR-033 follows SR-096; NFR-036 and INF-16 name the test account as the demo account; add SR-095's parity check to the slice 1 gate.
+
+**To the architect (SCRUM-101):** the Deployment profiles table lists only the differences allowed in 18.3, with SC-44's retention difference and R-18.
+
+**To Claude Code (SCRUM-104):** add `demo` to the environment setting, the parity unit test and the test-issuer refusal (SR-095). Slice 1 brief (SCRUM-105): ticket 3 follows SR-096 and the test-issuer note follows SR-095.
+
+**Next role:** the product owner, in SCRUM-103.
