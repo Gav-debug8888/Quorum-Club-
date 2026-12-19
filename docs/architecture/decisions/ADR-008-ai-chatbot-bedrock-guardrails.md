@@ -17,7 +17,7 @@ Members ask questions about their club's rules (FR-024, FR-028, FR-029). The cha
 | Model service | Bedrock; a model API outside AWS | **Bedrock**, called directly by the chat service inside the app: data stays in our AWS account and region (NFR-007) |
 | Knowledge base | pgvector table under row-level security (D17); Bedrock Knowledge Bases | **pgvector**: the club filter is enforced by the database, not by a metadata filter the request supplies |
 | Guardrails | Bedrock Guardrails; only our own checks | **Bedrock Guardrails on the prompt and the answer** (prompt attacks, investment advice, personal data), in addition to our checks |
-| Tools | None; read-only tools; write tools | **Read-only tools** through the same API with the user's own session (SR-038); write actions only after the evaluation suite passes (FR-027) |
+| Tools | None; read-only tools; write tools | **At launch, one read-only tool: retrieval of the club's own rules.** Any later read-only tool (for example minutes or holdings, out of scope for release one) goes through the same API with the user's own session (SR-038). Write actions only after the evaluation suite passes (FR-027) |
 | Conversation records | Store prompts and answers; IDs and counts only | **IDs, counts, guardrail outcomes and refusals only**; no prompt or answer text (DQ-08) |
 
 ## Decision
