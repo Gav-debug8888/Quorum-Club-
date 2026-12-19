@@ -1,8 +1,10 @@
-# Quorum Club data flow diagrams v1.2, 18 Dec 2026
+# Quorum Club data flow diagrams v1.2.1, 19 Dec 2026
 
 *Fictional company for training purposes. Fake data only.*
 
 Diagram file: `data-flows.drawio` (open in draw.io or diagrams.net). Sources: requirements v0.10, decisions D1 to D24 and DQ-12 to DQ-17, HLD v2.4.
+
+v1.2.1: Presentation only (SCRUM-108): one restrained palette (light grey steps, white stores, dark slate outlines, dark slate for where the club is decided), red dashed outlines only for trust boundaries, failure paths as white boxes with a heavier outline, and plain-text labels with no arrow or other symbols. No shape moved; no content, ID or decision changed.
 
 v1.2 adds DF-2 and DF-3 (SCRUM-15, C-72). Level 0 now shows the per-club chains and the deletion ledger in D5.
 

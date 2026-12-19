@@ -1,8 +1,10 @@
-# Quorum Club user journeys v1.2, 19 Dec 2026
+# Quorum Club user journeys v1.2.1, 19 Dec 2026
 
 *Fictional company for training purposes. Fake data only.*
 
 Diagram file: `user-journeys.drawio` (open in draw.io or diagrams.net). Sources: requirements v0.10, decisions D1 to D24 and DQ-12 to DQ-17, HLD v2.4, data flows v1.2.
+
+v1.2.1: Presentation only (SCRUM-108): one restrained palette (light grey steps, white stores, dark slate outlines, dark slate for where the club is decided), red dashed outlines only for trust boundaries, failure paths as white boxes with a heavier outline, and plain-text labels with no arrow or other symbols. No shape moved; no content, ID or decision changed. Swimlanes are plain groupings, not trust boundaries, so they use a light solid outline.
 
 | Page | Journey | Slice | Shows |
 | --- | --- | --- | --- |

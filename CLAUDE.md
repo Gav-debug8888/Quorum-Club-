@@ -17,16 +17,16 @@ One application where members of a small workplace investment club can see their
 Security never differs between profiles. Only `src/environment-guards.ts` may decide anything from `APP_ENV`, and `tests/unit/environment-parity.test.ts` enforces it (SR-095). Never write "if demo, skip a control" code. You write and check infrastructure code; **you never deploy, change or delete cloud resources.** The founder does that, deciding each run separately (`docs/demo/demo-plan.md`).
 
 The specification:
-- `docs/requirements/requirements.md`: requirements v0.9.
-- `docs/security-review.md`: security requirements SR-001 to SR-086, which are part of every build brief.
-- `docs/architecture/`: HLD v2.3, user journeys and data flow diagrams.
+- `docs/requirements/requirements.md`: requirements v0.11.
+- `docs/security-review.md`: security requirements SR-001 to SR-096, which are part of every build brief.
+- `docs/architecture/`: HLD v2.4, user journeys, data flow diagrams and decision records (`decisions/`).
 - Confluence space `QUORUM`: the Decisions log, which records every agreed decision.
 
 Work items live in Jira, project `SCRUM`. If this file disagrees with those documents, the documents win. Flag the difference instead of guessing.
 
 ## Rules you must not break
 
-1. **Tenant isolation is the top priority.**
+1. **Club separation is the top priority.**
    - The verified Cognito token carries identity only. On every request the server resolves the caller's one active membership (club and role) from the token's subject, through a narrow database function that returns only that caller's row, then sets the club with `SET LOCAL` in the same transaction (DQ-12, SR-075). Never read a club ID from a URL, a request body, a header the client sets, a token claim or chatbot input.
    - Every club-owned table has a `club_id` column and a PostgreSQL row-level security policy. The app sets the club for each request's database session, and the app's database user cannot bypass RLS.
    - Files live under per-club S3 prefixes and are served only through short-lived signed URLs for that club.
@@ -84,7 +84,7 @@ Work items live in Jira, project `SCRUM`. If this file disagrees with those docu
 
 ## Stack and commands
 
-Platform (HLD v2.3, decisions D15 to D18 and DQ-12 to DQ-15), AWS London region (eu-west-2):
+Platform (HLD v2.4, decisions D15 to D18 and DQ-12 to DQ-15), AWS London region (eu-west-2):
 - ECS Fargate: one application, with the admin portal as its own service behind the shared load balancer on its own host name
 - RDS PostgreSQL with RLS, single zone until 25 clubs; chatbot rule embeddings in the same database (pgvector) under the same RLS
 - S3 with per-club prefixes
