@@ -1,5 +1,7 @@
 # Quorum Club high-level design (HLD) v2.4.1, 19 Dec 2026
 
+> **Superseded by HLD v3.0** (19 Dec 2026, SCRUM-110): see [`v3/hld.md`](v3/hld.md). This file and `quorum-club-hld.drawio` are kept for history.
+
 Quorum Club is a hypothetical company made up for Project Build Room. Its clubs, customers and data are fictional.
 
 Diagram file: `quorum-club-hld.drawio` (four pages; open in draw.io or diagrams.net).

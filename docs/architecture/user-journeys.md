@@ -1,5 +1,7 @@
 # Quorum Club user journeys v1.2.1, 19 Dec 2026
 
+> **Superseded by user journeys v2.0** (19 Dec 2026, SCRUM-110): see `v3/user-journeys.drawio` and [`v3/hld.md`](v3/hld.md). This file and `user-journeys.drawio` are kept for history.
+
 *Fictional company for training purposes. Fake data only.*
 
 Diagram file: `user-journeys.drawio` (open in draw.io or diagrams.net). Sources: requirements v0.10, decisions D1 to D24 and DQ-12 to DQ-17, HLD v2.4, data flows v1.2.
