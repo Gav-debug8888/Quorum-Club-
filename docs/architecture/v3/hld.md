@@ -9,7 +9,7 @@ Quorum Club is designed for production, built by me, and deployed on demand for 
 | Owner | Enterprise architect (Quorum Club) |
 | Status | Draft for the founder's review; not signed off |
 | Jira | SCRUM-110 (B-092), under SCRUM-101 and epic SCRUM-28 |
-| Sources | Requirements v0.12; decisions D1 to D31; ADR-001 to ADR-013; security review SR-001 to SR-096; threat model v1 (SR-097 to SR-109); architecture review rounds 1 to 5 |
+| Sources | Requirements v0.12; decisions D1 to D31; ADR-001 to ADR-013; security review SR-001 to SR-096; threat model v1 (SR-097 to SR-110); architecture review rounds 1 to 5 |
 | Supersedes | `../hld.md` v2.4.1, `../data-flows.md` v1.2.1, `../user-journeys.md` v1.2.1 (kept for history) |
 
 ## Files in this set
@@ -29,7 +29,7 @@ Quorum Club is designed for production, built by me, and deployed on demand for 
 
 | Version | Date | Change |
 | --- | --- | --- |
-| 3.1 | 21 Dec 2026 | Threat model decisions DQ-18 to DQ-25 ([threat model v1](../../security/2026-12-21_threat-model_v1.md), SCRUM-109): no club or user ID to the chat service; embeddings made by the chat service; off switches; files opened in a Lambda function with no internet route (ADR-013); one-zone Bedrock endpoint. Changed pages: HLD 2 and 3, level 1, DF-5, J5. Other pages keep their v3.0 or v2.0 label. |
+| 3.1 | 21 Dec 2026 | Threat model decisions DQ-18 to DQ-26 ([threat model v1](../../security/2026-12-21_threat-model_v1.md), SCRUM-109): no club or user ID to the chat service; embeddings made by the chat service; off switches; files opened in a Lambda function with no internet route (ADR-013); one-zone Bedrock endpoint; DNS lookups limited to an approved list (SR-110, not drawn). Changed pages: HLD 2 and 3, level 1, DF-5, J5. Other pages keep their v3.0 or v2.0 label. |
 | 3.0 | 19 Dec 2026 | New folder `v3/`. Runtime drawn as public, private and isolated tiers (ADR-012). The chat service is its own internal service in an AI zone with its own trust boundary and no database credentials; the API retrieves the rule extracts (ADR-009, revised). One Bedrock runtime endpoint (ADR-012). Live updates not adopted (ADR-010). Model region proposed, not decided (ADR-011). Deployment profiles drawn (ADR-001). New level 1 data flow, DF-5 (AI assistant, mapped to the OWASP Top 10 for LLM applications) and J5. New catalogues: data entities, boundary crossings, traceability, threat-model handover. |
 | 2.4.1 | 19 Dec 2026 | Presentation standard (SCRUM-108). See `../hld.md`. |
 

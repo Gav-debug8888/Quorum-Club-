@@ -26,6 +26,6 @@ Option A. After a clean malware scan, the queue consumer gives the function a sh
 
 - A Lambda function outside our network has internet access by default, so the build must fail if this one is not in its isolated subnets (SR-102).
 - The S3 gateway endpoint policy must allow only our own buckets; otherwise a hijacked function could write to someone else's.
-- DNS lookups remain a narrow way out (R-22, not yet accepted).
+- DNS lookups would be a narrow way out, so AWS DNS Firewall limits them to an approved list across the private network (DQ-26, SR-110). A missing address breaks something, so the list is tested in the demo account first. Pennies a month at this size.
 - Very large text may exceed what a function can return in one reply. The upload limits (SR-034) are checked against this when slice 3 is built.
 - Rules text also waits for the Treasurer's confirmation before the chatbot uses it (SR-103).

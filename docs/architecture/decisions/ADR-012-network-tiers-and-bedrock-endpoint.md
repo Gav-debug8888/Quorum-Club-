@@ -26,5 +26,5 @@ Three tiers: public (load balancer and NAT gateway only), private (ECS services,
 
 - The endpoint is identical in production and demo (ADR-001, SR-095).
 - SR-099 sets the conditions: only the chat service's role, the chosen models and the Guardrail; no other route to Bedrock for that role; only the chat service's tasks can reach the endpoint.
-- One zone until 25 clubs (DQ-19): if that zone fails the chatbot stops (R-20, not yet accepted).
+- One zone until 25 clubs (DQ-19): if that zone fails the chatbot stops (R-20, accepted by the founder 21 Dec 2026).
 - Production cost estimate rises by about £6 to £7 a month for one zone, inside the £250 ceiling.

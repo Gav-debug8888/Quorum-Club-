@@ -5,7 +5,7 @@
 | Item | Value |
 | --- | --- |
 | Owner | AI security engineer (Quorum Club) |
-| Status | **Draft, not signed off.** See section 14 |
+| Status | **Draft, not signed off.** R-19, R-20 and R-21 accepted by the founder on 21 Dec 2026; the rest is open. See section 14 |
 | Jira | SCRUM-109 (B-091) |
 | Design reviewed | HLD v3.0, updated to v3.1 by this work; DF-5; J5; ADR-001 to ADR-013 |
 | Continues | `docs/security-review.md` (SC-44, SR-096, AB-22, R-18, DQ-17, T-17, F-02 were the last numbers used) |
@@ -132,7 +132,7 @@ Numbers were checked on 21 Dec 2026 against MITRE's published ATLAS data and ATT
 - It takes over the function that opens it (TH-04), then:
   - sends data to the internet. Stopped by no route out. **Weakest branch:** one wrong network setting undoes it (TH-19).
   - sends data to an attacker's own S3 storage through the S3 endpoint. Stopped by an endpoint policy that allows only our buckets (SR-102).
-  - leaks small amounts through DNS lookups. Not fully stopped (R-22).
+  - leaks small amounts through DNS lookups. Limited by an approved list of addresses (SR-110); a very small risk is left (R-22).
   - reaches other clubs' files or the database. Stopped by a link to one file and no database login.
 - It returns poisoned text (TH-07). Made visible by the Treasurer's confirmation (SR-103).
 
@@ -162,6 +162,7 @@ Numbers were checked on 21 Dec 2026 against MITRE's published ATLAS data and ATT
 | DQ-23 | Files are opened in a Lambda function with no internet route (ADR-013) | SC-46, SC-49 |
 | DQ-24 | 5 blocked questions in 10 minutes pauses that member's chatbot for an hour. Starting numbers, to be tuned | TH-06 |
 | DQ-25 | If an extract belongs to another club, the chatbot switches itself off for everyone and phones the incident owner | SC-50 |
+| DQ-26 | AWS DNS Firewall limits lookups in the private network to an approved list. Standard rules only, not Advanced (about $117 a month) | R-22 |
 
 | ID | Challenge | Rating | Outcome |
 | --- | --- | --- | --- |
@@ -174,7 +175,7 @@ Numbers were checked on 21 Dec 2026 against MITRE's published ATLAS data and ATT
 
 ## 10. Security requirements
 
-SR-097 to SR-108 were accepted on 21 Dec 2026, and SR-109 follows DQ-25. All are **Must**, slice 4 unless stated, and **planned**.
+SR-097 to SR-108 were accepted on 21 Dec 2026, SR-109 follows DQ-25, and SR-110 follows DQ-26. All are **Must**, slice 4 unless stated, and **planned**.
 
 | ID | Requirement | Threats | Test that proves it |
 | --- | --- | --- | --- |
@@ -191,6 +192,7 @@ SR-097 to SR-108 were accepted on 21 Dec 2026, and SR-109 follows DQ-25. All are
 | SR-107 | No question, answer or rule text appears in logs, traces, errors or queue messages. | TH-12 | T-06 with planted phrases, including forced errors |
 | SR-108 | The live prompt, Guardrail, model and policy settings match the code. Any difference raises an alert. | TH-17 | T-20: change one by hand in the demo account; alert within a day |
 | SR-109 | Before sending extracts on, the API checks each one's club against the caller's. A mismatch blocks the question, switches the chatbot off for everyone and alerts by phone at any hour. Only an Admin switches it back on. | TH-01, SC-50 | Feed the API a Harbourside extract in a Northgate request: blocked, off, alert within 5 minutes |
+| SR-110 | (slice 3) DNS lookups from the private network succeed only for an approved list of addresses; everything else is blocked and raises an alert. The list is in code. | TH-04, TH-19, R-22, R-12 | T-19: a lookup of an unapproved address from the file-opening function fails and alerts; the app's own flows pass in the demo account with the list on |
 
 ## 11. Tests and findings
 
@@ -211,17 +213,17 @@ T-12 (the evaluation suite) must also cover direct and hidden instructions, othe
 
 ## 12. Residual risks
 
-**None is accepted.** Security does not accept risk; the founder decides in section 14.
+Security does not accept risk; the founder decides in section 14. Accepted so far: R-19, R-20 and R-21.
 
-| ID | Risk | Likelihood | Impact | What is left | Review |
-| --- | --- | --- | --- | --- | --- |
-| R-19 | A dishonest Treasurer confirms misleading rules | Low | Medium | Low to Medium. Affects only their own club, and is logged | Before slice 4 ships |
-| R-20 | The chatbot stops if the endpoint's zone fails | Low | Low | Low. Availability only | At 25 clubs |
-| R-21 | A disputed answer cannot be replayed, because no text is kept | Medium | Low | Low. Extract and model versions are kept | Before slice 4 ships |
-| R-22 | A hijacked file-opening function leaks small amounts of one file through DNS lookups | Low | Medium | Low. One club's one file. AWS DNS Firewall would reduce it, at a cost to be checked | Before slice 3 ships |
+| ID | Risk | Likelihood | Impact | What is left | Accepted | Review |
+| --- | --- | --- | --- | --- | --- | --- |
+| R-19 | A dishonest Treasurer confirms misleading rules | Low | Medium | Low to Medium. Affects only their own club, and is logged | Yes, 21 Dec 2026 | Before slice 4 ships |
+| R-20 | The chatbot stops if the endpoint's zone fails | Low | Low | Low. Availability only | Yes, 21 Dec 2026 | At 25 clubs |
+| R-21 | A disputed answer cannot be replayed, because no text is kept | Medium | Low | Low. Extract and model versions are kept | Yes, 21 Dec 2026 | Before slice 4 ships |
+| R-22 | A hijacked file-opening function leaks small amounts of one file through DNS lookups | Low | Medium | Low now; very low once SR-110 is built and tested, because approved addresses could still be misused | **No.** To be fixed (DQ-26) | Before slice 3 ships |
 
 **Existing risks this changes**
-- **R-02** (one person holds every role) grows: the founder's GitHub login can switch off the protection planned for `main`. Two-factor sign-in is on, as reported by the founder; not checked by security.
+- **R-02** (one person holds every role) grows: the founder's GitHub login can switch off the protection planned for `main`. Two-factor sign-in is on, as reported by the founder; not checked by security. Security recommends deciding on R-02 only after F-03 is closed; then accepting it until 5 Mar 2027, a second person joining, or the first real club, whichever is first.
 - **R-13** (rule text is processed by the model provider) stays open until C-57 is decided.
 
 ## 13. Detection and playbooks
@@ -258,16 +260,16 @@ T-12 (the evaluation suite) must also cover direct and hidden instructions, othe
 | C-57: model and region (ADR-011) | Before slice 4 | Founder |
 | Out-of-hours containment for the rest of the app (SC-50) | Next version of this model | Security, then founder |
 | FR-026 from Should to Must (agreed 21 Dec 2026) | Next requirements version | Product owner |
-| SR-097 to SR-109 into the backlog | Next backlog approval | Product owner |
+| SR-097 to SR-110 into the backlog | Next backlog approval | Product owner |
 
-**Founder's sign-off.** Left blank on purpose.
+**Founder's sign-off.** Blank rows are not decided.
 
 | Item | Accept or reject | Name | Date |
 | --- | --- | --- | --- |
-| R-19 dishonest Treasurer | | | |
-| R-20 one zone | | | |
-| R-21 no answer text kept | | | |
-| R-22 DNS leak from one file | | | |
+| R-19 dishonest Treasurer | Accept, until slice 4 ships | Founder | 21 Dec 2026 |
+| R-20 one zone | Accept, until 25 clubs | Founder | 21 Dec 2026 |
+| R-21 no answer text kept | Accept, until slice 4 ships | Founder | 21 Dec 2026 |
+| R-22 DNS leak from one file | Not accepted: fix with SR-110, then decide on what is left | Founder | 21 Dec 2026 |
 | R-02, as changed above | | | |
 | This threat model, v1 | | | |
 
