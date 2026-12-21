@@ -24,6 +24,7 @@ Option A. One queue per job type (file processing, email, price hold), each with
 
 ## Consequences
 
+- The consumer that reads the queue does not open uploaded files itself; it hands them to a function with no internet route (ADR-013).
 - Messages are encrypted with KMS; queue policies allow only the named producer and consumer roles.
 - Dead-letter messages raise an alert to the incident owner (NFR-034).
 - New isolation tests: a message for a Northgate object never changes Harbourside data.

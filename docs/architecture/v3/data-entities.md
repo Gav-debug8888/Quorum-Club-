@@ -1,8 +1,8 @@
-# Quorum Club data entity catalogue v1.0, 19 Dec 2026
+# Quorum Club data entity catalogue v1.1, 21 Dec 2026
 
 *Fictional company for training purposes. Fake data only.*
 
-Part of HLD v3.0 (SCRUM-110). Every table or store has an owner and a class (NFR-027, SR-009). A table with no class fails review.
+Part of HLD v3.1 (SCRUM-110, updated by SCRUM-109). Every table or store has an owner and a class (NFR-027, SR-009). A table with no class fails review.
 
 **Classes (NFR-027):** public; shared (reference data no club owns); club-private (owned by one club, under forced row rules); personal (identifies a person); staff-only (management data); audit (IDs and hashes only, NFR-029); operational (logs and counters, no club content).
 
@@ -26,9 +26,12 @@ Part of HLD v3.0 (SCRUM-110). Every table or store has an owner and a class (NFR
 | Minutes (versions, metadata) | Club-private | Database and S3 | Yes; S3 by club prefix | Treasurer | Club life, then NFR-008 | FR-021, FR-022, FR-053 |
 | Minutes extracted text (search) | Club-private | Database | Yes | Extraction consumer | Same as the minutes version | FR-022, SR-035, SR-083 |
 | Rules document (versions) | Club-private | Database and S3 | Yes; S3 by club prefix | Treasurer | Club life, then NFR-008 | FR-024, FR-053 |
-| Rule extracts and embeddings | Club-private | Database (pgvector) | Yes | Embedding task (G-2 in `hld.md`) | Replaced with each rules version; **open RQ-2** for old versions | SR-079, SR-080, D17 |
+| Rule extracts and embeddings | Club-private | Database (pgvector) | Yes | Upload job, with numbers made by the chat service and the model version stored (DQ-21, SR-101) | Replaced with each rules version; **open RQ-2** for old versions | SR-079, SR-080, D17 |
 | Trade document | Club-private | S3 | By club prefix | Treasurer | Same as its trade | FR-012 |
 | Chat question and answer | Not stored | None | Not applicable | Not applicable | Not stored (SR-047, DQ-08) | FR-025 |
+| Chat answer record (extract IDs, rules, model and Guardrail result; no text) | Operational | Database | Yes | API | **Open RQ-9** | SR-106 |
+| Chatbot off switches | Staff-only | Database | Per club, plus one for everyone | Admin; automatic on a club mismatch | Kept; each change audited | SR-100, SR-109 |
+| Rules text confirmation | Club-private | Database | Yes | Treasurer | Same as the rules version | SR-103 |
 | Chat usage counts | Operational | Database | Yes (per club and user counts) | API | **Open RQ-3** | FR-029, NFR-016 |
 | Export file | Club-private | S3, short-lived | By club prefix | Export job | Link lasts 15 minutes or less; **open RQ-4** for the file | FR-040 |
 | Asset list | Shared | Database | No | Admin | Kept | FR-045 |
@@ -60,3 +63,4 @@ Each needs a number, an owner and a test before the slice that builds it. The pr
 | RQ-6 | How long is a revoked partner key hash kept? | 7 years with the audit trail, so past requests can be traced. | Later (partner feed) |
 | RQ-7 | How long are event counters kept? | 24 months, enough for goal reporting (FR-047). | Slice 2 |
 | RQ-8 | How long are operational logs kept? | 30 days in production, 1 day in demo. | Slice 1 |
+| RQ-9 | How long are chat answer records kept? | 90 days, enough to look into a disputed answer. | Slice 4 |

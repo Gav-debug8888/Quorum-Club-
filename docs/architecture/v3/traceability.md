@@ -1,8 +1,8 @@
-# Quorum Club traceability v1.0, 19 Dec 2026
+# Quorum Club traceability v1.1, 21 Dec 2026
 
 *Fictional company for training purposes. Fake data only.*
 
-Part of HLD v3.0 (SCRUM-110). Each requirement group maps to the component that delivers it, the diagram that shows it, the decision behind it and the test that will prove it. "Planned" means the test is named in the security review or backlog but does not exist yet.
+Part of HLD v3.1 (SCRUM-110, updated by SCRUM-109). Each requirement group maps to the component that delivers it, the diagram that shows it, the decision behind it and the test that will prove it. "Planned" means the test is named in the security review or backlog but does not exist yet.
 
 Diagram references: HLD p1 to p5 (`hld.drawio`), L0, L1, DF-1 to DF-5 (`data-flows.drawio`), J1 to J5 (`user-journeys.drawio`).
 
@@ -13,8 +13,8 @@ Diagram references: HLD p1 to p5 (`hld.drawio`), L0, L1, DF-1 to DF-5 (`data-flo
 | FR-006 to FR-009, FR-044 (holdings) | Website and API, database | HLD p2; DF-2 | ADR-007, ADR-010 (refresh with "as of" time) | Holdings calculated from trades; "as of" time shown | Planned (slice 2) |
 | FR-010 to FR-013, FR-052, NFR-004, NFR-024 (trades and audit) | Website and API, database, audit account | DF-2; J2 | ADR-007, D18 | Insert-only grants; trade and audit entry commit together; per-club chain (SR-023, SR-024, SR-090) | Planned (slice 2) |
 | FR-014 to FR-020, FR-043 (proposals and voting) | Website and API, scheduler, internal jobs | DF-3; J3 | ADR-006, D20 | Database refuses a late vote (SR-092); close job run twice gives one result | Planned (slice 2) |
-| FR-021 to FR-024, FR-053 (minutes and rules) | Website and API, S3, queue consumers | HLD p2, p3; L1 | ADR-004, D6 | Upload checks and scan before use (SR-083); signed link for one club (SR-032) | Planned (slice 3) |
-| FR-025 to FR-029, NFR-016, NFR-022, NFR-026 (AI assistant) | Chat service, Bedrock endpoint, Bedrock | HLD p1 to p3; L0, L1, DF-5; J5 | ADR-008, ADR-009, ADR-011, ADR-012, D27, D28 | Evaluation suite (SR-081): injection, other-club, advice, extraction; Harbourside rules never returned (SR-079); limits before the model call | Planned (slice 4); G-2 to G-5 open |
+| FR-021 to FR-024, FR-053 (minutes and rules) | Website and API, S3, queue consumers | HLD p2, p3; L1 | ADR-004, ADR-013, D6 | Upload checks and scan before use (SR-083); files opened with no internet route (SR-102); signed link for one club (SR-032) | Planned (slice 3) |
+| FR-025 to FR-029, NFR-016, NFR-022, NFR-026 (AI assistant) | Chat service, Bedrock endpoint, Bedrock | HLD p1 to p3; L0, L1, DF-5; J5 | ADR-008, ADR-009, ADR-011, ADR-012, D27, D28 | Evaluation suite (SR-081): injection, other-club, advice, extraction; Harbourside rules never returned (SR-079); limits before the model call; SR-097 to SR-109 tests in the threat model | Planned (slice 4); C-57 open |
 | FR-030 to FR-034, FR-046, NFR-023, NFR-030 (admin portal and staff access) | Admin portal, staff user pool | HLD p2; L1 | D6, D23, DQ-15 | Staff read without a grant refused (SR-019, SR-020); admin cannot edit records (FR-032) | Planned (slice 3) |
 | FR-035 to FR-038, FR-045, FR-049 (price feed) | API Gateway, price intake | HLD p2; L0, L1 | ADR-003 | No club data in any partner response (SR-051); moves over 20% held | Planned (later) |
 | FR-039 (notifications) | Queue consumers, SES | L1 | ADR-004, D23 | Each email from one club's data only | Open (BX-16) |

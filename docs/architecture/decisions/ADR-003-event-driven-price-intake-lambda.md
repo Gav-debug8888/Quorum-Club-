@@ -25,4 +25,4 @@ Option A. One Lambda function, called only through API Gateway with per-partner 
 ## Consequences
 
 - The function's role can insert prices and send to one queue, nothing else.
-- This is the only Lambda function in the design; new ones need an ADR.
+- This was the only Lambda function in the design; new ones need an ADR. ADR-013 adds a second, for opening uploaded files.
