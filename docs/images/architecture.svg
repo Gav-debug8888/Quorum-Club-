@@ -14,7 +14,7 @@
 <rect x="24" y="114" width="714" height="96" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
 <text x="36" y="134" font-size="13" font-weight="600" fill="#dc2626">Edge</text>
 <rect x="24" y="248" width="952" height="96" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
-<text x="36" y="268" font-size="13" font-weight="600" fill="#dc2626">Application, private network</text>
+<text x="156" y="268" font-size="13" font-weight="600" fill="#dc2626">Application, private network</text>
 <rect x="24" y="382" width="238" height="206" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
 <text x="36" y="402" font-size="13" font-weight="600" fill="#dc2626">AI zone</text>
 <rect x="274" y="382" width="702" height="96" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
