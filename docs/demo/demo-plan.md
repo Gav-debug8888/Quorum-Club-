@@ -39,7 +39,7 @@ What demo may change, and the risk accepted, are listed in the Deployment profil
 | --- | --- |
 | The pipeline is green on the commit to be shown: lint, typecheck, unit tests, the isolation suite, secret scan, dependency audit and SBOM. | The CI run for that commit |
 | The production and demo templates both synthesise and pass their checks (SR-095). | The template check step in CI |
-| The parity test passes: no code changes behaviour by environment (`tests/unit/environment-parity.test.ts`). | `tests/unit/environment-parity.test.ts` in the CI run |
+| The parity test passes: no code changes behaviour by environment (`app/tests/unit/environment-parity.test.ts`). | `app/tests/unit/environment-parity.test.ts` in the CI run |
 | The £50 AWS Budget and its 80% and 100% alerts exist, and nothing is left from the last demo (NFR-017, NFR-040). | The Budgets page; the leftover-resource check output |
 | The cost estimate for the day is written down (about £6 to £8 a day for the demo profile, to be confirmed when the CDK code exists). | The estimate recorded in the demo notes |
 | The fallback video plays from the showcase page, and the showcase page loads. | Played once from the showcase page |
@@ -106,4 +106,4 @@ The audit copies in the audit account use Object Lock governance mode with 1-day
 
 - Security: `docs/security-review.md` section 18 (SR-095, SR-096, the demo release gate in 18.7).
 - Requirements: NFR-017, NFR-033, NFR-036, NFR-040 and INF-16 in `docs/requirements/requirements.md` v0.11.
-- Code guard: `src/environment-guards.ts` and the parity test (SCRUM-104).
+- Code guard: `app/src/environment-guards.ts` and the parity test (SCRUM-104).

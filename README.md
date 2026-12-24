@@ -288,10 +288,12 @@ Source: [requirements](docs/requirements/requirements.md) and [tables](docs/requ
 
 ```text
 .
-├── src/                    Application (TypeScript, Fastify)
-├── tests/
-│   ├── unit/               Vitest unit tests
-│   └── isolation/          Northgate versus Harbourside tests on real PostgreSQL
+├── app/                    The application: run every command from here
+│   ├── src/                TypeScript, Fastify
+│   ├── tests/unit/         Vitest unit tests
+│   ├── tests/isolation/    Northgate versus Harbourside tests on real PostgreSQL
+│   ├── scripts/            Secret scan
+│   └── docker-compose.yml  Local PostgreSQL
 ├── docs/
 │   ├── requirements/       Requirements and tables
 │   ├── architecture/       HLD, journeys, data flows (draw.io), architecture review
@@ -300,15 +302,17 @@ Source: [requirements](docs/requirements/requirements.md) and [tables](docs/requ
 │   ├── security/           Threat model of the AI assistant path, SR-097 to SR-110
 │   ├── briefs/             Build briefs for the coding agent
 │   ├── backlog/            Backlog drafts
+│   ├── agent/              Instructions for the planning agent
 │   └── demo/               Demo plan
-├── .github/workflows/      CI pipeline
-├── docker-compose.yml      Local PostgreSQL
+├── .github/                CI pipeline (GitHub needs it here)
+├── .claude/                Project skills (Claude Code needs it here)
 └── CLAUDE.md               Rules for the coding agent and commands
 ```
 
 Run locally (Node.js 22 and Docker):
 
 ```bash
+cd app
 cp .env.example .env
 npm ci
 npm run db:up

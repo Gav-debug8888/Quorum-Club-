@@ -24,7 +24,7 @@ Option A. Four profiles: **production** (documented and checked in CI, not run),
 
 ## Consequences
 
-- Code reads the environment in exactly two guards (`src/environment-guards.ts`); a unit test enforces it.
+- Code reads the environment in exactly two guards (`app/src/environment-guards.ts`); a unit test enforces it.
 - CI builds and checks both the production and demo templates.
 - Demo audit copies use Object Lock governance mode with 1-day retention (R-18, accepted risk pending).
 - Costs: about £2 to £5 a month idle, plus about £6 to £8 a day while the demo is up (estimate; confirmed when the CDK code exists).

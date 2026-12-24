@@ -14,7 +14,7 @@ One application where members of a small workplace investment club can see their
 - **showcase:** a static page and a recorded walkthrough; always on, no sign-in, no club data
 - **local:** the laptop
 
-Security never differs between profiles. Only `src/environment-guards.ts` may decide anything from `APP_ENV`, and `tests/unit/environment-parity.test.ts` enforces it (SR-095). Never write "if demo, skip a control" code. You write and check infrastructure code; **you never deploy, change or delete cloud resources.** The founder does that, deciding each run separately (`docs/demo/demo-plan.md`).
+Security never differs between profiles. Only `app/src/environment-guards.ts` may decide anything from `APP_ENV`, and `app/tests/unit/environment-parity.test.ts` enforces it (SR-095). Never write "if demo, skip a control" code. You write and check infrastructure code; **you never deploy, change or delete cloud resources.** The founder does that, deciding each run separately (`docs/demo/demo-plan.md`).
 
 The specification:
 - `docs/requirements/requirements.md`: requirements v0.11.
@@ -105,7 +105,7 @@ Application stack (decision D16), use it and nothing else without a recorded dec
 - AWS CDK in TypeScript for infrastructure
 - Local development uses PostgreSQL in Docker and a development Cognito user pool
 
-Keep the commands below current (Node.js 22, see `.nvmrc`):
+The application lives in `app/`. Run every command below from there. Keep the repository root to `app/`, `docs/`, `CLAUDE.md`, `README.md` and the dot files that GitHub, git and Claude Code need there. Keep the commands current (Node.js 22, see `app/.nvmrc`):
 
 ```bash
 # first time:         cp .env.example .env   (then choose a local-only POSTGRES_PASSWORD and set DATABASE_URL)

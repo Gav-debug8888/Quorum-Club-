@@ -22,7 +22,7 @@ Diagram references: HLD p1 to p5 (`hld.drawio`), L0, L1, DF-1 to DF-5 (`data-flo
 | NFR-005, NFR-029, NFR-034 (audit content and detection) | All services, audit account | HLD p2, p4; DF-2 | D18 | No names, emails or free text in audit entries; cross-club alarm within 5 minutes | Planned |
 | NFR-007 (UK or EU data, no training) | Bedrock, endpoint | HLD p1, p2 | ADR-011 (proposed) | Model ID and region pinned in configuration; invocation logging off (SR-084) | Planned; C-57 open |
 | NFR-017, NFR-040 (cost, tags, teardown) | All, through CDK | HLD p4, p5 | ADR-001 | Budget alerts; leftover check after teardown | Planned |
-| SR-095 (same security in every profile) | Environment guards, CDK | HLD p5 | ADR-001 | `tests/unit/environment-parity.test.ts` | Exists |
+| SR-095 (same security in every profile) | Environment guards, CDK | HLD p5 | ADR-001 | `app/tests/unit/environment-parity.test.ts` | Exists |
 | NFR-015 (quality and delivery) | CI | HLD p4 | D16 | `.github/workflows/ci.yml`: lint, typecheck, unit, isolation, secret scan, dependency audit, SBOM | Exists |
 
 ## Requirements with no diagram yet
