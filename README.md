@@ -36,68 +36,9 @@ Staff use a separate admin portal.
 
 ## Architecture
 
-One application on AWS in London. Red dashed outlines are trust boundaries. Full design: [HLD v3.1](docs/architecture/v3/hld.md) and [decision records](docs/architecture/decisions/).
+The planned design: one application on AWS in London. Red dashed lines are trust boundaries. Full design: [HLD v3.1](docs/architecture/v3/hld.md) and [decision records](docs/architecture/decisions/).
 
-```mermaid
-%%{init: {"theme": "base", "flowchart": {"nodeSpacing": 30, "rankSpacing": 45, "wrappingWidth": 400}, "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "fontSize": "14px", "primaryColor": "#f1f5f9", "primaryTextColor": "#0f172a", "primaryBorderColor": "#334155", "lineColor": "#64748b", "clusterBkg": "transparent", "clusterBorder": "#dc2626", "titleColor": "#dc2626", "edgeLabelBackground": "#f1f5f9"}}}%%
-flowchart TB
-    member["Members and Treasurers"]
-    staff["Admin and Auditor"]
-    partner["Partner price feed"]
-
-    subgraph edge["Edge"]
-        direction LR
-        cognito["Cognito<br/>members and staff pools"]
-        cfm["CloudFront and WAF<br/>member site"]
-        cfa["CloudFront and WAF<br/>admin, IP allow-list"]
-        apigw["API Gateway<br/>Lambda price intake"]
-    end
-
-    subgraph app["Private subnets: ECS Fargate"]
-        direction LR
-        web["Member app and API"]
-        chat["Chat service"]
-        admin["Admin portal"]
-        jobs["Scheduled and<br/>queued jobs"]
-    end
-
-    subgraph ai["AI zone&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-        direction LR
-        guard["Bedrock Guardrails"]
-        model["Bedrock model"]
-    end
-
-    subgraph data["Data tier: club separation"]
-        direction LR
-        db[("PostgreSQL<br/>forced row-level security")]
-        s3[("S3<br/>per-club prefixes")]
-        sqs["SQS queues"]
-    end
-
-    subgraph audit["Audit account&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;"]
-        lock[("S3 Object Lock<br/>audit copy")]
-    end
-
-    member -. sign-in .-> cognito
-    member --> cfm --> web
-    staff --> cfa --> admin
-    partner --> apigw --> sqs
-    web --> chat --> guard --> model
-    web --> data
-    admin --> data
-    jobs --> data
-    db -. audit events .-> lock
-
-    classDef node fill:#f1f5f9,stroke:#334155,color:#0f172a
-    classDef store fill:#ffffff,stroke:#334155,color:#0f172a
-    class member,staff,partner,cognito,cfm,cfa,apigw,web,chat,admin,jobs,sqs,guard,model node
-    class db,s3,lock store
-    style edge fill:none,stroke:#dc2626,stroke-dasharray:6 4,color:#dc2626
-    style app fill:none,stroke:#dc2626,stroke-dasharray:6 4,color:#dc2626
-    style data fill:none,stroke:#dc2626,stroke-dasharray:6 4,color:#dc2626
-    style ai fill:none,stroke:#dc2626,stroke-dasharray:6 4,color:#dc2626
-    style audit fill:none,stroke:#dc2626,stroke-dasharray:6 4,color:#dc2626
-```
+![Architecture on AWS: users reach the application through the edge; the application uses a separate AI zone and data tier, with an audit copy in its own account](docs/images/architecture.svg)
 
 ## Security by design
 
@@ -115,23 +56,14 @@ These are the main design controls. Each has a named test that must pass before 
 
 ### Example: a request for another club's data
 
-```mermaid
-%%{init: {"theme": "base", "sequence": {"actorMargin": 40, "width": 140, "boxMargin": 8, "messageMargin": 32, "mirrorActors": false}, "themeVariables": {"fontFamily": "Helvetica, Arial, sans-serif", "fontSize": "14px", "actorBkg": "#f1f5f9", "actorBorder": "#334155", "actorTextColor": "#0f172a", "actorLineColor": "#64748b", "signalColor": "#64748b", "signalTextColor": "#64748b", "noteBkgColor": "#f1f5f9", "noteBorderColor": "#334155", "noteTextColor": "#0f172a", "labelBoxBkgColor": "#f1f5f9", "labelBoxBorderColor": "#334155", "labelTextColor": "#0f172a", "loopTextColor": "#64748b", "activationBkgColor": "#e2e8f0", "activationBorderColor": "#334155"}}}%%
-sequenceDiagram
-    autonumber
-    participant Sam as Sam (Member, Northgate)
-    participant API as Member app and API
-    participant DB as PostgreSQL
-    participant Audit as Audit trail and alert
-    Sam->>API: Open a Harbourside holding by its ID
-    API->>API: Verify the token (identity only)
-    API->>DB: Look up Sam's membership
-    DB-->>API: Northgate, Member
-    API->>DB: SET LOCAL club = Northgate, then read the holding
-    DB-->>API: No row (row-level security)
-    API->>Audit: Security event with IDs only, raise an alert
-    API-->>Sam: 404 Not found, same as a missing record
-```
+Sam belongs to Northgate and tries to open a Harbourside holding by its ID.
+
+1. The API verifies Sam's token, which proves identity only.
+2. It looks up Sam's one active membership: Northgate, Member.
+3. It sets the club to Northgate for that database transaction, then asks for the holding.
+4. Row-level security returns no row, because the holding belongs to Harbourside.
+5. The API records a security event, using IDs only, and raises an alert.
+6. Sam sees "not found", exactly as for a record that does not exist.
 
 ## Technology
 

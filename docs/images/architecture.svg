@@ -1,0 +1,77 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 632" font-family="Helvetica, Arial, sans-serif" role="img" aria-label="Quorum Club architecture on AWS"><title>Quorum Club architecture on AWS</title><defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#475569"/></marker></defs><rect width="1000" height="632" fill="#ffffff"/>
+<rect x="36" y="20" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="143.0" y="44" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Members, Treasurers</text>
+<text x="143.0" y="63" font-size="13" fill="#0f172a" text-anchor="middle">browser</text>
+<rect x="274" y="20" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="381.0" y="44" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Admin, Auditor</text>
+<text x="381.0" y="63" font-size="13" fill="#0f172a" text-anchor="middle">staff devices</text>
+<rect x="512" y="20" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="619.0" y="44" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Partner price feed</text>
+<text x="619.0" y="63" font-size="13" fill="#0f172a" text-anchor="middle">prices in only</text>
+<rect x="750" y="20" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="857.0" y="44" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Amazon Cognito</text>
+<text x="857.0" y="63" font-size="13" fill="#0f172a" text-anchor="middle">member and staff sign-in</text>
+<rect x="24" y="114" width="714" height="96" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="36" y="134" font-size="13" font-weight="600" fill="#dc2626">Edge</text>
+<rect x="24" y="248" width="952" height="96" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="36" y="268" font-size="13" font-weight="600" fill="#dc2626">Application, private network</text>
+<rect x="24" y="382" width="238" height="206" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="36" y="402" font-size="13" font-weight="600" fill="#dc2626">AI zone</text>
+<rect x="274" y="382" width="702" height="96" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="286" y="402" font-size="13" font-weight="600" fill="#dc2626">Data</text>
+<rect x="274" y="516" width="702" height="96" rx="6" fill="none" stroke="#dc2626" stroke-width="1.5" stroke-dasharray="8 4"/>
+<text x="286" y="536" font-size="13" font-weight="600" fill="#dc2626">Separate audit account</text>
+<path d="M143.0 76 V139" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M143.0 198 V273" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M381.0 76 V139" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M381.0 198 V273" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M619.0 76 V139" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M619.0 198 V273" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M857.0 198 V273" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="36" y="142" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="143.0" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">CloudFront and WAF</text>
+<text x="143.0" y="185" font-size="13" fill="#0f172a" text-anchor="middle">member website</text>
+<rect x="274" y="142" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="381.0" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">CloudFront and WAF</text>
+<text x="381.0" y="185" font-size="13" fill="#0f172a" text-anchor="middle">admin portal, IP allow-list</text>
+<rect x="512" y="142" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="619.0" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">API Gateway</text>
+<text x="619.0" y="185" font-size="13" fill="#0f172a" text-anchor="middle">keys and rate limits</text>
+<rect x="750" y="142" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="857.0" y="166" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">EventBridge Scheduler</text>
+<text x="857.0" y="185" font-size="13" fill="#0f172a" text-anchor="middle">starts timed jobs</text>
+<rect x="36" y="276" width="214" height="56" rx="6" fill="#334155" stroke="#334155" stroke-width="1.5"/>
+<text x="143.0" y="300" font-size="15" font-weight="600" fill="#ffffff" text-anchor="middle">Website and API</text>
+<text x="143.0" y="319" font-size="13" fill="#ffffff" text-anchor="middle">decides the club</text>
+<rect x="274" y="276" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="381.0" y="300" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Admin portal</text>
+<text x="381.0" y="319" font-size="13" fill="#0f172a" text-anchor="middle">separate service</text>
+<rect x="512" y="276" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="619.0" y="300" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Price intake</text>
+<text x="619.0" y="319" font-size="13" fill="#0f172a" text-anchor="middle">Lambda function</text>
+<rect x="750" y="276" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="857.0" y="300" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Background jobs</text>
+<text x="857.0" y="319" font-size="13" fill="#0f172a" text-anchor="middle">votes, files, email</text>
+<path d="M110 332 V407" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M225 332 V363 H310 V379" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M381.0 332 V379" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M619.0 332 V379" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<path d="M857.0 332 V379" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="36" y="410" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="143.0" y="434" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Chat service</text>
+<text x="143.0" y="453" font-size="13" fill="#0f172a" text-anchor="middle">no database access</text>
+<path d="M143 466 V517" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)"/>
+<rect x="36" y="520" width="214" height="56" rx="6" fill="#f1f5f9" stroke="#334155" stroke-width="1.5"/>
+<text x="143.0" y="544" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Amazon Bedrock</text>
+<text x="143.0" y="563" font-size="13" fill="#0f172a" text-anchor="middle">model and Guardrails</text>
+<rect x="286" y="410" width="428" height="56" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="500.0" y="434" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">PostgreSQL</text>
+<text x="500.0" y="453" font-size="13" fill="#0f172a" text-anchor="middle">row-level security on every club table</text>
+<rect x="750" y="410" width="214" height="56" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="857.0" y="434" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Amazon S3</text>
+<text x="857.0" y="453" font-size="13" fill="#0f172a" text-anchor="middle">files, one prefix per club</text>
+<path d="M500 466 V541" fill="none" stroke="#475569" stroke-width="1.5" marker-end="url(#a)" stroke-dasharray="5 4"/>
+<rect x="286" y="544" width="678" height="56" rx="6" fill="#ffffff" stroke="#334155" stroke-width="1.5"/>
+<text x="625.0" y="568" font-size="15" font-weight="600" fill="#0f172a" text-anchor="middle">Locked audit copy</text>
+<text x="625.0" y="587" font-size="13" fill="#0f172a" text-anchor="middle">S3 Object Lock, cannot be changed or deleted</text>
+</svg>
