@@ -86,7 +86,7 @@ One application on AWS in London (eu-west-2), in one VPC across two zones.
 | Who deploys | The founder, at a real launch only | The founder, deciding each run | The founder | The founder |
 | Cost (estimate) | About £165 to £230 a month | £2 to £5 a month idle, £6 to £8 a day while up | Pence | None |
 
-A profile may change only sizes, counts, retention, removal on teardown, allow-list values, budgets and tags (ADR-001). The code reads the profile only in `src/environment-guards.ts`, enforced by `tests/unit/environment-parity.test.ts` (SR-095).
+A profile may change only sizes, counts, retention, removal on teardown, allow-list values, budgets and tags (ADR-001). The code reads the profile only in `app/src/environment-guards.ts`, enforced by `app/tests/unit/environment-parity.test.ts` (SR-095).
 
 ## Diagram pages
 

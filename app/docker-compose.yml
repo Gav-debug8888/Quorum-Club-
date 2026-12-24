@@ -1,5 +1,8 @@
 # Local development and CI database only. Fake data only.
 # Values come from .env (gitignored); see .env.example.
+# Fixed name, so the local database does not depend on the folder name.
+name: quorum-club
+
 services:
   postgres:
     image: postgres:16-alpine

@@ -10,6 +10,8 @@
 
 **Round 4 (19 Dec 2026, draft v0.5, SCRUM-102):** section 18 applies the founder's rule "design for production, deploy on demand" (approved 19 Dec 2026, to be recorded as C-73 and D25 in SCRUM-101). It lists the controls that must be identical in every deployment profile, adds SC-42 to SC-44, SR-095 and SR-096 (SR-096 rewords SR-067), AB-22, R-18 and a demo release gate. Sections 1 to 17 are unchanged.
 
+**Paths (24 Dec 2026):** the application moved into `app/`. Findings below keep the paths they were written with, so `src/app.ts` is now `app/src/app.ts`.
+
 **Threat model v1 (21 Dec 2026, SCRUM-109):** `docs/security/2026-12-21_threat-model_v1.md` models the AI assistant path. It adds SC-45 to SC-50, SR-097 to SR-110, DQ-18 to DQ-26, AB-23 to AB-27, T-18 to T-21, R-19 to R-22 and finding F-03, and SR-102 replaces the database and prefix wording in SR-034 and SR-083. The rows below are unchanged. Numbering continues from there.
 
 **Presentation pass (19 Dec 2026, SCRUM-108):** "tenancy" and "tenant" reworded to "club separation" in SC-11, SR-039, SR-053, DQ-03, T-17, the E1 backlog rows and section 14. No requirement, ID or decision changed.
