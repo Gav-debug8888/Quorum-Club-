@@ -116,6 +116,7 @@ One platform per kind of workload, each with a decision record.
 | Website, API and admin portal | TypeScript, Node.js, Fastify, server-rendered pages on ECS Fargate | One application, no servers or cluster to run; EKS considered and rejected | [ADR-002](docs/architecture/decisions/ADR-002-container-platform-ecs-fargate.md) |
 | Partner price intake | API Gateway and one Lambda function | Event-driven, a few calls a day, kept apart from club data | [ADR-003](docs/architecture/decisions/ADR-003-event-driven-price-intake-lambda.md) |
 | Asynchronous work | Amazon SQS with dead-letter queues | File scan and extraction, email and held prices retry safely outside requests | [ADR-004](docs/architecture/decisions/ADR-004-asynchronous-work-sqs.md) |
+| Opening uploaded files | One Lambda function with no internet route | A hostile file cannot send data out or reach the database | [ADR-013](docs/architecture/decisions/ADR-013-file-opening-lambda-no-internet.md) |
 | Scheduled jobs | EventBridge Scheduler starting internal tasks | Vote deadlines in UK time; never a public route | [ADR-006](docs/architecture/decisions/ADR-006-scheduled-jobs-eventbridge-scheduler.md) |
 | Data | RDS PostgreSQL 16 with forced row-level security and pgvector | Club separation enforced by the database | [ADR-007](docs/architecture/decisions/ADR-007-relational-database-postgresql-rls.md) |
 | Files | S3 with per-club prefixes and short-lived signed links | Minutes and rules stay inside their club | HLD |
@@ -141,7 +142,7 @@ No stream is used: no requirement needs one ([ADR-005](docs/architecture/decisio
 | Same security in every environment | Only one module may read the environment; a unit test fails the build otherwise | SR-095 |
 | Supply chain | Secret scan of full history, pinned actions, dependency audit, SBOM on every change | SR-064, SR-065 |
 
-Full list: [security review](docs/security-review.md) (SR-001 to SR-096).
+Full list: [security review](docs/security-review.md) (SR-001 to SR-096) and [threat model v1](docs/security/2026-12-21_threat-model_v1.md) (AI assistant path, SR-097 to SR-110). These are design controls; the chatbot is not built yet.
 
 ## Key flows
 
@@ -265,7 +266,7 @@ flowchart LR
 | Non-functional | 40 (NFR-001 to NFR-040) | NFR-019 club separation tested on every change; NFR-017 £250 a month modelled cost |
 | Infrastructure needs | 21 (INF-01 to INF-21) | INF-08 one managed scheduler starting internal jobs |
 | Security and privacy | 96 (SR-001 to SR-096) | SR-075 membership resolved on every request; SR-095 security identical in every profile |
-| Decisions | D1 to D28, DQ-01 to DQ-17, ADR-001 to ADR-008 | D25 design for production, deploy on demand |
+| Decisions | D1 to D31, DQ-01 to DQ-26, ADR-001 to ADR-013 | D25 design for production, deploy on demand |
 
 Source: [requirements](docs/requirements/requirements.md) and [tables](docs/requirements/requirements-tables.md).
 
@@ -294,8 +295,9 @@ Source: [requirements](docs/requirements/requirements.md) and [tables](docs/requ
 ├── docs/
 │   ├── requirements/       Requirements and tables
 │   ├── architecture/       HLD, journeys, data flows (draw.io), architecture review
-│   │   └── decisions/      ADR-001 to ADR-008
-│   ├── security-review.md  Threat model, SR-001 to SR-096, release gates
+│   │   └── decisions/      ADR-001 to ADR-013
+│   ├── security-review.md  Security review, SR-001 to SR-096, release gates
+│   ├── security/           Threat model of the AI assistant path, SR-097 to SR-110
 │   ├── briefs/             Build briefs for the coding agent
 │   ├── backlog/            Backlog drafts
 │   └── demo/               Demo plan

@@ -2,6 +2,8 @@
 
 *Fictional company for training purposes. Fake data only.*
 
+**Answered, 21 Dec 2026:** the AI path is modelled in the [threat model v1](../../security/2026-12-21_threat-model_v1.md), and G-2 to G-5 are decided (DQ-18 to DQ-26). This page is kept as the record of what was handed over. Section 4 is still to be modelled.
+
 From the enterprise architect to security, as input for the threat model (SCRUM-109). This is not a threat model: it lists the elements, boundaries and open design questions to model, AI path first. Nothing here is rated or marked met.
 
 ## 1. Scope to model first: the AI assistant path

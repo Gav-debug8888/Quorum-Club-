@@ -2,7 +2,7 @@
 
 *Fictional company for training purposes. Fake data only. Written by the enterprise architect skill for SCRUM-101 on 19 Dec 2026.*
 
-**Status:** Accepted by the founder, 19 Dec 2026 (D31, C-78). Changes part of DQ-13, a security decision, so security confirms it in the threat model (SCRUM-109).
+**Status:** Accepted by the founder, 19 Dec 2026 (D31, C-78). Changes part of DQ-13, a security decision, which security and the founder confirmed in the threat model on 21 Dec 2026 (DQ-19, SR-099), with the endpoint in one zone until 25 clubs.
 
 **Requirements served:** NFR-007, NFR-017, INF-11, SR-068, DQ-13, P4
 
@@ -25,5 +25,6 @@ Three tiers: public (load balancer and NAT gateway only), private (ECS services,
 ## Consequences
 
 - The endpoint is identical in production and demo (ADR-001, SR-095).
-- Security to confirm the DQ-13 change and add a requirement that the chat service's security group reaches Bedrock only through the endpoint.
-- Production cost estimate rises by about £6 to £14 a month, inside the £250 ceiling.
+- SR-099 sets the conditions: only the chat service's role, the chosen models and the Guardrail; no other route to Bedrock for that role; only the chat service's tasks can reach the endpoint.
+- One zone until 25 clubs (DQ-19): if that zone fails the chatbot stops (R-20, accepted by the founder 21 Dec 2026).
+- Production cost estimate rises by about £6 to £7 a month for one zone, inside the £250 ceiling.
